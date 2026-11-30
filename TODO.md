@@ -6,6 +6,14 @@ The public example, `src/structbench/datagen/examples/abaqus_conformance/`, can 
 
 The Abaqus answer is given. This project does not launch Abaqus.
 
+## Next
+
+A full run of the actual rod in OpenCourant. That is the public single-rod example, `src/structbench/datagen/examples/abaqus_conformance/`: the copper-like rod, 40 mm long and 10 mm across, one speed, one mesh, played through to a normal finish. Not another small bounce. Keep the final length and the radius of the hit face.
+
+## 2026-12-01
+
+A small elastic rod was thrown at a wall that does not grab. The inputs are `opencourant/elastic-rod/ROD_0000.rad` and `ROD_0001.rad`. The run ended normally and the rod came back off the wall. The energy fell by about 8%. The wall's push did not match the change in speed. That check did not pass.
+
 ## Activities
 
 - Run that rod in Abaqus. Take the given answer for the one rod.
