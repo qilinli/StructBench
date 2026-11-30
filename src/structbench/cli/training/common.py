@@ -367,6 +367,9 @@ def _record_training_pool(
     config_path = out_dir / "config.json"
     record = json.loads(config_path.read_text(encoding="utf-8"))
     record["run"]["training_pool"] = pool
+    if spec.case_scalars and record.get("model", {}).get("impact_velocity_feature"):
+        # What the model was told about each case, by name.
+        record["run"]["case_scalars"] = list(spec.case_scalars)
     if time_ref is not None:
         record["run"]["time_ref_frames"] = time_ref
     config_path.write_text(json.dumps(record, indent=2), encoding="utf-8")

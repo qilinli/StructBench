@@ -268,3 +268,13 @@ def test_net_receives_raw_x_t_as_coords_not_a_feats_slice_or_standardized():
     # the (normalized, divergent) feats slice nor a standardized transform.
     torch.testing.assert_close(coords_arg, x_t)
     assert not torch.allclose(coords_arg, feats_x_t_slice)
+
+
+def test_several_case_scalars_widen_the_time_conditioned_input_by_their_count():
+    one = _tiny_sim(time_conditioned=True, impact_velocity_feature=True)
+    three = _tiny_sim(
+        time_conditioned=True, impact_velocity_feature=True, n_case_scalars=3
+    )
+    assert (
+        three._node_normalizer._sum.shape[0] == one._node_normalizer._sum.shape[0] + 2
+    )

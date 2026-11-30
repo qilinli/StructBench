@@ -250,7 +250,9 @@ class TransolverConfig:
     impact_velocity_feature : bool
         Append the case's scalar loading parameter (impact velocity, resolved
         per case via the benchmark spec's ``loading_scalar``) as a single
-        global node-feature channel broadcast to every node. ``False``
+        global node-feature channel broadcast to every node; a benchmark
+        that names several ``case_scalars`` gives one channel each, and the
+        run record lists the names. ``False``
         (default) is byte-identical to the pre-existing recipe. This is the
         operator-learning / one-shot convention established by the official
         Transolver / GeoTransolver / CrashSolver publications — a *known scalar

@@ -73,11 +73,35 @@ elsewhere — from different sources (the bound ground truth vs. the caller's
 
 from __future__ import annotations
 
+from collections.abc import Sequence
 from pathlib import Path
 
 import torch
 import torch.nn.functional as F
 from torch import Tensor, nn
+
+
+def case_scalar_rows(
+    value: float | Sequence[float],
+    n_rows: int,
+    n_scalars: int,
+    *,
+    dtype: torch.dtype,
+    device: torch.device | str,
+) -> Tensor:
+    """Broadcast a case's scalar parameters to ``(n_rows, n_scalars)``: the
+    one loading scalar, or the several a definition names (one column each).
+    Raises when the case carries a different number than the model was built
+    for."""
+    values = [float(value)] if isinstance(value, (int, float)) else list(value)
+    if len(values) != n_scalars:
+        raise ValueError(
+            f"the case carries {len(values)} case scalars and the model was "
+            f"built for {n_scalars}"
+        )
+    if n_scalars == 1:
+        return torch.full((n_rows, 1), float(values[0]), dtype=dtype, device=device)
+    return torch.tensor(values, dtype=dtype, device=device).expand(n_rows, -1)
 
 
 class CaseBoundSimulator(nn.Module):
@@ -160,7 +184,7 @@ class CaseBoundSimulator(nn.Module):
         # bind_case for a subclass that uses it as a global node feature
         # (ADR-0051 B); None when the benchmark has no such scalar or the
         # feature is off.
-        self._loading_scalar: float | None = None
+        self._loading_scalar: float | Sequence[float] | None = None
 
         self.to(device)
 
@@ -170,7 +194,7 @@ class CaseBoundSimulator(nn.Module):
         reference_coords: Tensor,
         particle_types: Tensor,
         kinematic_positions: Tensor,
-        loading_scalar: float | None = None,
+        loading_scalar: float | Sequence[float] | None = None,
         gt_aux: Tensor | None = None,
     ) -> None:
         """Bind one case's static geometry and GT trajectory; reset pointer.
@@ -192,7 +216,8 @@ class CaseBoundSimulator(nn.Module):
             read (the scripted-velocity node feature, restricted further to
             ``scripted_types``, and the pointer tripwire).
         loading_scalar:
-            The case's scalar loading parameter (impact velocity), cached for
+            The case's scalar loading parameter (impact velocity), or the
+            several case scalars a definition names, cached for
             a subclass that uses the ``impact_velocity_feature`` global node
             channel (ADR-0051 B). ``None`` when the feature is off.
         gt_aux:

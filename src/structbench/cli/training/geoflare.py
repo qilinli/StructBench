@@ -80,7 +80,7 @@ def _train_geoflare_tc(
             cfg.noise_std,
         )
 
-    loading_scalars: list[float] | None = None
+    loading_scalars: list[float | tuple[float, ...]] | None = None
     if cfg.impact_velocity_feature:
         if spec.loading_scalar is None:
             raise ValueError(
@@ -88,7 +88,7 @@ def _train_geoflare_tc(
                 "impact-velocity parameter), but the geoflare config sets "
                 "impact_velocity_feature=True (ADR-0051 B / ADR-0054)."
             )
-        loading_scalars = [spec.loading_scalar(tr.case_id) for tr in train_trajs]
+        loading_scalars = [spec.case_scalar_values(tr.case_id) for tr in train_trajs]
 
     min_len = min(int(tr.positions.shape[0]) for tr in train_trajs)
     time_ref = _training_time_ref(spec, train_cfg, min_len)
@@ -102,6 +102,7 @@ def _train_geoflare_tc(
     statics = [mesh_static_from_trajectory(tr) for tr in train_trajs]
     sim = build_geoflare_simulator(
         cfg,
+        n_case_scalars=spec.n_case_scalars,
         n_aux=int(train_trajs[0].aux.shape[-1]),  # ADR-0059
         kinematic_types=spec.kinematic_types,
         scripted_types=spec.scripted_types,
@@ -236,7 +237,7 @@ def _train_geoflare_tc(
                             torch.from_numpy(tr.particle_type).to(device),
                             torch.from_numpy(tr.positions).to(device),
                             loading_scalar=(
-                                spec.loading_scalar(tr.case_id)
+                                spec.case_scalar_values(tr.case_id)
                                 if cfg.impact_velocity_feature and spec.loading_scalar
                                 else None
                             ),
@@ -396,6 +397,7 @@ def _train_geoflare(
     statics = [mesh_static_from_trajectory(tr) for tr in train_trajs]
     sim = build_geoflare_simulator(
         cfg,
+        n_case_scalars=spec.n_case_scalars,
         n_aux=int(train_trajs[0].aux.shape[-1]),  # ADR-0059
         kinematic_types=spec.kinematic_types,
         scripted_types=spec.scripted_types,
@@ -524,7 +526,7 @@ def _train_geoflare(
                             torch.from_numpy(tr.particle_type).to(device),
                             torch.from_numpy(tr.positions).to(device),
                             loading_scalar=(
-                                spec.loading_scalar(tr.case_id)
+                                spec.case_scalar_values(tr.case_id)
                                 if getattr(cfg, "impact_velocity_feature", False)
                                 and spec.loading_scalar
                                 else None

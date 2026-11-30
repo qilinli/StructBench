@@ -345,7 +345,7 @@ def _train_transolver(
     # ADR-0051 B: per-trajectory scalar loading parameter (impact velocity),
     # resolved from the benchmark spec; None (and no extra channel) when the
     # feature is off.
-    loading_scalars: list[float] | None = None
+    loading_scalars: list[float | tuple[float, ...]] | None = None
     if cfg.impact_velocity_feature:
         if spec.loading_scalar is None:
             raise ValueError(
@@ -353,9 +353,10 @@ def _train_transolver(
                 "impact-velocity parameter), but the transolver config sets "
                 "impact_velocity_feature=True (ADR-0051 B)."
             )
-        loading_scalars = [spec.loading_scalar(tr.case_id) for tr in train_trajs]
+        loading_scalars = [spec.case_scalar_values(tr.case_id) for tr in train_trajs]
     sim = build_transolver_simulator(
         cfg,
+        n_case_scalars=spec.n_case_scalars,
         n_aux=int(train_trajs[0].aux.shape[-1]),  # ADR-0059
         kinematic_types=spec.kinematic_types,
         scripted_types=spec.scripted_types,
@@ -600,7 +601,7 @@ def _train_transolver(
                             torch.from_numpy(tr.particle_type).to(device),
                             torch.from_numpy(tr.positions).to(device),
                             loading_scalar=(
-                                spec.loading_scalar(tr.case_id)
+                                spec.case_scalar_values(tr.case_id)
                                 if getattr(cfg, "impact_velocity_feature", False)
                                 and spec.loading_scalar
                                 else None

@@ -244,7 +244,7 @@ def evaluate_restart(
             torch.from_numpy(window.particle_type).to(device),
             torch.from_numpy(window.positions).to(device),
             loading_scalar=(
-                spec.loading_scalar(window.case_id)
+                spec.case_scalar_values(window.case_id)
                 if getattr(model_cfg, "impact_velocity_feature", False)
                 and spec.loading_scalar
                 else None
