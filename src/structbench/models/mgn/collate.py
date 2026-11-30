@@ -93,7 +93,7 @@ LawTuple = tuple[float, float, tuple[float, ...], tuple[float, ...]]
 def collate_mesh_samples(
     batch: list[dict],
     statics: Sequence[MeshStatic],
-    loading_scalars: Sequence[float] | None = None,
+    loading_scalars: Sequence[float | Sequence[float]] | None = None,
     include_target_frame: bool = False,
     include_anchor_frame: bool = False,
     include_chain_frame: bool = False,
@@ -208,18 +208,19 @@ def collate_mesh_samples(
 
     if loading_scalars is not None:
         # ADR-0051 B: broadcast each sample's scalar loading parameter (by
-        # traj_idx) to its particle rows, giving a (sum_P, 1) global feature.
-        out["loading_feature"] = torch.cat(
-            [
-                torch.full(
-                    (sample["n_particles"], 1),
-                    float(loading_scalars[sample["traj_idx"]]),
-                    dtype=torch.float32,
+        # traj_idx) to its particle rows, giving a (sum_P, S) global feature:
+        # S = 1 for the one loading scalar, one column per named case scalar.
+        rows = []
+        for sample in batch:
+            value = loading_scalars[sample["traj_idx"]]
+            n = sample["n_particles"]
+            if isinstance(value, (int, float)):
+                rows.append(torch.full((n, 1), float(value), dtype=torch.float32))
+            else:
+                rows.append(
+                    torch.tensor(list(value), dtype=torch.float32).expand(n, -1)
                 )
-                for sample in batch
-            ],
-            dim=0,
-        )
+        out["loading_feature"] = torch.cat(rows, dim=0)
 
     if include_target_frame:
         # ADR-0054: one query-frame index per example (B,), for the

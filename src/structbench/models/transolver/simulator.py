@@ -21,6 +21,7 @@ finite-difference velocities, adding ``history_velocities * dim`` channels.
 
 from __future__ import annotations
 
+from collections.abc import Sequence
 from pathlib import Path
 from typing import NamedTuple
 
@@ -29,6 +30,7 @@ import torch.nn.functional as F
 from torch import Tensor
 
 from ..common import CaseBoundSimulator
+from ..common.simulator_base import case_scalar_rows
 from ..common.two_site import (
     FORMULATIONS,
     LAW_DECODERS,
@@ -218,6 +220,7 @@ class TransolverSimulator(CaseBoundSimulator):
         history_velocities: int = 0,
         frames_per_call: int = 1,
         impact_velocity_feature: bool = False,
+        n_case_scalars: int = 1,
         time_conditioned: bool = False,
         adaptive_temperature: bool = False,
         slice_reparam: bool = False,
@@ -264,6 +267,11 @@ class TransolverSimulator(CaseBoundSimulator):
         # default (byte-identical). Distinct from velocity_history (per-node
         # velocity window); this is the operator-learning/one-shot convention.
         self._impact_velocity_feature = impact_velocity_feature
+        # One input channel per case scalar the definition names; the one
+        # unnamed loading scalar is the default.
+        self._n_case_scalars = int(n_case_scalars)
+        if self._n_case_scalars < 1:
+            raise ValueError(f"n_case_scalars must be >= 1, got {n_case_scalars}")
         # ADR-0054: faithful thuml time-conditioned (Time_Input) scheme. The
         # model maps (static geometry, node types, scalar impact velocity?,
         # scripted BC displacement at t, query time t) -> absolute state at t;
@@ -286,7 +294,11 @@ class TransolverSimulator(CaseBoundSimulator):
             # TC input = one_hot + reference coords + scripted-BC displacement
             # at t (+ scalar impact velocity). No current-position or velocity
             # window channels: the geometry is static and time enters additively.
-            node_in = node_type_size + 2 * dim + (1 if impact_velocity_feature else 0)
+            node_in = (
+                node_type_size
+                + 2 * dim
+                + (n_case_scalars if impact_velocity_feature else 0)
+            )
             if flow_map:
                 # ADR-0062 anchor block: displacement-from-rest + FD velocity
                 # at the anchor frame (2*dim), the anchor aux state (n_aux),
@@ -298,7 +310,7 @@ class TransolverSimulator(CaseBoundSimulator):
                 node_type_size
                 + 3 * dim
                 + history_velocities * dim
-                + (1 if impact_velocity_feature else 0)
+                + (n_case_scalars if impact_velocity_feature else 0)
                 # ADR-0060: the aux state block at the last input frame.
                 + (n_aux if aux_input else 0)
             )
@@ -494,7 +506,7 @@ class TransolverSimulator(CaseBoundSimulator):
         reference_coords: Tensor,
         particle_types: Tensor,
         kinematic_positions: Tensor,
-        loading_scalar: float | None = None,
+        loading_scalar: float | Sequence[float] | None = None,
         gt_aux: Tensor | None = None,
         gt_state: Tensor | None = None,
         law: LawRows | None = None,
@@ -588,6 +600,12 @@ class TransolverSimulator(CaseBoundSimulator):
                     "simulator was built with impact_velocity_feature=True but "
                     "no loading_feature (case impact-velocity scalar) was "
                     "supplied"
+                )
+            if loading_feature.shape[-1] != self._n_case_scalars:
+                raise ValueError(
+                    f"loading_feature carries {loading_feature.shape[-1]} "
+                    f"case scalars and the model was built for "
+                    f"{self._n_case_scalars}"
                 )
             parts.append(loading_feature)
         if self._aux_input:
@@ -1070,9 +1088,10 @@ class TransolverSimulator(CaseBoundSimulator):
                 "impact_velocity_feature is on but bind_case() supplied no "
                 "loading_scalar for this case"
             )
-        return torch.full(
-            (ref.shape[0], 1),
-            float(self._loading_scalar),
+        return case_scalar_rows(
+            self._loading_scalar,
+            ref.shape[0],
+            self._n_case_scalars,
             dtype=ref.dtype,
             device=ref.device,
         )
@@ -1475,6 +1494,12 @@ class TransolverSimulator(CaseBoundSimulator):
                 raise ValueError(
                     "simulator was built with impact_velocity_feature=True but "
                     "no loading_feature (case impact-velocity scalar) was supplied"
+                )
+            if loading_feature.shape[-1] != self._n_case_scalars:
+                raise ValueError(
+                    f"loading_feature carries {loading_feature.shape[-1]} "
+                    f"case scalars and the model was built for "
+                    f"{self._n_case_scalars}"
                 )
             parts.append(loading_feature)
         if self._flow_map:

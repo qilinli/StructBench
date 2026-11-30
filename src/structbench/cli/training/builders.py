@@ -161,6 +161,7 @@ def build_transolver_simulator(
     kinematic_types: tuple[int, ...],
     scripted_types: tuple[int, ...] | None = None,
     n_aux: int = 1,
+    n_case_scalars: int = 1,
     hardening_curve: tuple[tuple[float, ...], tuple[float, ...]] | None = None,
     element_formulation: str | None = None,
     device: str,
@@ -208,6 +209,7 @@ def build_transolver_simulator(
         # 0 never reaches here.
         frames_per_call=cfg.frames_per_call,
         impact_velocity_feature=cfg.impact_velocity_feature,
+        n_case_scalars=n_case_scalars,
         time_conditioned=cfg.time_conditioned,
         adaptive_temperature=cfg.adaptive_temperature,
         slice_reparam=cfg.slice_reparam,
@@ -236,6 +238,7 @@ def build_geoflare_simulator(
     kinematic_types: tuple[int, ...],
     scripted_types: tuple[int, ...] | None = None,
     n_aux: int = 1,
+    n_case_scalars: int = 1,
     device: str,
 ) -> GeoFlareSimulator:
     """Construct a :class:`GeoFlareSimulator` from a :class:`GeoFlareConfig`.
@@ -285,6 +288,7 @@ def build_geoflare_simulator(
         node_type_size=cfg.node_type_size,
         history_velocities=cfg.history_frames,
         impact_velocity_feature=cfg.impact_velocity_feature,
+        n_case_scalars=n_case_scalars,
         time_conditioned=cfg.time_conditioned,
         kinematic_types=kinematic_types,
         **({} if scripted_types is None else {"scripted_types": scripted_types}),

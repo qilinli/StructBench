@@ -435,3 +435,53 @@ def test_predict_state_at_two_different_times_differ():
     p1, _ = sim.predict_state_at(2, 2 / (T - 1))
     p2, _ = sim.predict_state_at(6, 6 / (T - 1))
     assert not torch.allclose(p1[free], p2[free])
+
+
+# --- several case scalars: one input channel each ---
+
+
+def test_several_case_scalars_widen_node_in_by_their_count():
+    one = _tiny_sim(impact_velocity_feature=True)
+    three = _tiny_sim(impact_velocity_feature=True, n_case_scalars=3)
+    tc = _tiny_sim(
+        time_conditioned=True, impact_velocity_feature=True, n_case_scalars=3
+    )
+    off = _tiny_sim(n_case_scalars=3)  # the count is inert with the flag off
+    width = one._net.preprocess[0].in_features
+    assert three._net.preprocess[0].in_features == width + 2
+    assert off._net.preprocess[0].in_features == width - 1
+    assert tc._net.preprocess[0].in_features == tc._node_type_size + 2 * 3 + 3
+    with pytest.raises(ValueError, match="n_case_scalars"):
+        _tiny_sim(impact_velocity_feature=True, n_case_scalars=0)
+
+
+def test_several_case_scalars_reach_the_prediction_and_the_count_is_checked():
+    sim, gt, types = _bound_sim(impact_velocity_feature=True, n_case_scalars=3)
+    cells = torch.tensor([[0, 1, 2, 3], [1, 2, 3, 4]], dtype=torch.int64)
+    ref = sim._reference_coords
+    win = gt[0:2].permute(1, 0, 2).contiguous()
+    npp = torch.tensor([5])
+
+    def predict(values):
+        sim.bind_case(cells, ref, types, gt, loading_scalar=values)
+        sim.eval()
+        with torch.no_grad():
+            return sim.predict_positions(win, npp, types)[0]
+
+    # Fill the normalizer so a channel is not standardised to a constant.
+    sim.train()
+    for values in ((1.0, 2.0, 0.0), (3.0, 1.0, 1.0), (2.0, 5.0, 0.0)):
+        sim.bind_case(cells, ref, types, gt, loading_scalar=values)
+        sim.predict_positions(win, npp, types)
+    base = predict((1.0, 2.0, 0.0))
+    assert torch.equal(base, predict((1.0, 2.0, 0.0)))
+    for changed in ((3.0, 2.0, 0.0), (1.0, 5.0, 0.0), (1.0, 2.0, 1.0)):
+        assert not torch.equal(base, predict(changed)), changed
+    sim.bind_case(cells, ref, types, gt, loading_scalar=(1.0, 2.0))
+    with pytest.raises(
+        ValueError, match="2 case scalars and the model was built for 3"
+    ):
+        sim.predict_positions(win, npp, types)
+    sim.bind_case(cells, ref, types, gt, loading_scalar=150.0)
+    with pytest.raises(ValueError, match="1 case scalars"):
+        sim.predict_positions(win, npp, types)

@@ -256,6 +256,7 @@ def _rebuild_run_simulator(
         assert isinstance(model_cfg, TransolverConfig)
         simulator = build_transolver_simulator(
             model_cfg,
+            n_case_scalars=spec.n_case_scalars,
             n_aux=n_aux_c,
             kinematic_types=spec.kinematic_types,
             scripted_types=spec.scripted_types,
@@ -267,6 +268,7 @@ def _rebuild_run_simulator(
         assert isinstance(model_cfg, GeoFlareConfig)
         simulator = build_geoflare_simulator(
             model_cfg,
+            n_case_scalars=spec.n_case_scalars,
             n_aux=n_aux_c,
             kinematic_types=spec.kinematic_types,
             scripted_types=spec.scripted_types,
@@ -363,7 +365,7 @@ def _predict_case(
             torch.from_numpy(trajectory.positions).to(device),
             loading_scalar=(
                 (
-                    spec.loading_scalar(case_id)
+                    spec.case_scalar_values(case_id)
                     if loading_value is None
                     else float(loading_value)
                 )

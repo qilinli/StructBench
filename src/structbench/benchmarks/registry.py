@@ -17,12 +17,13 @@ from __future__ import annotations
 
 import importlib
 import numbers
-from collections.abc import Callable, Mapping
+from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass, field, replace
 from pathlib import Path
 from types import MappingProxyType
 from typing import cast
 
+import numpy as np
 from torch import Tensor
 
 from ..core.definition_module import (
@@ -265,14 +266,24 @@ class BenchmarkSpec:
     construction the surrogate side needs. ``None`` for a benchmark whose
     sweep supports no instance; every quantity the family names must be one
     of ``qois`` (validated at construction)."""
-    loading_scalar: Callable[[str], float] | None = None
+    loading_scalar: Callable[[str], float | Sequence[float]] | None = None
     """Maps a case id to its scalar loading parameter (impact velocity),
     consumed by the Transolver ``impact_velocity_feature`` (ADR-0051 B): the
     operator-learning / one-shot convention of feeding a known scalar loading
     parameter (Transolver Plasticity, GeoTransolver/CrashSolver) rather than a
     per-node velocity history. ``None`` when the benchmark has no such scalar
     (e.g. actuator-driven deforming-plate), in which case a run that requests
-    the feature is rejected at train time."""
+    the feature is rejected at train time. With ``case_scalars`` declared it
+    returns one value per name, in that order."""
+    case_scalars: tuple[str, ...] = ()
+    """Names of the case's scalar parameters, when ``loading_scalar`` returns
+    several: every parameter a history-free scheme cannot read from its
+    inputs (a speed, a mass, an initial-state amplitude). A model with
+    ``impact_velocity_feature`` takes all of them, each as one input channel
+    the model's own normalizer standardises over the training cases. A
+    categorical parameter is the definition's to encode as scalars. Empty
+    (default): ``loading_scalar`` returns the one unnamed scalar. Read
+    through :meth:`case_scalar_values`; the run record lists the names."""
 
     source: BenchmarkSource | None = None
     """Set by :func:`get_benchmark` when the spec was loaded from a definition
@@ -436,6 +447,37 @@ class BenchmarkSpec:
         )
         return inside / (len(ids) * self.card.n_frames)
 
+    @property
+    def n_case_scalars(self) -> int:
+        """Input channels ``impact_velocity_feature`` adds: one per declared
+        case scalar, or the one unnamed loading scalar."""
+        return len(self.case_scalars) or 1
+
+    def case_scalar_values(self, case_id: str) -> float | tuple[float, ...]:
+        """The case's scalar parameters as a model takes them: a float for
+        the one unnamed ``loading_scalar``, a tuple in ``case_scalars`` order
+        when names are declared. Raises when the definition returns a
+        different number of values than it names."""
+        if self.loading_scalar is None:
+            raise ValueError(f"benchmark {self.card.name!r} has no loading_scalar")
+        value = self.loading_scalar(case_id)
+        if not self.case_scalars:
+            if np.ndim(value) != 0:
+                raise ValueError(
+                    f"loading_scalar returned {value!r} for case {case_id!r}; "
+                    "a definition that returns several scalars names them in "
+                    "case_scalars"
+                )
+            return float(cast(float, value))
+        values = tuple(float(v) for v in np.atleast_1d(np.asarray(value, dtype=float)))
+        if len(values) != len(self.case_scalars):
+            raise ValueError(
+                f"loading_scalar returned {len(values)} values for case "
+                f"{case_id!r}, and case_scalars names {len(self.case_scalars)}: "
+                f"{self.case_scalars}"
+            )
+        return values
+
     def scored_frames_for(self, case_id: str) -> int | None:
         """The scored bound of one case: the fixed ``int``, the callable's
         value for ``case_id``, or ``None`` (scored to the trajectory end).
@@ -493,6 +535,26 @@ class BenchmarkSpec:
                 raise ValueError(
                     "gradient_family declares its parameter as the loading "
                     "scalar, and this benchmark has no loading_scalar"
+                )
+            if (
+                self.gradient_family.parameter_is_loading_scalar
+                and len(self.case_scalars) > 1
+            ):
+                raise ValueError(
+                    "gradient_family declares its parameter as the loading "
+                    f"scalar, and this benchmark declares {len(self.case_scalars)} "
+                    "case_scalars; the perturbed input would be ambiguous"
+                )
+        if self.case_scalars:
+            if self.loading_scalar is None:
+                raise ValueError(
+                    f"case_scalars {self.case_scalars} are declared and "
+                    "loading_scalar, which returns their values, is not"
+                )
+            names = self.case_scalars
+            if len(set(names)) != len(names) or not all(names):
+                raise ValueError(
+                    f"case_scalars {names} must be distinct, non-empty names"
                 )
         # ADR-0064: a malformed hardening curve must fail at spec
         # construction, not inside torch.bucketize (which returns wrong
