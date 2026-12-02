@@ -1,0 +1,16 @@
+#RADIOSS ENGINE
+# Watch the public example's 400 microseconds.
+#---1----|----2----|----3----|----4----|----5----|----6----|----7----|----8----|----9----|---10----|
+/RUN/ROD/1
+                  0.40
+/TFILE
+#            dT_HIS
+                0.02
+/ANIM/DT
+#   TSTART     TFREQ
+       0.0      0.10
+/DT
+#   SCALE      TMIN
+       0.5       0.0
+/PRINT/-20
+/VERS/2022
