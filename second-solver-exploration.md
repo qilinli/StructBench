@@ -44,7 +44,7 @@ Closed and paper rejects first, then the run order, then the later wave. Rebound
 | Impact (Forssell) | Unmaintained / inaccessible; not a candidate |  |  |  |  | reject (paper) |
 | Cast3M | Licence not shown OSS |  |  |  |  | reject (paper) |
 | solids4foam | Has axisym copper impact; time schemes dissipate. Out of this energy gate (possible later copper cross-check only) |  |  |  |  | reject (this gate) |
-| 1. CalculiX | Yes for this gate if built. CAX + contact + *DYNAMIC. Not installed on this Mac; build 2.24 from source or a Linux container | no |  |  |  |  |
+| 1. CalculiX | implicit dynamic, ALPHA=0, rigid wall, 2° slice | yes (2.24) | yes, off the wall at 0.40 ms | 2° slice, 0.36% above free flight after separation | 2° slice, 0.02% vs momentum change, force back to 0 | pass |
 | 2. Code_Aster | Only if CalculiX cannot build or fails the numbers. Implicit Newmark + contact; tests sdnv100a / sdnv103; per-radian bookkeeping; amd64 container |  |  |  |  |  |
 | 3. MOOSE | Only if Code_Aster fails. osx-arm64 conda possible. RZ + dynamic mortar not found as one test |  |  |  |  |  |
 | GetFEM | Later wave. Contact mostly hand-written; higher cost |  |  |  |  |  |
