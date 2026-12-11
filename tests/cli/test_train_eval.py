@@ -1054,6 +1054,10 @@ def test_main_deterministic_flag_is_for_evaluation_and_is_recorded(
         "cpu",
     )
     patch_cli(monkeypatch, "get_benchmark", lambda name: spec)
+    # The equality below holds on a CPU only: on a GPU the deterministic
+    # kernels change the last digits. main() takes CUDA whenever it is
+    # available, so hide it to keep the evaluation on the CPU.
+    monkeypatch.setattr(torch.cuda, "is_available", lambda: False)
     monkeypatch.delenv("CUBLAS_WORKSPACE_CONFIG", raising=False)
     argv = ["--mode", "valid", "--data-root", str(data_root), "--out", str(out_dir)]
     written = out_dir / "metrics-val.json"
