@@ -240,7 +240,8 @@ on what the solver accepted and on measured values, not on the manual.
 - **The backstress is `ALPHA`**, requested like `S`: one value per element at
   the integration point, components `ALPHA11, ALPHA22, ALPHA33, ALPHA12` for
   `CAX4R` and `CPE4R` (and `ALPHA13, ALPHA23` after them for `C3D8R`), the
-  stress's own order. `odb_export.py` writes it unchanged.
+  stress's own order on an element that has not turned; for one that has,
+  see "How `ALPHA` turns" below. `odb_export.py` writes it unchanged.
 - **`ALPHA` is not deviatoric.** Under axial stress it reads `(≈0, α, ≈0)`,
   not `(−α/3, 2α/3, −α/3)`: the solver's backstress follows the whole stress,
   and the yield condition that holds is on the deviator of `S − ALPHA`. The
@@ -261,6 +262,85 @@ on what the solver accepted and on measured values, not on the manual.
   and the initial backstress as unread, and the material has no class
   (ADR-0070), so the constitutive rows of the data checks are not assessable
   on such a case.
+
+**How `ALPHA` turns (one-element runs, 2026-12-13).** On the two-dimensional
+elements Abaqus/Explicit 2025 does not turn the backstress as a tensor when
+the element rotates. It turns the stored `(ALPHA11, ALPHA22, ALPHA33)` as if
+they were the `(11, 22, 12)` components of a plane tensor, and leaves
+`ALPHA12` as it is: for a turn by θ, with `c = cos θ`, `s = sin θ`,
+
+    ALPHA11' = c² ALPHA11 + s² ALPHA22 − 2sc ALPHA33
+    ALPHA22' = s² ALPHA11 + c² ALPHA22 + 2sc ALPHA33
+    ALPHA33' = sc (ALPHA11 − ALPHA22) + (c² − s²) ALPHA33
+    ALPHA12' = ALPHA12
+
+The stress is turned as a tensor in the same runs. Measured on one element of
+the shipped example's material with every node driven in every degree of
+freedom, so the deformation is prescribed: a stretch of 5 % into the plastic
+range with the element's axes fixed, 0.2 % back so that what follows is
+elastic, a rigid turn by 90° in the plane in steps of a quarter degree, then
+a further 3 % of stretch. Three stretches, so that each stored component is
+tested away from zero: isochoric in the plane; with the third direction
+strained as well (in `CPE4R`, where it cannot be, a volume change of 0.1 %
+instead); and the second about axes 30° off the element's, which gives a
+non-zero `ALPHA12`. `CAX4R` sits at a radius of 1000 element sizes. Double
+precision, full output precision; the equivalent plastic strain does not
+change over the turn in any job.
+
+The largest gap over the turn, in MPa, between a stored component and what
+its value at the turn's start predicts; the backstress is about 199 MPa in
+von Mises measure when the turn starts. Each range covers the three
+stretches.
+
+| Solver, element | `ALPHA`, turned as a tensor | `ALPHA`, by the rule above | `S`, turned as a tensor |
+|---|---|---|---|
+| Explicit `CAX4R` | 111–180 | 0.009–0.017 | 0.001–0.004 |
+| Explicit `CPE4R` | 115–199 | 0.010–0.018 | 0.001–0.002 |
+| Explicit `CAX3`, `CPE3` (one stretch) | 111, 118 | 0.011, 0.014 | not read |
+| Explicit `C3D8R` | 0.014–0.017 | 111–180 | 15 (see below) |
+| Standard `CAX4R`, `CPE4R`, `C3D8R` | below 2e-11 | 111–199 | below 1e-7 |
+
+- **What is and is not kept.** On the two-dimensional Explicit elements the
+  von Mises measure of `ALPHA` is not kept through the turn (115–199 MPa in
+  the isochoric run, 69–236 MPa in the `CPE4R` run with a volume change), and
+  neither is its trace (from 0 to −115 MPa and back in the isochoric run; from
+  0 to 111 MPa at the end of the turn with the third direction strained).
+  After a turn by exactly 90° the first two components are exchanged, as they
+  should be, and `ALPHA33` has changed sign. On `C3D8R` and in Standard both
+  are kept.
+- **It is the state, not only the output.** On reloading, the yield condition
+  holds about `ALPHA` as stored in every job (to 1.3e-4 relative on the
+  two-dimensional Explicit elements, 4e-7 elsewhere), and the response
+  differs: after the 3 % of further stretch the `CAX4R` run with the third
+  direction strained ends at an equivalent plastic strain of 0.075141 against
+  0.075105 in Standard, with stress components up to 5.5 MPa apart; `CPE4R`
+  at 0.087647 against 0.087609, up to 4.0 MPa apart.
+- **What turns the backstress properly.** Abaqus/Standard, on all three
+  elements. In Explicit, `C3D8R`. And in Explicit on `CAX4R` and `CPE4R`, an
+  `*ORIENTATION` on the solid section: `S` and `ALPHA` are then held and
+  written in a basis that turns with the material, in which neither changes
+  over the turn (`ALPHA` to the last digit, `S` to 1e-6 MPa), and the run
+  ends at Standard's equivalent plastic strain (0.075105) with Standard's
+  components in the turned basis to 0.02 MPa. The price is that the output
+  is no longer in the global basis: `odb_export.py` writes what the database
+  holds, and nothing in the pipeline turns it back, so a dataset that takes
+  this route needs that step first. `deck.solid_section` does not write an
+  orientation.
+- **What does not.** `*SECTION CONTROLS, SECOND ORDER ACCURACY=YES` leaves
+  the backstress on `CAX4R` and `CPE4R` exactly as without it, and the
+  triangles `CAX3` and `CPE3` turn it by the same rule as the quadrilaterals.
+- **Second-order accuracy and the stress.** Explicit `C3D8R` at its default
+  first-order kinematics drifts in `S` over the prescribed turn (15 MPa
+  against a stress of 13–53 MPa in von Mises measure, the trace reaching
+  39 MPa); with `SECOND ORDER ACCURACY=YES` the gap is below 3e-6 MPa. The
+  option also takes the two-dimensional elements' gap in `S` from 1e-3–4e-3
+  to below 2e-5 MPa. It does not change the 0.01–0.02 MPa that the backstress
+  gains over the 90° under either rule, on any Explicit element.
+- **Not established:** a turn out of the plane on `C3D8R`, the other
+  two-dimensional Explicit elements (`CPS4R`, `CAX6M`, `CPE6M`), shells, more
+  than one backstress, and whether the stress on the triangles is turned as
+  on the quadrilaterals (their integration point is off the turn's centre in
+  these runs, so `S` there was not read).
 
 ### A rigid body with a point mass (2026-11-16)
 
