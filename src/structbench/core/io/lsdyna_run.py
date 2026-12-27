@@ -30,6 +30,7 @@ from typing import Literal
 
 from ..evidence import (
     EnergyLedger,
+    EvidenceRequestAudit,
     InputFacts,
     MaterialInput,
     PartTraits,
@@ -321,6 +322,56 @@ def _databases(cards: list[_Card], tokens: set[str]) -> frozenset[str]:
     return frozenset(requested)
 
 
+#: Databases every run must request, whatever it models: the energy ledger
+#: and time-step history (E5, E4) and the per-part account (E6).
+_REQUIRED_DATABASES = frozenset({"DATABASE_GLSTAT", "DATABASE_MATSUM"})
+#: Databases a run must request when it has the feature they record (E7).
+_FEATURE_DATABASES = {
+    "contact": frozenset({"DATABASE_RCFORC", "DATABASE_SLEOUT"}),
+    "rigid_plane": frozenset({"DATABASE_RWFORC"}),
+    "prescribed_motion": frozenset({"DATABASE_BNDOUT"}),
+}
+#: The ledger term each feature can produce. Left out, it is missing from the
+#: solver's own total, where nothing downstream can tell it from a term that is
+#: genuinely zero; a run without the feature is not asked to compute it.
+_FEATURE_ENERGY_TERMS = {
+    "under_integrated": "zero_energy_mode",
+    "rigid_plane": "rigid_surface",
+    "contact": "contact",
+    "damping": "damping",
+}
+
+
+def _request_audit(
+    features: frozenset[str],
+    databases: frozenset[str] | None,
+    energy_terms: frozenset[str] | None,
+) -> EvidenceRequestAudit:
+    """Whether the input asks for the databases and energy terms its run needs."""
+    if databases is None:
+        return EvidenceRequestAudit.unassessed_input()
+    required = _REQUIRED_DATABASES.union(
+        *(names for feature, names in _FEATURE_DATABASES.items() if feature in features)
+    )
+    missing = {name.lower() for name in required - databases}
+    if energy_terms is None:
+        # Not a default to assume, but a requirement in its own right: the
+        # standard block asks the input to *state* which terms it computes.
+        missing.add("control_energy:stated")
+        n_energy = 1
+    else:
+        terms = {
+            term
+            for feature, term in _FEATURE_ENERGY_TERMS.items()
+            if feature in features
+        }
+        missing |= {f"control_energy:{term}" for term in terms - energy_terms}
+        n_energy = len(terms)
+    return EvidenceRequestAudit.checked(
+        missing=missing, n_required=len(required) + n_energy
+    )
+
+
 def read_input_facts(deck_text: str, *, source_units: str) -> InputFacts:
     """Read what a keyword input establishes about a run (evidence item E1).
 
@@ -406,6 +457,21 @@ def read_input_facts(deck_text: str, *, source_units: str) -> InputFacts:
         elif idim in (2, -2):
             dimension, plane_strain = 2, idim == 2
 
+    contact = requested(any(k.startswith("CONTACT_") for k in keywords))
+    motion = requested(
+        any(k.startswith("BOUNDARY_PRESCRIBED_MOTION") for k in keywords)
+    )
+    damping = requested(any(k.startswith("DAMPING_") for k in keywords))
+    energy_terms_computed = None if hidden else energy_terms
+    databases_requested = None if hidden else databases
+    present = {
+        "contact": contact,
+        "rigid_plane": bool(planes),
+        "prescribed_motion": motion,
+        "damping": damping,
+        "under_integrated": any(p.under_integrated for p in parts),
+    }
+
     return InputFacts(
         parts=parts,
         materials=materials,
@@ -418,20 +484,23 @@ def read_input_facts(deck_text: str, *, source_units: str) -> InputFacts:
         erosion_enabled=requested(
             any(k.startswith("MAT_ADD_EROSION") for k in keywords)
         ),
-        contact_defined=requested(any(k.startswith("CONTACT_") for k in keywords)),
-        prescribed_motion_defined=requested(
-            any(k.startswith("BOUNDARY_PRESCRIBED_MOTION") for k in keywords)
-        ),
-        damping_defined=requested(any(k.startswith("DAMPING_") for k in keywords)),
+        contact_defined=contact,
+        prescribed_motion_defined=motion,
+        damping_defined=damping,
         rigid_planes=planes,
         # No verified source yet classifies the solver's particle formulations
         # as pairwise conservative or not; unknown until one is recorded.
         particle_pairwise_conservative=None,
         smoothing_length_scale_bounds=bounds,
-        energy_terms_computed=None if hidden else energy_terms,
-        databases_requested=None if hidden else databases,
+        energy_terms_computed=energy_terms_computed,
+        databases_requested=databases_requested,
         unparsable=frozenset(tokens),
         solver="lsdyna",
+        evidence_request_audit=_request_audit(
+            frozenset(name for name, found in present.items() if found),
+            databases_requested,
+            energy_terms_computed,
+        ),
     )
 
 

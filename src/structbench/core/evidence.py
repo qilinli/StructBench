@@ -211,7 +211,8 @@ class EvidenceRequestAudit:
     status : {"checked", "unassessed_input", "unsupported"}
         ``"unassessed_input"``: part of the input is hidden from the reader or
         could not be parsed. ``"unsupported"``: the reader has no audit for
-        this kind of analysis. Neither carries tokens or counts.
+        this kind of analysis, or can confirm none of the misses it found.
+        Neither carries tokens or counts.
     missing : frozenset of str
         Required requests the input does not make, as lower-case tokens.
     n_required : int

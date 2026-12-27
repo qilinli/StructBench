@@ -27,6 +27,8 @@ import math
 import re
 
 from ..evidence import (
+    EvidenceRequestAudit,
+    InitialStateFacts,
     InputFacts,
     MaterialInput,
     PartTraits,
@@ -349,6 +351,10 @@ CONTACT_OUTPUTS = frozenset({"ALLFD", "ALLPW"})
 #: The outputs without which ``abaqus_ledger`` builds no ledger at all: three
 #: addends of the identity, the input side, and the solver's own total.
 LEDGER_REQUIRED_OUTPUTS = frozenset({"ALLKE", "ALLIE", "ALLVD", "ALLWK", "ETOTAL"})
+#: Properties of the output requests the stored frames rest on: field frames at
+#: exactly ``kΔ``, and the ledger sampled at them (``_clock_requests``).
+_REQUIRED_CLOCKS = frozenset({"TIME_MARKS", "HISTORY_ON_FIELD_CLOCK"})
+_MESHED = frozenset({"solid", "shell", "beam"})
 #: What `*Energy Output, variable=ALL` wrote on the diagnostic run: the ten the
 #: production request names and four more (docs/datagen/abaqus-conformance.md,
 #: "The energy identity"). That it writes nothing else is not established.
@@ -534,6 +540,60 @@ def _clock_requests(
     elif placed and "off" not in placed:
         tokens.add("CLOCK_UNESTABLISHED")
     return frozenset(tokens)
+
+
+def _request_audit(
+    parts: tuple[PartTraits, ...],
+    *,
+    time_integration: str | None,
+    contact_defined: bool | None,
+    requested: frozenset[str] | None,
+) -> EvidenceRequestAudit:
+    """Whether the input asks for the energy outputs and the clock (E5, E9).
+
+    ``abaqus_ledger`` builds no ledger without all of
+    ``LEDGER_REQUIRED_OUTPUTS``, each feature adds the outputs its term needs
+    (the modes' energy for any meshed part not known to be fully integrated),
+    and the field and history requests must share the clock the conformance
+    runs established. Only Abaqus/Explicit runs established the requirement, so
+    any other analysis is ``unsupported``, whatever its input hides. Per-part
+    (E6) and per-interface (E7) requests are not part of it: how an Abaqus
+    input asks for them is not established
+    (docs/datagen/abaqus-conformance.md, open point 4).
+
+    A miss the reader cannot confirm is not counted as missing: an energy
+    output a preselected history request may write (``SOLVER_CHOSEN_HISTORY``),
+    or a clock no observation places (``CLOCK_UNESTABLISHED``). When those are
+    the only misses the audit is ``unsupported``.
+    """
+    if time_integration != "explicit":
+        return EvidenceRequestAudit.unsupported()
+    if requested is None:
+        return EvidenceRequestAudit.unassessed_input()
+    outputs = set(LEDGER_REQUIRED_OUTPUTS)
+    if any(
+        p.discretisation in _MESHED and p.under_integrated is not False for p in parts
+    ):
+        outputs.add("ALLAE")
+    if contact_defined is not False:
+        outputs |= CONTACT_OUTPUTS
+    energy = outputs - requested
+    clocks = _REQUIRED_CLOCKS - requested
+    n_unconfirmed = 0
+    if "SOLVER_CHOSEN_HISTORY" in requested:
+        n_unconfirmed += len(energy)
+        energy = set()
+    if "HISTORY_ON_FIELD_CLOCK" in clocks and "CLOCK_UNESTABLISHED" in requested:
+        n_unconfirmed += 1
+        clocks -= {"HISTORY_ON_FIELD_CLOCK"}
+    if n_unconfirmed and not energy and not clocks:
+        return EvidenceRequestAudit.unsupported()
+    return EvidenceRequestAudit.checked(
+        missing={f"energy_output:{o.lower()}" for o in energy}
+        | {f"output:{c.lower()}" for c in clocks},
+        n_required=len(outputs) + len(_REQUIRED_CLOCKS),
+        n_unconfirmed=n_unconfirmed,
+    )
 
 
 def abaqus_point_masses(deck_text: str, *, source_units: str) -> dict[int, float]:
@@ -938,6 +998,23 @@ def read_abaqus_input_facts(deck_text: str, *, source_units: str) -> InputFacts:
         plane_strain = True
     elif element_codes and all(c.startswith("CAX") for c in element_codes):
         plane_strain = False
+    contact_defined = requested(
+        any(k.startswith("CONTACT") or k == "SURFACE INTERACTION" for k in keywords)
+    )
+    # The whole-model energy outputs the input names, and tokens for the clock
+    # and for a history request whose variables the solver chooses (it may write
+    # what no card names). No card names none.
+    databases_requested = (
+        None
+        if hidden or energy_outputs is None
+        else frozenset(energy_outputs)
+        | _clock_requests(field_marks, field_intervals, energy_under)
+        | ({"SOLVER_CHOSEN_HISTORY"} if chosen_by_solver else set())
+    )
+    initial_state = InitialStateFacts(
+        velocity=None if hidden or not velocity_read else tuple(velocity),
+        hardening=None if hidden or not hardening_read else tuple(hardening),
+    )
 
     return InputFacts(
         parts=parts,
@@ -959,9 +1036,7 @@ def read_abaqus_input_facts(deck_text: str, *, source_units: str) -> InputFacts:
                 if ln.startswith("*")
             )
         ),
-        contact_defined=requested(
-            any(k.startswith("CONTACT") or k == "SURFACE INTERACTION" for k in keywords)
-        ),
+        contact_defined=contact_defined,
         prescribed_motion_defined=requested(motion),
         damping_defined=requested("DAMPING" in keywords),
         rigid_planes=(),
@@ -975,16 +1050,16 @@ def read_abaqus_input_facts(deck_text: str, *, source_units: str) -> InputFacts:
             {ENERGY_LEDGER_TERMS[n] for n in energy_outputs if n in ENERGY_LEDGER_TERMS}
             | ({"contact"} if CONTACT_OUTPUTS <= energy_outputs else set())
         ),
-        # The whole-model energy outputs the input names, and tokens for the
-        # clock and for a history request whose variables the solver chooses
-        # (it may write what no card names). No card names none.
-        databases_requested=None
-        if hidden or energy_outputs is None
-        else frozenset(energy_outputs)
-        | _clock_requests(field_marks, field_intervals, energy_under)
-        | ({"SOLVER_CHOSEN_HISTORY"} if chosen_by_solver else set()),
+        databases_requested=databases_requested,
         unparsable=frozenset(tokens),
         solver="abaqus",
-        initial_velocity=None if hidden or not velocity_read else tuple(velocity),
-        initial_hardening=None if hidden or not hardening_read else tuple(hardening),
+        initial_velocity=initial_state.velocity,
+        initial_hardening=initial_state.hardening,
+        evidence_request_audit=_request_audit(
+            parts,
+            time_integration=time_integration,
+            contact_defined=contact_defined,
+            requested=databases_requested,
+        ),
+        initial_state=initial_state,
     )
