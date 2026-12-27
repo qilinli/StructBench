@@ -1,4 +1,5 @@
-"""``structbench.verification`` imports only ``core`` and ``datasets`` (ADR-0066).
+"""``structbench.verification`` imports only ``core`` and ``datasets`` (ADR-0066),
+and no solver's own code: it is handed a ``SolverRegistry`` (ADR-0082).
 
 Unlike ``test_torch_free_core.py`` this resolves *relative* imports, because a
 ``from ..benchmarks import x`` is exactly the edge the rule forbids.
@@ -7,10 +8,21 @@ Unlike ``test_torch_free_core.py`` this resolves *relative* imports, because a
 from __future__ import annotations
 
 import ast
+import importlib
 import pathlib
+import re
+
+import pytest
+
+from test_solver_import_boundary import _imports
 
 _SRC = pathlib.Path("src")
 _ALLOWED = {"core", "datasets", "verification"}
+#: Code that knows one solver: its package, or its reader in ``core.io``.
+_SOLVER_CODE = re.compile(
+    r"structbench\.(solvers"
+    r"|core\.io\.(abaqus|abaqus_run|lsdyna|lsdyna_run|meshgraphnets))(\..+)?"
+)
 
 
 def _first_party_targets(path: pathlib.Path, src: pathlib.Path) -> set[str]:
@@ -72,3 +84,75 @@ def test_verification_imports_only_core_and_datasets() -> None:
         if _first_party_targets(path, _SRC) - _ALLOWED
     }
     assert not offenders, f"forbidden first-party imports: {offenders}"
+
+
+def _solver_imports(path: pathlib.Path, src: pathlib.Path) -> set[str]:
+    """The solver modules one module imports, by full dotted name.
+
+    ``core`` re-exports the readers, so a name taken from a package counts as
+    an import of the module that defines it.
+    """
+    package = list(path.relative_to(src).parts[:-1])
+    found: set[str] = set()
+    for node in ast.walk(ast.parse(path.read_text(encoding="utf-8"))):
+        modules = _imports(node, package, src)
+        found |= modules
+        if isinstance(node, ast.ImportFrom):
+            for module in modules:
+                if module.split(".")[0] == "structbench":
+                    loaded = importlib.import_module(module)
+                    values = [getattr(loaded, a.name, None) for a in node.names]
+                    found |= {str(getattr(v, "__module__", "")) for v in values}
+    return {name for name in found if _SOLVER_CODE.fullmatch(name)}
+
+
+@pytest.mark.parametrize(
+    ("code", "target"),
+    [
+        ("from ...core.io.abaqus_run import CONTACT_OUTPUTS", "core.io.abaqus_run"),
+        ("from ...core.io import lsdyna", "core.io.lsdyna"),
+        ("import structbench.core.io.meshgraphnets", "core.io.meshgraphnets"),
+        ("from structbench import solvers", "solvers"),
+        ("def f():\n    from ...solvers import default_registry", "solvers"),
+        ("import structbench.solvers.abaqus.input", "solvers.abaqus.input"),
+        # The statement names no solver: `core` re-exports the LS-DYNA reader.
+        ("from ...core import read_input_facts", "core.io.lsdyna_run"),
+    ],
+)
+def test_a_solver_import_is_named(
+    tmp_path: pathlib.Path, code: str, target: str
+) -> None:
+    src = tmp_path / "src"
+    for name in ("solvers/__init__", "core/io/lsdyna", "verification/measures/m"):
+        path = src / "structbench" / f"{name}.py"
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.touch()
+    path.write_text(code, encoding="utf-8")
+    named = _solver_imports(path, src)
+    assert f"structbench.{target}" in named
+
+
+@pytest.mark.parametrize(
+    "code",
+    [
+        "from ...core import InputFacts, SolverRegistry, read_case",
+        "from ...core.io import load_run_evidence",
+        "from ...core.io._common import mint_ids",
+    ],
+)
+def test_the_neutral_core_is_not_solver_code(tmp_path: pathlib.Path, code: str) -> None:
+    path = tmp_path / "structbench" / "verification" / "measures" / "m.py"
+    path.parent.mkdir(parents=True)
+    path.write_text(code, encoding="utf-8")
+    assert _solver_imports(path, tmp_path) == set()
+
+
+def test_verification_imports_no_solver() -> None:
+    modules = sorted((_SRC / "structbench" / "verification").rglob("*.py"))
+    assert modules, "verification package not found - run pytest from the repo root"
+    offenders = {
+        str(path): sorted(_solver_imports(path, _SRC))
+        for path in modules
+        if _solver_imports(path, _SRC)
+    }
+    assert not offenders, f"solver code imported: {offenders}"

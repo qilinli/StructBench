@@ -914,7 +914,10 @@ def part_provenance(r: Records) -> str:
         for gate, n in sorted(gates.items()):
             out.append(f"- {gate}: {n} cases")
         solvers = Counter(
-            str(run.get("abaqus_version") or "not recorded") for run in r.runs.values()
+            str(
+                run.get("solver_version") or run.get("abaqus_version") or "not recorded"
+            )
+            for run in r.runs.values()
         )
         for version, n in sorted(solvers.items()):
             out.append(f"- solver release {version} ({r.defn.solver}): {n} runs")

@@ -5,7 +5,9 @@ import hashlib
 import pytest
 from conftest import MINIMAL_PROBLEM, MINIMAL_TOML, write_definition
 
+from structbench.core import Solver, SolverRegistry
 from structbench.datagen import definition
+from structbench.solvers import default_registry
 
 
 def test_a_minimal_definition_loads_every_table(definition_dir):
@@ -23,7 +25,8 @@ def test_a_minimal_definition_loads_every_table(definition_dir):
     assert d.pilot.split == "pilot"
     assert d.pilot.accepted_gaps == ("solver_identity_complete",)
     assert d.qoi.names == ("length",) and d.qoi.units == ("m",)
-    assert d.limits == {} and d.retention == {}
+    assert d.limits == {} and d.retention == definition.Retention()
+    assert d.dimension == 2
     assert len(d.sha256()) == 64
 
 
@@ -172,6 +175,114 @@ def test_levels_symmetry_defaults_to_axisymmetric_and_refuses_others(tmp_path):
     )
     with pytest.raises(definition.DefinitionError, match="levels.symmetry"):
         definition.load_definition(write_definition(tmp_path / "c", toml=odd))
+
+
+def _with_dimension(tmp_path, symmetry, dimension=None):
+    toml = MINIMAL_TOML.replace(
+        'refine_key = "refine"', f'refine_key = "refine"\nsymmetry = "{symmetry}"'
+    )
+    if dimension is not None:
+        toml = toml.replace(
+            'solver = "abaqus"', f'solver = "abaqus"\ndimension = {dimension}'
+        )
+    return write_definition(tmp_path / "d", toml=toml)
+
+
+@pytest.mark.parametrize(
+    "symmetry, dimension", [("axisymmetric", 2), ("planar", 2), ("3d", 3)]
+)
+def test_the_dimension_follows_from_the_symmetry_or_agrees_with_it(
+    tmp_path, symmetry, dimension
+):
+    for stated in (None, dimension):
+        d = definition.load_definition(_with_dimension(tmp_path, symmetry, stated))
+        assert (d.levels.symmetry, d.dimension) == (symmetry, dimension)
+
+
+@pytest.mark.parametrize(
+    "symmetry, stated",
+    [
+        *[("axisymmetric", 3), ("planar", 3), ("3d", 2), ("3d", 4), ("planar", 1)],
+        *[("planar", "2.0"), ("planar", '"2"'), ("planar", "true")],
+    ],
+)
+def test_a_dimension_that_contradicts_the_symmetry_is_refused(
+    tmp_path, symmetry, stated
+):
+    with pytest.raises(definition.DefinitionError, match="dataset.dimension"):
+        definition.load_definition(_with_dimension(tmp_path, symmetry, stated))
+
+
+# --- which solver databases are kept ----------------------------------------
+
+
+def _with_retention(tmp_path, *lines):
+    toml = MINIMAL_TOML + "\n[retention]\n" + "\n".join(lines) + "\n"
+    return write_definition(tmp_path / "d", toml=toml)
+
+
+@pytest.mark.parametrize("prefix", ["", "odb_"])
+def test_retention_is_read_under_its_own_names_and_the_older_ones(tmp_path, prefix):
+    lines = (f"{prefix}fraction = 1", f"{prefix}seed = 7", f'{prefix}cases = ["A"]')
+    d = definition.load_definition(_with_retention(tmp_path, *lines))
+    assert d.retention == definition.Retention(1.0, 7, ("A",))
+    d = definition.load_definition(_with_retention(tmp_path, lines[1]))
+    assert d.retention == definition.Retention(0.05, 7, ())
+
+
+@pytest.mark.parametrize(
+    "lines, says",
+    [
+        (("fraction = 0.5", "odb_seed = 7"), "mixes"),
+        (("seed = 7", "odb_seed = 7"), "mixes"),
+        (("odb_fractoin = 0.5",), "unknown keys.*odb_fractoin"),
+        (('odb_fraction = "all"',), "retention.odb_fraction"),
+        (("seed = 1.5",), "retention.seed"),
+        (('cases = "A"',), "retention.cases"),
+    ],
+)
+def test_a_retention_table_that_cannot_be_read_is_refused(tmp_path, lines, says):
+    with pytest.raises(definition.DefinitionError, match=says):
+        definition.load_definition(_with_retention(tmp_path, *lines))
+
+
+def test_retention_must_be_a_table(tmp_path):
+    ds = write_definition(tmp_path / "d", toml="retention = 0.5\n" + MINIMAL_TOML)
+    with pytest.raises(definition.DefinitionError, match="retention"):
+        definition.load_definition(ds)
+
+
+# --- the solver -------------------------------------------------------------
+
+_TOY = Solver(name="toysolver", display_name="Toy")
+
+
+def test_a_registry_decides_which_solvers_a_definition_may_name(tmp_path):
+    abaqus = write_definition(tmp_path / "a")
+    toml = MINIMAL_TOML.replace('solver = "abaqus"', 'solver = "toysolver"')
+    toy = write_definition(tmp_path / "t", toml=toml)
+    registry = default_registry()
+    assert definition.load_definition(abaqus, registry=registry).solver == "abaqus"
+    with pytest.raises(definition.DefinitionError, match="dataset.solver"):
+        definition.load_definition(toy, registry=registry)
+    d = definition.load_definition(toy, registry=registry.with_solver(_TOY))
+    assert d.solver == "toysolver"
+    with pytest.raises(definition.DefinitionError, match="dataset.solver"):
+        definition.load_definition(abaqus, registry=SolverRegistry())
+
+
+def test_a_definition_names_its_solver_by_canonical_id(tmp_path):
+    toml = MINIMAL_TOML.replace('solver = "abaqus"', 'solver = "Abaqus"')
+    ds = write_definition(tmp_path / "d", toml=toml)
+    with pytest.raises(definition.DefinitionError, match="dataset.solver"):
+        definition.load_definition(ds, registry=default_registry())
+
+
+def test_a_solver_states_whether_it_is_experimental():
+    notice = definition.experimental_notice(_TOY)
+    assert notice is not None and "solver 'toysolver' is experimental" in notice
+    assert definition.experimental_notice(default_registry().require("abaqus")) is None
+    assert definition.experimental_notice("abaqus") is None
 
 
 # --- the preflight's probe fields (plan 2b) ---------------------------------

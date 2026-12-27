@@ -47,17 +47,17 @@ comment on every key; it is the reference for spelling. The tables:
 
 | Table | Fields | Required | Meaning |
 |---|---|---|---|
-| `[dataset]` | `name`, `case_prefix`, `units`, `solver` | yes | identity: the sweep folder and canonical dataset id, the prefix of every case id, a unit label `structbench.core.io.unit_factors` knows (the deck's own units; canonical files are written in SI), and `solver = "abaqus"` |
+| `[dataset]` | `name`, `case_prefix`, `units`, `solver`, `dimension` | yes; `dimension` optional | identity: the sweep folder and canonical dataset id, the prefix of every case id, a unit label `structbench.core.io.unit_factors` knows (the deck's own units; canonical files are written in SI), `solver = "abaqus"`, and the model's dimension, 2 or 3, which follows from `[levels].symmetry` and is refused when it contradicts it |
 | `[declaration]` | `unit_system` (required), `discretisation`, `erosion`, `fields`, `material_family` | yes | what a benchmark card would declare; `verify` measures the runs against it |
 | `[fixed]` | any constants | yes, may be empty | handed to every case with the sampled values |
 | `[variables]` | `name = [low, high]` | yes | the sampled box |
 | `[regions.<r>]` | sub-boxes | no | named boxes a split may `exclude` or sample `within` |
 | `[splits.<s>]` | `n` and `seed`; or `points`; or `grid`; with `exclude` / `within`, `extra`, `categorical`, `variants`, `probe`, `withheld` | at least one | the case sets (below) |
 | `[limits]` | the parameters `feasible()` reads | no | the declared feasibility or severity limit, stated where it is applied |
-| `[levels]` | `refine_key`, `production`, `pilot`, `symmetry` | yes | the mesh levels: the reserved parameter the pipeline sets, the level production runs at, the levels the preflight runs (coarse to fine; three for an extrapolation), and the volume weights `converge` uses (`axisymmetric` or `planar`) |
+| `[levels]` | `refine_key`, `production`, `pilot`, `symmetry` | yes | the mesh levels: the reserved parameter the pipeline sets, the level production runs at, the levels the preflight runs (coarse to fine; three for an extrapolation), and what the mesh is: a 2D one, `axisymmetric` or `planar`, which names the volume weights `converge` uses, or `3d` |
 | `[pilot]` | `split`, `fine_cases`, `min_free_gb`, `accepted_gaps`, and the probe fields | yes | the preflight's targets ([below](#the-pilot-fields)) |
 | `[qoi]` | `names`, `units`, `tolerance` | yes | the quantities of interest `qoi()` returns, and one relative tolerance each (default 0.01) |
-| `[retention]` | `odb_fraction`, `odb_seed`, `odb_cases` | no | which solver databases `archive` keeps (default about 5 %) |
+| `[retention]` | `fraction`, `seed`, `cases` | no | which solver databases `archive` keeps (default about 5 %); the older names `odb_fraction`, `odb_seed` and `odb_cases` are read too, but not mixed with these |
 
 A split takes one of three forms. A *sampled* split draws `n` points from a
 seeded, scrambled Sobol sequence, so the first *k* cases of a split are a

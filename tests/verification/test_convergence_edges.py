@@ -53,6 +53,29 @@ def test_restriction_names_its_limit_on_elements_that_are_not_rectangles():
         cv.Restriction(cxy @ shear.T, cconn, fxy @ shear.T, fconn)
 
 
+def _solid_mesh(n_nodes):
+    """One hexahedron (8) or wedge (6), the shape a 3D case stores."""
+    base = [(0, 0), (1, 0), (1, 1), (0, 1)][: n_nodes // 2]
+    xyz = np.array([(x, y, z) for z in (0, 1) for x, y in base], dtype=float)
+    return xyz, np.arange(n_nodes).reshape(1, n_nodes)
+
+
+@pytest.mark.parametrize("n_nodes", [8, 6])
+@pytest.mark.parametrize("side", ["coarse", "fine"])
+def test_restriction_refuses_a_3d_mesh_by_name(side, n_nodes):
+    solid, quads = _solid_mesh(n_nodes), grid(2, 2, 1.0, 1.0)
+    meshes = (*solid, *quads) if side == "coarse" else (*quads, *solid)
+    says = f"the {side} mesh is 3D with {n_nodes}-node elements"
+    with pytest.raises(cv.NestingError, match=says):
+        cv.Restriction(*meshes)
+
+
+def test_restriction_refuses_2d_triangles():
+    xy, conn = grid(2, 2, 1.0, 1.0)
+    with pytest.raises(cv.NestingError, match="2D with 3-node elements"):
+        cv.Restriction(xy, conn[:, :3], xy, conn)
+
+
 # --- a ladder whose two ratios differ -------------------------------------------
 
 

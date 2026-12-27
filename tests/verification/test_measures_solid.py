@@ -21,6 +21,7 @@ from structbench.core import (
     ElementBlock,
     EnergyLedger,
     EvidenceItem,
+    InitialStateFacts,
     InputFacts,
     MaterialInput,
     Metadata,
@@ -36,6 +37,8 @@ _T = 11  # frames
 _TABLE = ((0.0, 1.0), (100.0e6, 200.0e6))  # 100 MPa + 100 MPa per unit strain
 _PEEQ0 = (0.1, 0.2)
 _V0 = -30.0
+_VELOCITY = ((frozenset(range(1, 7)), 2, _V0),)
+_HARDENING = ((1, _PEEQ0[0]), (2, _PEEQ0[1]))
 
 
 def _peeq() -> np.ndarray:
@@ -113,8 +116,7 @@ def _facts(**overrides) -> InputFacts:
         databases_requested=None,
         unparsable=frozenset(),
         solver="abaqus",
-        initial_velocity=((frozenset(range(1, 7)), 2, _V0),),
-        initial_hardening=((1, _PEEQ0[0]), (2, _PEEQ0[1])),
+        initial_state=InitialStateFacts(_VELOCITY, _HARDENING),
     )
     return dataclasses.replace(base, **overrides)
 
@@ -178,20 +180,30 @@ def test_a_one_percent_initial_hardening_error_measures_one_percent() -> None:
 
 
 def test_no_initial_conditions_is_not_applicable() -> None:
-    facts = _facts(initial_velocity=(), initial_hardening=())
+    facts = _facts(initial_state=InitialStateFacts(velocity=(), hardening=()))
     assert _row("initial_state_matches_input", facts=facts).not_applicable
 
 
 def test_a_reader_that_does_not_parse_initial_conditions_is_the_platforms_gap() -> None:
-    facts = _facts(solver="lsdyna", initial_velocity=None, initial_hardening=None)
+    facts = _facts(initial_state=None)
     row = _row("initial_state_matches_input", facts=facts)
     assert row.absence.reason is AbsenceReason.UNSUPPORTED
 
 
-def test_an_unresolved_initial_condition_is_unparsable() -> None:
+@pytest.mark.parametrize(
+    "state",
+    [
+        InitialStateFacts(velocity=None, hardening=_HARDENING),
+        InitialStateFacts(velocity=_VELOCITY, hardening=None),
+        InitialStateFacts(velocity=None, hardening=None),
+    ],
+)
+def test_an_unresolved_initial_condition_is_unparsable(
+    state: InitialStateFacts,
+) -> None:
     """Review Focus 3: a target the reader refused is not an empty target."""
     facts = _facts(
-        initial_velocity=None,
+        initial_state=state,
         unparsable=frozenset({"unresolved_initial_condition_target"}),
     )
     row = _row("initial_state_matches_input", facts=facts)

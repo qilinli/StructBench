@@ -76,6 +76,7 @@ from structbench.datagen.generate import (
     package_state,
     plan_cases,
 )
+from structbench.datagen.provenance import read_provenance_deck_sha256
 from structbench.datagen.run import NOT_LAUNCHED, case_state, free_gb, run_sweep
 from structbench.datagen.template import (
     check_definition,
@@ -1530,7 +1531,7 @@ def _completed(sweep: Path) -> dict[str, str | None]:
             prov = json.loads(prov_path.read_text(encoding="utf-8"))
         except (OSError, ValueError):
             continue  # a record being written is not yet a completed run
-        done[run.parent.name] = prov.get("inp_sha256")
+        done[run.parent.name] = read_provenance_deck_sha256(prov)
     return done
 
 

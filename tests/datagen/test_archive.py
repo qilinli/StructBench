@@ -117,7 +117,8 @@ def test_named_cases_that_are_not_there_are_reported(tmp_path, capsys):
         toml.replace('["T-0003"]', '["T-0003", "T-9999"]'), encoding="utf-8"
     )
     archive.main(_argv(sweep, dataset, data))
-    assert "T-9999" in capsys.readouterr().out
+    out = capsys.readouterr().out
+    assert "[retention] names cases not among these: T-9999\n" in out
 
 
 def test_a_rerun_skips_verified_files_and_refuses_a_mismatch(tmp_path, capsys):

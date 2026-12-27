@@ -33,8 +33,10 @@ from ..benchmarks import BenchmarkSpec, get_benchmark
 from ..core import (
     DeclaredFacts,
     RunEvidence,
+    SolverRegistry,
 )
 from ..core.io import load_run_evidence
+from ..solvers import default_registry
 from ..verification.criteria import judge
 from ..verification.dataset import UNIT_SYSTEM_PATTERN as _UNIT_SYSTEM
 from ..verification.dataset import declared_from_toml as declared_from_toml
@@ -77,8 +79,12 @@ def measure_dataset(
     *,
     dataset_revision: str | None = None,
     run_evidence: Mapping[str, RunEvidence] | None = None,
+    registry: SolverRegistry | None = None,
 ) -> DatasetMeasurements:
-    """Measure a registered benchmark; ``case_ids`` defaults to its splits."""
+    """Measure a registered benchmark.
+
+    ``case_ids`` defaults to its splits, ``registry`` to the built-in solvers.
+    """
     if case_ids is None:
         case_ids = sorted({cid for ids in spec.splits.values() for cid in ids})
     return measure_cases(
@@ -88,6 +94,8 @@ def measure_dataset(
         case_ids,
         dataset_revision=dataset_revision,
         run_evidence=run_evidence,
+        # Not `registry or ...`: a registry with no solver in it is falsy.
+        registry=default_registry() if registry is None else registry,
     )
 
 
@@ -132,6 +140,7 @@ def _measure(args: argparse.Namespace) -> int:
             args.case or None,
             dataset_revision=args.dataset_revision,
             run_evidence=runs,
+            registry=default_registry(),
         )
     _write(args.out, to_json(record))
     print(f"measured {len(record.cases)} cases -> {args.out}")

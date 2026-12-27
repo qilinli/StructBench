@@ -25,11 +25,10 @@ from structbench.core import (
     DeclaredFacts,
     InputFacts,
     RunEvidence,
+    SolverRegistry,
     read_case,
-    read_input_facts,
 )
 from structbench.core.evidence import CardDiscretisation
-from structbench.core.io.abaqus_run import read_abaqus_input_facts
 from structbench.verification.measures import measure_case
 from structbench.verification.quantities import CATALOGUE
 from structbench.verification.results import (
@@ -90,19 +89,10 @@ def declared_from_toml(path: Path) -> tuple[str, DeclaredFacts]:
     )
 
 
-#: Solver input readers by normalised solver name (``Provenance.solver_name``).
-#: A deck whose solver is absent or unlisted is NOT parsed: guessing is how a
-#: foreign deck gets reported as a defective one (ADR-0068).
-INPUT_READERS = {"lsdyna": read_input_facts, "abaqus": read_abaqus_input_facts}
-
-
-def _normalise_solver(name: str | None) -> str:
-    """``"LS-DYNA"``, ``"ls dyna"``, ``"LSDYNA"`` -> ``"lsdyna"``."""
-    return "".join(ch for ch in (name or "").lower() if ch.isalnum())
-
-
-def input_facts_for(case: Case) -> tuple[InputFacts | None, AbsenceReason | None]:
-    """Read the stored solver input with the reader for ITS solver.
+def input_facts_for(
+    case: Case, *, registry: SolverRegistry
+) -> tuple[InputFacts | None, AbsenceReason | None]:
+    """Read the stored solver input with ``registry``'s reader for ITS solver.
 
     Returns ``(facts, reason)``. ``reason`` is ``None`` when the input was
     read, or when the case stores no input at all -- a case that carries no
@@ -114,18 +104,19 @@ def input_facts_for(case: Case) -> tuple[InputFacts | None, AbsenceReason | None
 
     Fails closed: an unattributable deck is not parsed. ``Provenance`` is
     optional and ``solver_name`` is free text, so the alternative is handing
-    an unknown input to whichever parser happens to be first.
+    an unknown input to whichever parser happens to be first, which is how a
+    foreign deck gets reported as a defective one (ADR-0068).
     """
     deck, units = case.metadata.source_deck, case.metadata.source_units
     if not deck or not units:
         return None, None
     provenance = case.metadata.provenance
-    reader = INPUT_READERS.get(
-        _normalise_solver(provenance.solver_name if provenance else None)
+    reader = registry.resolve_input_reader(
+        provenance.solver_name if provenance else None
     )
     if reader is None:
         return None, AbsenceReason.UNSUPPORTED
-    return reader(deck, source_units=units), None
+    return reader.read_input_facts(deck, source_units=units), None
 
 
 def _sha256(path: Path) -> str:
@@ -157,6 +148,7 @@ def measure_cases(
     *,
     dataset_revision: str | None = None,
     run_evidence: Mapping[str, RunEvidence] | None = None,
+    registry: SolverRegistry,
 ) -> DatasetMeasurements:
     """Measure ``<data_root>/<case_id>.h5`` for every case (ADR-0066).
 
@@ -180,6 +172,8 @@ def measure_cases(
         The dataset tag the files came from.
     run_evidence : mapping of str to RunEvidence, optional
         The run record of each case, by case id (E2-E5).
+    registry : SolverRegistry
+        The solvers whose stored inputs can be read.
     """
     if case_ids is None:
         case_ids = [
@@ -193,7 +187,7 @@ def measure_cases(
         try:
             digest = _sha256(path)
             case = read_case(path)
-            facts, input_reason = input_facts_for(case)
+            facts, input_reason = input_facts_for(case, registry=registry)
             cases.append(
                 measure_case(
                     case,

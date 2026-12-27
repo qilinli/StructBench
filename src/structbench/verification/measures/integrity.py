@@ -11,7 +11,6 @@ import numpy as np
 from numpy.typing import NDArray
 
 from ...core import AbsenceReason, Case, DeclaredFacts, EvidenceItem, InputFacts
-from ...core.io.abaqus_run import CONTACT_OUTPUTS, LEDGER_REQUIRED_OUTPUTS
 from ...datasets import n_valid_frames
 from ..kernels import nonfinite_count
 from ..materials import material_class
@@ -138,27 +137,6 @@ def _declared_traits_match_input(
     return value(name, contradictions, INPUT, DECLARED, n=len(comparable))
 
 
-#: Databases every run must request, whatever it models: the energy ledger
-#: and time-step history (E5, E4) and the per-part account (E6).
-_REQUIRED_DATABASES = ("DATABASE_GLSTAT", "DATABASE_MATSUM")
-#: Databases a run must request when it has the feature they record (E7).
-_REQUIRED_WITH_FEATURE: tuple[tuple[str, tuple[str, ...]], ...] = (
-    ("contact", ("DATABASE_RCFORC", "DATABASE_SLEOUT")),
-    ("rigid_plane", ("DATABASE_RWFORC",)),
-    ("prescribed_motion", ("DATABASE_BNDOUT",)),
-)
-#: A ledger term is required of the runs that can produce it: left out, it is
-#: missing from the solver's own total, where nothing downstream can tell it
-#: from a term that is genuinely zero. A run with no contact is not asked to
-#: compute contact energy.
-_REQUIRED_ENERGY_TERMS: tuple[tuple[str, str], ...] = (
-    ("zero_energy_mode", "under_integrated"),
-    ("rigid_surface", "rigid_plane"),
-    ("contact", "contact"),
-    ("damping", "damping"),
-)
-
-
 def _input_requests_required_evidence(
     case: Case | None, facts: InputFacts | None, declared: DeclaredFacts | None
 ) -> Measurement:
@@ -172,116 +150,24 @@ def _input_requests_required_evidence(
     """
     name = "input_requests_required_evidence"
     assert facts is not None
-    if facts.solver not in ("lsdyna", "abaqus"):
-        # The requirement is written in each solver's own output names, so
-        # it cannot be checked for a solver whose vocabulary is not defined
-        # (ADR-0068 clause 8). That is the platform's gap; `input_gap` here
-        # would blame a complete deck for it.
+    audit = facts.evidence_request_audit
+    if audit is None or audit.status == "unsupported":
+        # What a run must ask for is written in its solver's own output names,
+        # so only that solver's reader can check it (ADR-0068 clause 8). One
+        # that does not is the platform's gap; `input_gap` here would blame a
+        # complete deck for it.
         return absent(name, AbsenceReason.UNSUPPORTED)
-    if facts.solver == "abaqus" and facts.time_integration != "explicit":
-        # Only Abaqus/Explicit runs established the requirement; a `*Static`
-        # deck is not blamed for outputs it never needed (ADR-0068).
-        return absent(name, AbsenceReason.UNSUPPORTED)
-    if facts.databases_requested is None:
+    if audit.status == "unassessed_input":
         return input_gap(name, facts)  # the deck hides what it asks for
-    if facts.solver == "abaqus":
-        return _abaqus_requests(name, facts, facts.databases_requested)
-    features = {
-        "contact": bool(facts.contact_defined),
-        "rigid_plane": bool(facts.rigid_planes),
-        "prescribed_motion": bool(facts.prescribed_motion_defined),
-        "damping": bool(facts.damping_defined),
-        "under_integrated": any(p.under_integrated for p in facts.parts),
-    }
-    required = set(_REQUIRED_DATABASES)
-    for feature, databases in _REQUIRED_WITH_FEATURE:
-        if features[feature]:
-            required.update(databases)
-    terms = {term for term, feature in _REQUIRED_ENERGY_TERMS if features[feature]}
-    missing = {d.lower() for d in required - facts.databases_requested}
-    if facts.energy_terms_computed is None:
-        # Not a default to assume, but a requirement in its own right: the
-        # standard block asks the input to *state* which terms it computes.
-        missing.add("control_energy:stated")
-        n_energy = 1
-    else:
-        missing |= {f"control_energy:{t}" for t in terms - facts.energy_terms_computed}
-        n_energy = len(terms)
-    detail = {"first_missing": min(missing)} if missing else {}
-    return value(
-        name,
-        len(missing),
-        INPUT,
-        n=len(required) + n_energy,
-        detail=detail,
-    )
-
-
-#: Abaqus outputs a run must name when it has the feature whose ledger term
-#: they carry: the modes' energy, and contact, which is ALLFD - ALLPW.
-_ABAQUS_WITH_FEATURE: tuple[tuple[str, frozenset[str]], ...] = (
-    ("under_integrated", frozenset({"ALLAE"})),
-    ("contact", CONTACT_OUTPUTS),
-)
-#: Properties of the Abaqus output requests the stored frames rest on: field
-#: frames at exactly ``kΔ``, and the ledger sampled at them.
-_ABAQUS_CLOCKS = frozenset({"TIME_MARKS", "HISTORY_ON_FIELD_CLOCK"})
-_MESHED = frozenset({"solid", "shell", "beam"})
-
-
-def _abaqus_requests(
-    name: str, facts: InputFacts, requested: frozenset[str]
-) -> Measurement:
-    """The Abaqus requirement: the energy outputs and the clock (E5, E9).
-
-    ``abaqus_ledger`` builds no ledger without all of
-    ``LEDGER_REQUIRED_OUTPUTS``, each feature adds the outputs its term needs
-    (the modes' energy for any meshed part not known to be fully integrated,
-    as the balance rows require it), and the field and history requests must
-    share the clock the conformance runs established. Per-part (E6) and
-    per-interface (E7) requests are not part of it: how an Abaqus input asks
-    for them is not established (docs/datagen/abaqus-conformance.md, open
-    point 4), so no request can be required, and the rows that need them say
-    what is missing.
-
-    A miss the platform cannot confirm is not counted: an energy output a
-    preselected history request may write (``SOLVER_CHOSEN_HISTORY``), or a
-    clock no observation places (``CLOCK_UNESTABLISHED``). When those are the
-    only misses the row is the platform's gap, ``unsupported``.
-    """
-    meshed = [p for p in facts.parts if p.discretisation in _MESHED]
-    features = {
-        "under_integrated": any(p.under_integrated is not False for p in meshed),
-        "contact": facts.contact_defined is not False,
-    }
-    outputs = set(LEDGER_REQUIRED_OUTPUTS)
-    for feature, needed in _ABAQUS_WITH_FEATURE:
-        if features[feature]:
-            outputs |= needed
-    energy = outputs - requested
-    clocks = _ABAQUS_CLOCKS - requested
-    unconfirmed = set()
-    if energy and "SOLVER_CHOSEN_HISTORY" in requested:
-        unconfirmed |= energy
-        energy = set()
-    if "HISTORY_ON_FIELD_CLOCK" in clocks and "CLOCK_UNESTABLISHED" in requested:
-        unconfirmed.add("HISTORY_ON_FIELD_CLOCK")
-        clocks = clocks - {"HISTORY_ON_FIELD_CLOCK"}
-    missing = {f"energy_output:{o.lower()}" for o in energy}
-    missing |= {f"output:{c.lower()}" for c in clocks}
-    if not missing and unconfirmed:
+    if audit.n_unconfirmed and not audit.missing:
+        # The only misses are ones the reader cannot confirm.
         return absent(name, AbsenceReason.UNSUPPORTED)
     detail: dict[str, float | int | str] = {}
-    if missing:
-        detail["first_missing"] = min(missing)
-    if unconfirmed:
-        detail["unconfirmed"] = len(unconfirmed)
-    n = len(outputs) + len(_ABAQUS_CLOCKS)
-    return value(name, len(missing), INPUT, n=n, detail=detail)
-
-
-#: Readers that parse the input's initial conditions into ``InputFacts``.
-_READS_INITIAL_STATE = frozenset({"abaqus"})
+    if audit.missing:
+        detail["first_missing"] = min(audit.missing)
+    if audit.n_unconfirmed:
+        detail["unconfirmed"] = audit.n_unconfirmed
+    return value(name, len(audit.missing), INPUT, n=audit.n_required, detail=detail)
 
 
 def _initial_state_matches_input(
@@ -295,21 +181,22 @@ def _initial_state_matches_input(
     """
     name = "initial_state_matches_input"
     assert facts is not None and case.response is not None
-    if facts.solver not in _READS_INITIAL_STATE:
+    state = facts.initial_state
+    if state is None:
         return absent(name, AbsenceReason.UNSUPPORTED)  # the reader's gap
-    if facts.initial_velocity is None or facts.initial_hardening is None:
+    if state.velocity is None or state.hardening is None:
         return input_gap(name, facts)
-    if not facts.initial_velocity and not facts.initial_hardening:
+    if not state.velocity and not state.hardening:
         return not_applicable(name)
     worst: dict[str, float] = {}
     checked = 0
-    if facts.initial_velocity:
+    if state.velocity:
         velocity = case.response.node.get("velocity")
         if velocity is None:
             return field_gap(name)
         index = {int(label): k for k, label in enumerate(case.nodes.node_id)}
-        scale = max(abs(v) for _, _, v in facts.initial_velocity) or 1.0
-        for nodes, dof, stated in facts.initial_velocity:
+        scale = max(abs(v) for _, _, v in state.velocity) or 1.0
+        for nodes, dof, stated in state.velocity:
             if not set(nodes) <= set(index) or not 1 <= dof <= velocity.shape[2]:
                 return field_gap(name)
             rows = np.array([index[n] for n in sorted(nodes)], dtype=np.intp)
@@ -318,20 +205,20 @@ def _initial_state_matches_input(
                 worst.get("velocity", 0.0), float(np.abs(got - stated).max()) / scale
             )
             checked += len(rows)
-    if facts.initial_hardening:
+    if state.hardening:
         stored: dict[int, float] = {}
         for block in STATE_BLOCKS:
             peeq = case.response.element.get(block, {}).get("effective_plastic_strain")
             if peeq is not None:
                 for k, label in enumerate(case.elements[block].element_id):
                     stored[int(label)] = float(peeq[0, k])
-        scale = max(abs(p) for _, p in facts.initial_hardening) or 1.0
-        for element, stated in facts.initial_hardening:
+        scale = max(abs(p) for _, p in state.hardening) or 1.0
+        for element, stated in state.hardening:
             if element not in stored:
                 return field_gap(name)
             deviation = abs(stored[element] - stated) / scale
             worst["hardening"] = max(worst.get("hardening", 0.0), deviation)
-        checked += len(facts.initial_hardening)
+        checked += len(state.hardening)
     kind = max(worst, key=worst.__getitem__)
     return value(name, worst[kind], CASE, INPUT, n=checked, detail={"worst": kind})
 

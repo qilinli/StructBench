@@ -6,13 +6,10 @@ conversion is checked at the call it makes.
 
 from __future__ import annotations
 
-import dataclasses
-import itertools
 from pathlib import Path
 
 import numpy as np
 import pytest
-from audit_parity import assert_matches_the_measure
 
 from structbench.core import (
     Case,
@@ -143,11 +140,7 @@ def test_an_input_is_checked_for_what_its_features_need(
 
 
 def test_an_under_integrated_part_must_compute_its_modes_energy() -> None:
-    """No deck reaches this rule yet: the reader leaves ``under_integrated`` unset.
-
-    The measure has it, so the audit does, and the two are compared on facts
-    that state it.
-    """
+    """No deck reaches this rule yet: the reader leaves ``under_integrated`` unset."""
     solid = _facts(_BOTH, _NO_TERMS, part=_SOLID_PART)
     assert [p.under_integrated for p in solid.parts] == [None]
     audit = lsdyna_run._request_audit(
@@ -157,10 +150,6 @@ def test_an_under_integrated_part_must_compute_its_modes_energy() -> None:
     )
     assert audit == EvidenceRequestAudit.checked(
         missing={"control_energy:zero_energy_mode"}, n_required=3
-    )
-    parts = tuple(dataclasses.replace(p, under_integrated=True) for p in solid.parts)
-    assert_matches_the_measure(
-        dataclasses.replace(solid, parts=parts, evidence_request_audit=audit)
     )
 
 
@@ -175,38 +164,6 @@ def test_an_implicit_run_is_audited_like_any_other() -> None:
     facts = _facts(_BOTH, _ALL_TERMS, implicit)
     assert facts.time_integration == "implicit"
     assert facts.evidence_request_audit == EvidenceRequestAudit.checked(n_required=2)
-
-
-def test_the_audit_is_the_measures_on_every_combination() -> None:
-    """Every request the audit reads, in every combination of its states."""
-    everything = _database("GLSTAT", "MATSUM", "RCFORC", "SLEOUT", "RWFORC", "BNDOUT")
-    statuses = set()
-    for (
-        part,
-        databases,
-        energy,
-        contact,
-        wall,
-        motion,
-        damping,
-        hidden,
-    ) in itertools.product(
-        (_SPH_PART, _SOLID_PART),
-        ("", _database("GLSTAT"), _BOTH, everything),
-        ("", _ALL_TERMS, _NO_TERMS, "*CONTROL_ENERGY\n" + _row(1, 2, 2, 1)),
-        ("", _CONTACT),
-        ("", _WALL),
-        ("", _MOTION),
-        ("", _DAMPING),
-        ("", _INCLUDE),
-    ):
-        facts = _facts(
-            databases, energy, contact, wall, motion, damping, hidden, part=part
-        )
-        assert_matches_the_measure(facts)
-        assert facts.evidence_request_audit is not None
-        statuses.add(facts.evidence_request_audit.status)
-    assert statuses == {"checked", "unassessed_input"}
 
 
 def test_the_reader_does_not_look_for_an_initial_state() -> None:

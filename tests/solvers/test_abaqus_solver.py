@@ -7,7 +7,6 @@ writes, and a Python stub stands in where a command is run.
 from __future__ import annotations
 
 import hashlib
-import itertools
 import json
 import logging
 import subprocess
@@ -17,15 +16,16 @@ from pathlib import Path
 
 import numpy as np
 import pytest
-from audit_parity import assert_matches_the_measure
 
 from structbench.core import (
     EvidenceRequestAudit,
     InitialStateFacts,
     InputFacts,
     LaunchSpec,
+    PartTraits,
     Solver,
 )
+from structbench.core.io import abaqus_run
 from structbench.solvers import default_registry
 from structbench.solvers.abaqus import abaqus_solver
 
@@ -194,35 +194,34 @@ def test_a_certain_miss_beside_an_unconfirmed_one_is_counted() -> None:
     )
 
 
-def test_the_audit_is_the_measures_on_every_combination() -> None:
-    """Every request the audit reads, in every combination of its states."""
-    statuses = set()
-    for (
-        analysis,
-        field,
-        clock,
-        energy,
-        extra,
-        contact,
-        hidden,
-        element,
-    ) in itertools.product(
-        (_EXPLICIT, _STATIC, ""),
-        (_MARKED, _UNMARKED, ""),
-        (_CLOCK, _FINER_CLOCK, _OTHER_CLOCK),
-        (_ENERGY, _without("ALLAE", "ALLPW"), _without("ALLVD", "ETOTAL"), ""),
-        ("", _PRESELECT),
-        ("", _CONTACT),
-        ("", _INCLUDE),
-        ("CAX4R", "CPE4R"),  # reduced integration: established, and not
-    ):
-        facts = _facts(
-            analysis, contact, field, clock, energy, extra, hidden, element=element
-        )
-        assert_matches_the_measure(facts)
-        assert facts.evidence_request_audit is not None
-        statuses.add(facts.evidence_request_audit.status)
-    assert statuses == {"checked", "unassessed_input", "unsupported"}
+@pytest.mark.parametrize(
+    ("under_integrated", "contact", "n_required"),
+    [
+        (True, True, 10),  # the ledger's five, ALLAE, ALLFD, ALLPW, two clocks
+        (True, False, 8),
+        (None, False, 8),  # not known to be fully integrated: fail closed
+        (False, False, 7),
+        (False, None, 9),  # nor known to be without contact
+    ],
+)
+def test_the_requirement_follows_the_models_features(
+    under_integrated: bool | None, contact: bool | None, n_required: int
+) -> None:
+    audit = abaqus_run._request_audit(
+        (PartTraits(1, 1, "solid", under_integrated),),
+        time_integration="explicit",
+        contact_defined=contact,
+        requested=frozenset(),
+    )
+    assert audit.n_required == len(audit.missing) == n_required
+    assert ("energy_output:allae" in audit.missing) is (under_integrated is not False)
+    assert ("energy_output:allpw" in audit.missing) is (contact is not False)
+
+
+def test_an_analysis_of_unknown_type_is_not_audited() -> None:
+    facts = _facts(_MARKED, _CLOCK)
+    assert facts.time_integration is None
+    assert facts.evidence_request_audit == _UNSUPPORTED
 
 
 def test_the_initial_state_is_the_one_the_input_states() -> None:
