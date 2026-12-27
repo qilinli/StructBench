@@ -20,6 +20,7 @@ dependencies = [
 
 [project.scripts]
 structbench-train = "structbench.cli.train:main"
+structbench-datacheck = "structbench.cli.datacheck:main"
 structbench-datagen = "structbench.datagen.cli:main"
 structbench-validate = "structbench.validation.cli:main"
 

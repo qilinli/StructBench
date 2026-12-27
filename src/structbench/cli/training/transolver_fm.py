@@ -13,8 +13,6 @@ from torch.utils.data import DataLoader
 
 from ...benchmarks import (
     BenchmarkSpec,
-    CombinedHardeningLaw,
-    ConstitutiveLaw,
 )
 from ...config import (
     TrainConfig,
@@ -58,6 +56,7 @@ from .common import (
     _domain_scale,
     _early_divergence,
     _fm_intervals_and_canonical,
+    _law_tuple,
     _lr_at_cosine,
     _record_training_pool,
     _state_input_noise,
@@ -65,17 +64,6 @@ from .common import (
 )
 
 logger = logging.getLogger(__name__)
-
-
-def _law_tuple(law: ConstitutiveLaw | CombinedHardeningLaw) -> LawTuple:
-    """A benchmark's :class:`ConstitutiveLaw` as the collate's plain tuple."""
-    if not isinstance(law, ConstitutiveLaw):
-        raise ValueError(
-            "the law-reading two-site decoders read an isotropic hardening "
-            f"table; the case's law is {type(law).__name__}, which none of them "
-            "reads (ADR-0075)"
-        )
-    return (law.youngs_modulus, law.poisson_ratio, law.hardening[0], law.hardening[1])
 
 
 def _anchor_kinematic_noise(
