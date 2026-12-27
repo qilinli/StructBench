@@ -30,6 +30,7 @@ from structbench import __version__
 from structbench.core import DeclaredFacts, RunEvidence
 from structbench.core.io import dump_run_evidence
 from structbench.core.io.abaqus_run import read_abaqus_input_facts
+from structbench.datagen._wiring import default_registry
 from structbench.datagen.collect import collect_sweep
 from structbench.verification import CaseMeasurements, Verdict
 from structbench.verification.criteria import DatasetReport, judge
@@ -80,7 +81,14 @@ def judge_sweep(
     (out / "run_evidence.json").write_bytes(dump_run_evidence(runs).encode("utf-8"))
     _, declared = declared_from_toml(dataset / "dataset.toml")
     stored = sorted(cid for cid in runs if (data_root / f"{cid}.h5").is_file())
-    record = measure_cases(declared, None, data_root, stored, run_evidence=runs)
+    record = measure_cases(
+        declared,
+        None,
+        data_root,
+        stored,
+        run_evidence=runs,
+        registry=default_registry(),
+    )
     extra = [
         _without_case(sweep, cid, declared, runs[cid])
         for cid in sorted(set(runs) - set(stored))

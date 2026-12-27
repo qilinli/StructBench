@@ -198,6 +198,20 @@ def test_a_sweeps_records_are_reported_with_what_is_missing_from_them(tmp_path):
     assert str(tmp_path) not in text and tmp_path.name not in text
 
 
+def test_the_solver_release_is_read_under_either_name(tmp_path):
+    ds = _dataset(tmp_path)
+    hashes = dict(card.load_records(ds, None).hashes)
+    sweep = tmp_path / "runs" / "toy"
+    for n, run in enumerate(
+        ({"abaqus_version": "2025"}, {"solver_version": "2025"}, {"status": "error"})
+    ):
+        _case(sweep, f"TOY-train-{n:04d}", "train", hashes, status="completed")
+        (sweep / f"TOY-train-{n:04d}" / "run.json").write_text(json.dumps(run), "utf-8")
+    text = card.part_provenance(card.load_records(ds, sweep))
+    assert "- solver release 2025 (abaqus): 2 runs" in text
+    assert "- solver release not recorded (abaqus): 1 runs" in text
+
+
 @pytest.mark.parametrize("name", EXAMPLES)
 def test_a_shipped_examples_card_is_its_render(name, capsys):
     """The drift test: an example's definition changes, its card is re-rendered."""

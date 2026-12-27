@@ -17,6 +17,7 @@ from structbench.core import (
     DeclaredFacts,
     ElementBlock,
     EvidenceItem,
+    EvidenceRequestAudit,
     InputFacts,
     MaterialInput,
     Metadata,
@@ -148,6 +149,7 @@ def _facts(**overrides: object) -> InputFacts:
         ),
         "unparsable": frozenset(),
         "solver": "lsdyna",
+        "evidence_request_audit": EvidenceRequestAudit.checked(n_required=4),
     }
     return InputFacts(**{**base, **overrides})  # type: ignore[arg-type]
 
@@ -644,82 +646,6 @@ def test_a_fully_read_input_that_states_no_strength_still_does_not_apply() -> No
     assert _get(result, "input_strength_plausible").not_applicable
 
 
-# --- does the input ask the solver for the evidence we require? ----------------
-
-
-def _conformance(**overrides: object) -> Measurement:
-    return _get(_run(facts=_facts(**overrides)), "input_requests_required_evidence")
-
-
-def test_a_deck_that_asks_for_everything_required_is_conformant() -> None:
-    assert _conformance().value == 0.0
-
-
-def test_a_deck_that_never_asked_for_the_ledger_says_which_request_is_missing() -> None:
-    """The failure both legacy sweeps share: no `*DATABASE_GLSTAT`, no ledger."""
-    row = _conformance(
-        databases_requested=frozenset({"DATABASE_MATSUM", "DATABASE_RWFORC"})
-    )
-    assert row.value == 1.0
-    assert row.detail["first_missing"] == "database_glstat"
-
-
-def test_an_uncomputed_energy_term_is_an_unmet_requirement() -> None:
-    """`HGEN = 1` leaves hourglass energy out of the solver's own total."""
-    row = _conformance(
-        parts=(PartTraits(1, 2, "solid", True),),  # under-integrated: can hourglass
-        energy_terms_computed=frozenset({"rigid_surface", "contact", "damping"}),
-    )
-    assert row.value == 1.0
-    assert row.detail["first_missing"] == "control_energy:zero_energy_mode"
-
-
-def test_a_term_the_run_cannot_produce_is_not_required() -> None:
-    """An SPH run has no hourglass energy; not computing it is no defect."""
-    row = _conformance(energy_terms_computed=frozenset({"rigid_surface"}))
-    assert row.value == 0.0
-
-
-def test_a_wall_without_its_force_database_is_counted() -> None:
-    row = _conformance(
-        databases_requested=frozenset({"DATABASE_GLSTAT", "DATABASE_MATSUM"})
-    )
-    assert row.value == 1.0  # the fixture has a rigid plane, so RWFORC is required
-    assert row.detail["first_missing"] == "database_rwforc"
-
-
-def test_requirements_that_do_not_apply_to_the_model_are_not_counted() -> None:
-    """No contact and no prescribed motion means those databases are not asked for."""
-    row = _conformance(
-        rigid_planes=(),
-        databases_requested=frozenset({"DATABASE_GLSTAT", "DATABASE_MATSUM"}),
-    )
-    assert row.value == 0.0
-
-
-def test_contact_and_prescribed_motion_each_add_their_own_requirement() -> None:
-    row = _conformance(
-        rigid_planes=(),
-        contact_defined=True,
-        prescribed_motion_defined=True,
-        databases_requested=frozenset({"DATABASE_GLSTAT", "DATABASE_MATSUM"}),
-    )
-    assert row.value == 3.0  # rcforc, sleout, bndout
-
-
-def test_a_deck_that_states_nothing_cannot_be_assessed_for_conformance() -> None:
-    row = _conformance(databases_requested=None)
-    assert row.absence is not None
-    assert row.absence.missing == {EvidenceItem.E1}
-
-
-def test_an_input_with_no_energy_card_has_not_stated_what_it_computes() -> None:
-    """Absent is not zero: the requirement is that the input say."""
-    row = _conformance(energy_terms_computed=None)
-    assert row.value == 1.0
-    assert row.detail["first_missing"] == "control_energy:stated"
-
-
 def test_an_input_stating_no_yield_ratio_is_not_the_platforms_gap() -> None:
     """`unsupported` says the platform cannot do it, and is exempted from the
     dataset's gaps (`PLATFORM_REASONS`). Here the instrument can do it and the
@@ -742,133 +668,66 @@ def test_an_unread_card_keeps_the_yield_ratio_row_an_absence() -> None:
     assert row.absence.reason is AbsenceReason.UNPARSABLE
 
 
-def test_conformance_is_the_platforms_gap_for_a_solver_it_has_no_vocabulary_for() -> (
-    None
-):
-    """Falling through to `input_gap` would report SOURCE_MISSING --
-    contributor-owned -- for a deck that is complete and simply from a solver
-    whose output requests the platform has not defined.
-    """
-    row = _get(
-        _run(facts=_facts(solver="radioss", databases_requested=None)),
-        "input_requests_required_evidence",
+# --- does the input ask the solver for the evidence we require? ----------------
+# Each solver's reader decides what its input must ask for; those rules are
+# tested with the readers. The row reports the audit it is handed.
+
+
+def _conformance(audit: EvidenceRequestAudit | None) -> Measurement:
+    result = _run(facts=_facts(evidence_request_audit=audit))
+    return _get(result, "input_requests_required_evidence")
+
+
+def test_an_input_that_asks_for_everything_required_is_conformant() -> None:
+    row = _conformance(EvidenceRequestAudit.checked(n_required=10))
+    assert (row.value, row.n_samples) == (0.0, 10)
+    assert "first_missing" not in row.detail and "unconfirmed" not in row.detail
+
+
+def test_missing_requests_are_counted_and_the_first_is_named() -> None:
+    missing = {"output:time_marks", "database_glstat"}
+    row = _conformance(EvidenceRequestAudit.checked(missing=missing, n_required=4))
+    assert (row.value, row.n_samples) == (2.0, 4)
+    assert row.detail["first_missing"] == "database_glstat"
+    assert "unconfirmed" not in row.detail
+
+
+def test_a_certain_miss_counts_beside_an_unconfirmed_one() -> None:
+    row = _conformance(
+        EvidenceRequestAudit.checked(
+            missing={"output:time_marks"}, n_required=10, n_unconfirmed=2
+        )
     )
-    assert row.absence is not None
-    assert row.absence.reason is AbsenceReason.UNSUPPORTED
+    assert row.value == 1.0
+    assert row.detail == {"first_missing": "output:time_marks", "unconfirmed": 2}
 
 
-#: What the Abaqus deck writer's `standard_output` requests: the energy
-#: outputs of `deck.ENERGY_TERMS`, frames on the clock, the ledger on it too.
-_CLOCKS = frozenset({"TIME_MARKS", "HISTORY_ON_FIELD_CLOCK"})
-_ABAQUS_STANDARD = _CLOCKS | frozenset(
-    {"ALLAE", "ALLCD", "ALLFD", "ALLIE", "ALLKE", "ALLPD", "ALLPW", "ALLSE"}
-    | {"ALLVD", "ALLWK", "ETOTAL"}
+@pytest.mark.parametrize(
+    "audit",
+    [
+        None,  # the reader makes no audit
+        EvidenceRequestAudit.unsupported(),
+        # Nothing is certainly missing, and not everything was established.
+        EvidenceRequestAudit.checked(n_required=10, n_unconfirmed=1),
+    ],
 )
-
-
-def _abaqus(**overrides: object) -> Measurement:
-    """An axisymmetric impact: one under-integrated solid part against a wall."""
-    base: dict[str, object] = {
-        "solver": "abaqus",
-        "parts": (PartTraits(1, 2, "solid", True),),
-        "contact_defined": True,
-        "rigid_planes": (),
-        "databases_requested": _ABAQUS_STANDARD,
-        "energy_terms_computed": None,
-    }
-    return _conformance(**{**base, **overrides})
-
-
-def test_an_abaqus_deck_naming_the_standard_energy_outputs_is_conformant() -> None:
-    row = _abaqus()
-    assert row.value == 0.0
-    assert row.n_samples == 10  # the ledger's five, ALLAE, ALLFD, ALLPW, 2 clocks
-
-
-def test_an_abaqus_deck_without_the_penalty_work_cannot_close_its_ledger() -> None:
-    """Contact without ALLPW leaves the contact term out of the ledger."""
-    row = _abaqus(databases_requested=_ABAQUS_STANDARD - {"ALLPW"})
-    assert row.value == 1.0
-    assert row.detail["first_missing"] == "energy_output:allpw"
-
-
-def test_an_abaqus_deck_without_the_solvers_total_has_no_ledger_at_all() -> None:
-    row = _abaqus(databases_requested=_ABAQUS_STANDARD - {"ETOTAL", "ALLVD"})
-    assert row.value == 2.0
-    assert row.detail["first_missing"] == "energy_output:allvd"
-
-
-def test_abaqus_requirements_follow_the_model_features() -> None:
-    """No contact and full integration: ALLFD, ALLPW and ALLAE are not asked for."""
-    row = _abaqus(
-        parts=(PartTraits(1, 2, "solid", False),),
-        contact_defined=False,
-        databases_requested=_CLOCKS
-        | frozenset({"ALLIE", "ALLKE", "ALLVD", "ALLWK", "ETOTAL"}),
-    )
-    assert row.value == 0.0
-    assert row.n_samples == 7
-
-
-def test_an_abaqus_deck_that_names_no_energy_output_misses_them_all() -> None:
-    row = _abaqus(databases_requested=frozenset())
-    assert row.value == 10.0
-
-
-def test_frames_off_the_clock_or_a_ledger_off_it_are_unmet_requirements() -> None:
-    """Without time marks, or with the history on its own interval, the ledger
-    is not sampled at the stored frames, and the closures lose their instants."""
-    for token in _CLOCKS:
-        row = _abaqus(databases_requested=_ABAQUS_STANDARD - {token})
-        assert row.value == 1.0, token
-        assert row.detail["first_missing"] == f"output:{token.lower()}"
-
-
-def test_an_energy_the_solver_may_have_chosen_is_not_counted_missing() -> None:
-    """A preselected history request may write ALLPW; the platform cannot tell."""
-    chosen = _ABAQUS_STANDARD | {"SOLVER_CHOSEN_HISTORY"}
-    row = _abaqus(databases_requested=chosen - {"ALLPW"})
-    assert row.absence is not None
-    assert row.absence.reason is AbsenceReason.UNSUPPORTED
-    assert _abaqus(databases_requested=chosen).value == 0.0
-
-
-def test_a_certain_miss_still_counts_beside_one_the_solver_may_cover() -> None:
-    chosen = _ABAQUS_STANDARD | {"SOLVER_CHOSEN_HISTORY"}
-    row = _abaqus(databases_requested=chosen - {"ALLPW", "TIME_MARKS"})
-    assert row.value == 1.0
-    assert row.detail["first_missing"] == "output:time_marks"
-
-
-def test_a_clock_no_observation_places_is_the_platforms_gap() -> None:
-    written_otherwise = (_ABAQUS_STANDARD - {"HISTORY_ON_FIELD_CLOCK"}) | {
-        "CLOCK_UNESTABLISHED"
-    }
-    row = _abaqus(databases_requested=written_otherwise)
+def test_what_no_reader_can_establish_is_the_platforms_gap(
+    audit: EvidenceRequestAudit | None,
+) -> None:
+    """SOURCE_MISSING here would blame the contributor of a complete input."""
+    row = _conformance(audit)
     assert row.absence is not None
     assert row.absence.reason is AbsenceReason.UNSUPPORTED
 
 
-def test_a_part_of_unknown_integration_is_asked_for_its_zero_energy_modes() -> None:
-    """As the balance rows require it (`_required_terms`): fail closed."""
-    row = _abaqus(
-        parts=(PartTraits(1, 2, "solid", None),),
-        databases_requested=_ABAQUS_STANDARD - {"ALLAE"},
-    )
-    assert row.value == 1.0
-    assert row.detail["first_missing"] == "energy_output:allae"
-
-
-def test_an_abaqus_requirement_is_established_for_explicit_runs_only() -> None:
-    """The conformance runs were Abaqus/Explicit; a `*Static` deck asked for
-    nothing it never needed is not blamed (ADR-0068's misreport)."""
-    for integration in ("implicit", None):
-        row = _abaqus(time_integration=integration, databases_requested=frozenset())
-        assert row.absence is not None, integration
-        assert row.absence.reason is AbsenceReason.UNSUPPORTED
-
-
-def test_an_abaqus_deck_whose_requests_are_not_established_is_not_assessed() -> None:
-    row = _abaqus(databases_requested=None)
+def test_an_input_that_hides_what_it_asks_for_is_the_inputs_gap() -> None:
+    row = _conformance(EvidenceRequestAudit.unassessed_input())
     assert row.absence is not None
     assert row.absence.missing == {EvidenceItem.E1}
+
+
+@pytest.mark.parametrize("solver", ["lsdyna", "abaqus", "calculix", None])
+def test_the_row_does_not_depend_on_the_solvers_name(solver: str | None) -> None:
+    facts = _facts(solver=solver, databases_requested=None, energy_terms_computed=None)
+    row = _get(_run(facts=facts), "input_requests_required_evidence")
+    assert row.value == 0.0

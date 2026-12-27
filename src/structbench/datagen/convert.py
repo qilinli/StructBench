@@ -25,6 +25,7 @@ from pathlib import Path
 
 from structbench.core.exceptions import StructBenchError
 from structbench.core.io import abaqus_export_to_case, write_case
+from structbench.datagen.provenance import read_provenance_dimension
 
 
 @dataclass
@@ -70,7 +71,7 @@ def convert_sweep(
                 case_dir / f"{case_dir.name}.npz",
                 (case_dir / f"{case_dir.name}.inp").read_text(encoding="utf-8"),
                 source_units=prov["units"],
-                dimension=2,
+                dimension=read_provenance_dimension(prov),
                 case_id=case_dir.name,
                 dataset_id=dataset_id,
                 generation_date=str(run.get("end_utc", "unknown"))[:10],

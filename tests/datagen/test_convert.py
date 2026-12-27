@@ -49,6 +49,25 @@ def test_completed_exports_become_valid_cases(tmp_path):
     assert case.metadata.source_units == "t-mm-s"
 
 
+def test_the_dimension_is_the_provenances(tmp_path, monkeypatch):
+    sweep = tmp_path / "toy_sweep"
+    given = {"T-0000": {}, "T-0001": {"dimension": 3}, "T-0002": {"dimension": 4}}
+    for name, extra in given.items():
+        path = _case(sweep, name) / "provenance.json"
+        prov = json.loads(path.read_text(encoding="utf-8"))
+        path.write_text(json.dumps(prov | extra), encoding="utf-8")
+    asked = {}
+
+    def adapter(*_, case_id, dimension, **__):
+        asked[case_id] = dimension
+        raise ValueError("stop here")
+
+    monkeypatch.setattr(convert, "abaqus_export_to_case", adapter)
+    report = convert.convert_sweep(sweep)
+    assert asked == {"T-0000": 2, "T-0001": 3}
+    assert "dimension 4" in report.failed["T-0002"]
+
+
 def test_a_second_run_writes_nothing(tmp_path):
     sweep = tmp_path / "toy_sweep"
     _case(sweep, "T-0000")

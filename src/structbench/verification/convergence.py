@@ -320,6 +320,12 @@ class Restriction:
         cxy, cconn = np.asarray(coarse_xy, float), np.asarray(coarse_conn, np.int64)
         fxy, fconn = np.asarray(fine_xy, float), np.asarray(fine_conn, np.int64)
         for name, xy, conn in (("coarse", cxy, cconn), ("fine", fxy, fconn)):
+            if xy.shape[1] != 2 or conn.shape[1] != 4:
+                raise NestingError(
+                    "restriction supports 2D meshes of 4-node quads only; the "
+                    f"{name} mesh is {xy.shape[1]}D with {conn.shape[1]}-node elements"
+                )
+        for name, xy, conn in (("coarse", cxy, cconn), ("fine", fxy, fconn)):
             bad = _not_rectangles(xy, conn)
             if bad and fine_of_coarse is None:
                 raise NestingError(

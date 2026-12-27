@@ -14,9 +14,9 @@ retained -- and the canonical case to ``<data-root>/canonical/<name>/<id>.h5``.
 (``redact``), and verified against the redacted bytes.
 
 Retention comes from ``[retention]`` in ``<dataset-dir>/dataset.toml``:
-about ``odb_fraction`` (default 0.05) of the cases, each decided by a hash of
-``odb_seed`` and its id, plus the named ``odb_cases``. A named case that is
-not in the sweep, and a retained case whose ODB is gone, are reported.
+about ``fraction`` (default 0.05) of the cases, each decided by a hash of
+``seed`` and its id, plus the named ``cases``. A named case that is not in the
+sweep, and a retained case whose ODB is gone, are reported.
 
 Without ``--yes`` this prints the plan and writes nothing. With it, each file
 is copied through a ``.partial`` name and verified by size and sha256; a file
@@ -324,9 +324,9 @@ def main(argv: list[str] | None = None) -> int:
     case_ids = _case_ids(args.sweep, args.split)
     keep = retained(
         case_ids,
-        fraction=float(rules.get("odb_fraction", 0.05)),
-        seed=int(rules.get("odb_seed", 0)),
-        named=list(rules.get("odb_cases", [])),
+        fraction=rules.fraction,
+        seed=rules.seed,
+        named=list(rules.cases),
     )
     # ADR-0074: cases of a withheld split publish their inputs only.
     withheld_splits = {s.name for s in defn.splits if s.withheld}
@@ -359,9 +359,9 @@ def main(argv: list[str] | None = None) -> int:
         withheld=withheld,
         blind_tag=args.blind_tag.strip(),
     )
-    unknown = sorted(set(rules.get("odb_cases", [])) - set(case_ids))
+    unknown = sorted(set(rules.cases) - set(case_ids))
     if unknown:
-        print(f"odb_cases not among these cases: {', '.join(unknown)}")
+        print(f"[retention] names cases not among these: {', '.join(unknown)}")
     gone = sorted(c for c in keep if not (args.sweep / c / f"{c}.odb").is_file())
     if gone:
         print(f"retained but no local ODB to archive: {', '.join(gone)}")

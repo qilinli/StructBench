@@ -990,3 +990,5 @@ def test_completed_reads_each_run_and_the_deck_it_ran(tmp_path):
         (sweep / cid / "provenance.json").write_text(json.dumps({"inp_sha256": sha}))
     (sweep / "preflight").mkdir()
     assert preflight._completed(sweep) == {"A": "abc"}
+    (sweep / "A" / "provenance.json").write_text(json.dumps({"deck_sha256": "abc"}))
+    assert preflight._completed(sweep) == {"A": "abc"}

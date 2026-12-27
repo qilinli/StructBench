@@ -13,11 +13,12 @@ import hashlib
 import re
 import tomllib
 from collections.abc import Mapping, Sequence
-from dataclasses import dataclass, field, replace
+from dataclasses import dataclass, field, fields, replace
 from pathlib import Path
 from types import ModuleType
 from typing import Any
 
+from structbench.core import Solver, SolverRegistry
 from structbench.core.definition_module import (
     DefinitionModuleError,
     file_sha256,
@@ -36,8 +37,9 @@ EXPERIMENTAL_SOLVERS: tuple[str, ...] = ()
 #: The solvers the stages after ``check`` have code for. How those stages come
 #: to choose a solver's code is not decided (ADR-0079 clause 7).
 STAGE_SOLVERS = ("abaqus",)
-#: The volume weights the convergence engine restricts element fields with.
-SYMMETRIES = ("axisymmetric", "planar")
+#: What a mesh is: a 2D model, whose element fields the convergence engine
+#: restricts with the volume weights of that name, or a 3D one.
+SYMMETRIES = ("axisymmetric", "planar", "3d")
 REQUIRED_HOOKS = ("input_deck", "mesh", "qoi")
 OPTIONAL_HOOKS = ("feasible",)
 
@@ -138,6 +140,19 @@ class QoiSpec:
 
 
 @dataclass(frozen=True)
+class Retention:
+    """Which heavy solver databases ``archive`` keeps.
+
+    About ``fraction`` of the cases, each decided by a hash of ``seed`` and
+    its id, and the named ``cases``.
+    """
+
+    fraction: float = 0.05
+    seed: int = 0
+    cases: tuple[str, ...] = ()
+
+
+@dataclass(frozen=True)
 class Definition:
     path: Path
     raw: dict[str, Any]
@@ -153,7 +168,11 @@ class Definition:
     levels: Levels
     pilot: Pilot
     qoi: QoiSpec
-    retention: dict[str, Any]
+    retention: Retention
+
+    @property
+    def dimension(self) -> int:
+        return _dimension(self.levels.symmetry)
 
     def split(self, name: str) -> sampling.Split:
         for s in self.splits:
@@ -163,6 +182,10 @@ class Definition:
 
     def sha256(self) -> str:
         return file_sha256(self.path)
+
+
+def _dimension(symmetry: str) -> int:
+    return 3 if symmetry == "3d" else 2
 
 
 def _number(label: str) -> float | None:
@@ -375,8 +398,37 @@ def _accepted_increment(pt: dict[str, Any], names: Sequence[str]) -> dict[str, s
     return out
 
 
-def load_definition(dataset_dir: Path) -> Definition:
-    """Parse and validate ``<dataset_dir>/dataset.toml``."""
+def _retention(raw: dict[str, Any]) -> Retention:
+    """``[retention]``, under its own keys or their older ``odb_`` names."""
+    table = _table(raw, "retention") if "retention" in raw else {}
+    keys = {f.name for f in fields(Retention)}
+    legacy = {f"odb_{key}" for key in keys}
+    stray = sorted(set(table) - keys - legacy)
+    if stray:
+        raise DefinitionError(f"retention: unknown keys {stray}")
+    if set(table) & keys and set(table) & legacy:
+        raise DefinitionError(
+            f"retention: {sorted(table)} mixes the older odb_ names with the "
+            "current ones; use one set"
+        )
+    prefix = "odb_" if set(table) & legacy else ""
+    default = Retention()
+    cases = f"{prefix}cases"
+    return Retention(
+        _optional(table, "retention", f"{prefix}fraction", float, default.fraction),
+        _optional(table, "retention", f"{prefix}seed", int, default.seed),
+        _strings(table, "retention", cases) if cases in table else default.cases,
+    )
+
+
+def load_definition(
+    dataset_dir: Path, *, registry: SolverRegistry | None = None
+) -> Definition:
+    """Parse and validate ``<dataset_dir>/dataset.toml``.
+
+    ``[dataset].solver`` must be the canonical id of a solver in ``registry``;
+    without one, it must be in ``SOLVERS`` or ``EXPERIMENTAL_SOLVERS``.
+    """
     path = dataset_dir / DEFINITION_FILE
     if not path.is_file():
         raise DefinitionError(f"{DEFINITION_FILE}: not found in {dataset_dir}")
@@ -394,10 +446,9 @@ def load_definition(dataset_dir: Path) -> Definition:
     except ValueError as exc:
         raise DefinitionError(f"dataset.units: {exc}") from exc
     solver = _field(dataset, "dataset", "solver", str)
-    if solver not in SOLVERS + EXPERIMENTAL_SOLVERS:
-        raise DefinitionError(
-            f"dataset.solver: {solver!r} is not one of {SOLVERS + EXPERIMENTAL_SOLVERS}"
-        )
+    known = SOLVERS + EXPERIMENTAL_SOLVERS if registry is None else registry.names()
+    if solver not in known:
+        raise DefinitionError(f"dataset.solver: {solver!r} is not one of {known}")
     _table(raw, "declaration")  # its contents are validated by declared_from_toml
 
     fixed = dict(_table(raw, "fixed")) if "fixed" in raw else {}
@@ -422,6 +473,13 @@ def load_definition(dataset_dir: Path) -> Definition:
     if symmetry not in SYMMETRIES:
         raise DefinitionError(
             f"levels.symmetry: {symmetry!r} is not one of {SYMMETRIES}"
+        )
+    dimension = _dimension(symmetry)
+    stated = _optional(dataset, "dataset", "dimension", int, dimension)
+    if stated != dimension:
+        raise DefinitionError(
+            f"dataset.dimension: {stated} contradicts levels.symmetry = "
+            f'"{symmetry}", which is {dimension}D'
         )
     levels = Levels(
         _field(lv, "levels", "refine_key", str),
@@ -497,11 +555,6 @@ def load_definition(dataset_dir: Path) -> Definition:
     qoi = QoiSpec(qoi_names, qoi_units, tuple(float(t) for t in tolerance))
     pilot = replace(pilot, accepted_increment=_accepted_increment(pt, qoi_names))
 
-    retention = dict(raw.get("retention", {}))
-    stray = sorted(set(retention) - {"odb_fraction", "odb_seed", "odb_cases"})
-    if stray:
-        raise DefinitionError(f"retention: unknown keys {stray}")
-
     return Definition(
         path,
         raw,
@@ -517,7 +570,7 @@ def load_definition(dataset_dir: Path) -> Definition:
         levels,
         pilot,
         qoi,
-        retention,
+        _retention(raw),
     )
 
 
@@ -566,12 +619,20 @@ def siblings_sha256(dataset_dir: Path, problem: ModuleType) -> str:
     return digest.hexdigest()
 
 
-def experimental_notice(solver: str) -> str | None:
-    """One line saying a solver is experimental, or None when it is admitted."""
-    if solver not in EXPERIMENTAL_SOLVERS:
+def experimental_notice(solver: str | Solver) -> str | None:
+    """One line saying a solver is experimental, or None when it is admitted.
+
+    A ``Solver`` states its own status; a bare id is looked up in
+    ``EXPERIMENTAL_SOLVERS``.
+    """
+    if isinstance(solver, Solver):
+        name, experimental = solver.name, solver.status == "experimental"
+    else:
+        name, experimental = solver, solver in EXPERIMENTAL_SOLVERS
+    if not experimental:
         return None
     return (
-        f"solver {solver!r} is experimental (ADR-0079): data generated with it "
+        f"solver {name!r} is experimental (ADR-0079): data generated with it "
         "is not a benchmark's reference data until the solver is admitted"
     )
 
