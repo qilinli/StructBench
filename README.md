@@ -370,8 +370,15 @@ than one case scalar yet, so no registered number has moved.*
 - [ ] GPU rollouts of the graph-network families (CGN, MGN) are not bitwise
       repeatable (CUDA scatter-add): two evaluations of one checkpoint differ
       by up to about 1.5% in rollout relative L2. Since 2026-11-22 an
-      evaluation takes `--deterministic` (torch's deterministic kernels);
-      whether two GPU evaluations then agree is not measured yet.
+      evaluation takes `--deterministic` (torch's deterministic kernels).
+      Measured 2026-12-27 on the registered Taylor CGN checkpoint, two
+      evaluations each way on one GPU: with the option every metric is
+      identical and the saved rollouts are bitwise equal (displacement
+      relative L2 0.130839 on `test_interp`, 0.554593 on `test_extrap`);
+      without it the two differ by 0.4% on the pooled `test_interp` figure
+      and by up to 4.7% on one case. Owed: the same on MGN, and whether two
+      different GPUs agree; the repeatability statement on the landing
+      pages is unchanged until then.
 - [ ] Two rows carry no per-case values (2026-11-12). The notch-impact
       CGN row: its run is not in the local archive with per-case relative
       L2 (the Taylor CGN row was filled the same day from a CPU
