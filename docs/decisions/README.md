@@ -133,7 +133,7 @@ At each release, or every fifteen records, the whole log is triaged: index rows 
 | 0030 | Concrete-Beam decks are kg-mm-ms; canonical data patched in place | Durable | Accepted |
 | 0031 | Data archive layout: canonical/raw mirrors named by benchmark | Ephemeral | Accepted (amended by 0037; the bend archive removed by 0056) |
 | 0032 | Grouped run configuration and benchmark-protocol governance (amends 0019, 0027) | Durable | Accepted (amended by 0035, 0074, 0075, 0080; note 2026-11-06: the benchmark field accepts a definition directory) |
-| 0033 | Official baseline results live in per-benchmark results registries | Durable | Accepted (amended by 0037, 0074, 0075; extended by 0046) |
+| 0033 | Official baseline results live in per-benchmark results registries | Durable | Accepted (amended by 0037, 0074, 0075; extended by 0046; note 2026-12-27: a graph-network row is verified by checksum and a deterministic re-evaluation) |
 | 0034 | The reference baseline is CGN (Concrete Graph Network, Li et al. 2023) | Durable | Accepted |
 | 0035 | The model input window is the rollout init; no history backfill (amends 0019, 0032) | Durable | Accepted (amended by 0053; confirmed by 0073) |
 | 0036 | Per-benchmark landing pages: one generated docs page per benchmark (extends 0027) | Durable | Accepted (extended by 0046; amended by 0074) |

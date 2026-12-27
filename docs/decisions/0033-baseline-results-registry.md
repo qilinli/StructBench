@@ -70,3 +70,39 @@ per-(benchmark × method) — `BaselineResult` gains a `provisional` flag,
 `BenchmarkSpec.blessed_results` becomes the canonical blessed predicate, and the
 generated views render a method-comparison table distinguishing blessed from
 provisional. "Blessed" is no longer synonymous with mere presence in `results`.
+
+**Note (2026-12-27; accepted by the maintainer in session, 2026-12-27) —
+a graph-network row is verified by its checkpoint's checksum and
+re-evaluated with deterministic kernels (amends "Blessing a run" above and
+the reproduction check of the v0.5 repeatability statement; serves ADR-0075
+clause 6).**
+
+*Your call:* (1) for the families whose GPU evaluation is not bitwise
+repeatable, a tolerance on the registered figure is replaced by the
+checkpoint's SHA-256 and a `--deterministic` re-evaluation; (2) registered
+figures stand, and a row may then carry properties from an evaluation other
+than the one its headline came from, with both figures stated; (3) new rows
+of these families are registered from a deterministic evaluation.
+
+1. **Which rows.** The families whose GPU evaluation is not bitwise
+   repeatable under torch's default kernels: CGN and MGN today. Every other
+   family keeps the four-significant-figure check.
+2. **Verification.** When properties or per-case values are computed for
+   such a row after its registration, the checkpoint is identified by the
+   SHA-256 the registry or the run's manifest records, and the evaluation
+   is run with `--deterministic`. The check at 2% of the registered
+   relative L2 is withdrawn for these families: the scatter of a default
+   evaluation is wider than it (the landing pages' repeatability statement
+   carries the measured figures).
+3. **Registered figures stand.** The row's metrics are not replaced. Its
+   note states the deterministic evaluation's headline beside the
+   registered one, and the GPU model and torch version it ran on, because
+   bitwise agreement is established only on one hardware and software.
+4. **New rows.** From this note on, a row of these families is registered
+   from a `--deterministic` evaluation, so its metrics, properties and
+   per-case values come from one evaluation.
+
+Reversing restores the 2% sentence and removes the properties of the rows
+re-scored under this note; no registered figure is touched either way. Not
+decided here: whether the deterministic result is the same on a different
+GPU model or on a CPU, which is not measured.

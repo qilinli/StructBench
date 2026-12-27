@@ -363,22 +363,41 @@ than one case scalar yet, so no registered number has moved.*
       the case's frame 0, a composition's key names its anchor, every row
       carries its per-channel values, and `--save-restarts` saves the
       predicted windows.
-- [ ] Three registered rows report no properties (2026-11-10): Taylor MGN
-      and notch-impact MGN did not reproduce their registered relative L2
-      within 2%, and the DeformingPlate GeoFLARE time-conditioned run was
-      not found, so that row is marked unverified.
+- [ ] One registered row reports no properties: the DeformingPlate
+      GeoFLARE time-conditioned run was not found, so that row is marked
+      unverified (2026-11-10). The Taylor MGN and notch-impact MGN rows,
+      which had not reproduced their registered relative L2 within 2%,
+      carry their properties since 2026-12-27, from a `--deterministic`
+      re-evaluation of the registered checkpoints (ADR-0033, note of
+      2026-12-27; the next item has the measurement).
 - [ ] GPU rollouts of the graph-network families (CGN, MGN) are not bitwise
-      repeatable (CUDA scatter-add): two evaluations of one checkpoint differ
-      by up to about 1.5% in rollout relative L2. Since 2026-11-22 an
-      evaluation takes `--deterministic` (torch's deterministic kernels).
-      Measured 2026-12-27 on the registered Taylor CGN checkpoint, two
-      evaluations each way on one GPU: with the option every metric is
-      identical and the saved rollouts are bitwise equal (displacement
-      relative L2 0.130839 on `test_interp`, 0.554593 on `test_extrap`);
-      without it the two differ by 0.4% on the pooled `test_interp` figure
-      and by up to 4.7% on one case. Owed: the same on MGN, and whether two
-      different GPUs agree; the repeatability statement on the landing
-      pages is unchanged until then.
+      repeatable under torch's default kernels (CUDA scatter-add). Since
+      2026-11-22 an evaluation takes `--deterministic` (torch's
+      deterministic kernels). Measured 2026-12-27 on three registered
+      checkpoints (Taylor CGN, Taylor MGN, notch-impact MGN), on a machine
+      with two GPUs of one model:
+      - With the option, every repeat is identical, metrics and saved
+        rollouts bit for bit, on either card (two repeats of Taylor CGN and
+        of notch-impact MGN, three of Taylor MGN).
+      - Without it, the pooled displacement relative L2 of one checkpoint
+        moves by 0.4% between two evaluations of Taylor CGN on
+        `test_interp`; over eight evaluations of Taylor MGN it spans 2.3%
+        on `test_interp` (0.2176 to 0.2226) and 0.3% on `test_extrap`, and
+        the von Mises relative L2 spans 6.5% and 0.7%; on notch-impact MGN
+        two evaluations differ by 0.03% on the twelve cases of
+        `test_interp` and by 6.6% on the two cases of `probe`. One case
+        moves by up to 8%.
+      - The Taylor MGN value under the option (0.2124 on `test_interp`)
+        lies below all eight default evaluations and below the registered
+        0.2157: the deterministic kernels give one fixed result, not the
+        middle of the default scatter.
+
+      The landing pages' repeatability statement carries these figures
+      since 2026-12-27, and a graph-network row is verified by its
+      checkpoint's checksum and a `--deterministic` re-evaluation in place
+      of the 2% check (ADR-0033, note of 2026-12-27). Owed: whether a
+      different GPU model, or a CPU, gives the same result under the
+      option.
 - [ ] Two rows carry no per-case values (2026-11-12). The notch-impact
       CGN row: its run is not in the local archive with per-case relative
       L2 (the Taylor CGN row was filled the same day from a CPU
@@ -465,7 +484,8 @@ than one case scalar yet, so no registered number has moved.*
   optimisation, digital twin). ADR-0075 decided the first piece, the
   properties block, and its part 3c (the block in the registries and landing
   pages) and part 3b (the restart family, with the semigroup row) are built
-  (2026-11-09), with numbers on 21 of the 24 shipped rows (2026-11-10).
+  (2026-11-09), with numbers on 21 of the 24 shipped rows (2026-11-10)
+  and on 23 since 2026-12-27.
   ADR-0080 (2026-11-27) added force as a quantity read from the predicted
   state, with the force balance and the penetration of a declared rigid
   plane as properties; the first benchmark to declare one is owed. See

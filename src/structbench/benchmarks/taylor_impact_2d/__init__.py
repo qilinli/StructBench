@@ -57,6 +57,8 @@ RESULTS: tuple[BaselineResult, ...] = (
         run_date="2026-08-16",
         metrics={
             "test_interp": {
+                "prop_closure_ratio": 508.8,
+                "prop_error_growth": 0.02500,
                 "rollout_rel_l2_disp": 0.2157,
                 "rollout_rel_l2_aux": 0.3456,
                 "rollout_pos_rmse_mm": 2.272,
@@ -69,6 +71,8 @@ RESULTS: tuple[BaselineResult, ...] = (
                 "qoi_t_peak_vm_mae_ms": 0.001335,
             },
             "test_extrap": {
+                "prop_closure_ratio": 721.0,
+                "prop_error_growth": 0.02485,
                 "rollout_rel_l2_disp": 0.3233,
                 "rollout_rel_l2_aux": 0.4327,
                 "rollout_pos_rmse_mm": 4.313,
@@ -102,10 +106,14 @@ RESULTS: tuple[BaselineResult, ...] = (
             "displacement relative L2 0.22 vs 0.13) - the known MGN-on-Taylor "
             "difficulty (large mesh stretch, noise-scale sensitivity; ADR-0047). "
             "Pooled relative L2 headline (ADR-0055) from the 2026-08-16 re-eval. "
-            "NO PROPERTIES (2026-11-10): a re-evaluation of the registered "
-            "checkpoint did not reproduce the registered relative L2 within the "
-            "2% reproduction tolerance, so the row is not re-scored and reports "
-            "no properties."
+            "PROPERTIES (2026-12-27, ADR-0033 note): from a --deterministic "
+            "re-evaluation of the registered checkpoint (SHA-256 acafbfcd4aa2..., "
+            "the run's manifest) on an NVIDIA RTX PRO 6000 Blackwell, torch "
+            "2.12.1+cu130, code 00ca5c9. That evaluation reads displacement "
+            "relative L2 0.2124 and von Mises 0.3278 on test_interp, 0.3230 and "
+            "0.4342 on test_extrap, beside the registered figures, which stand. "
+            "Eight default GPU evaluations of the same checkpoint span 0.2176 "
+            "to 0.2226 on test_interp displacement."
         ),
     ),
     BaselineResult(
