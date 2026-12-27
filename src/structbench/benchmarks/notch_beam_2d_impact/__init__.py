@@ -172,6 +172,22 @@ RESULTS: tuple[BaselineResult, ...] = (
         checkpoint_sha256=(
             "a1d75cfaa643ee5d3a09aa2de8eb8338c675a59118057a5fcb0ff5337cb310c8"
         ),
+        case_metrics={
+            "NB-I-320-Bullet-a-80": {"rollout_rel_l2_disp": 0.3263},
+            "NB-I-320-Bullet-b-120": {"rollout_rel_l2_disp": 0.2671},
+            "NB-I-320-Rectangular-b-120": {"rollout_rel_l2_disp": 0.2136},
+            "NB-I-320-Rectangular-c-120": {"rollout_rel_l2_disp": 0.2294},
+            "NB-I-320-Sphere-b-120": {"rollout_rel_l2_disp": 0.1852},
+            "NB-I-320-Sphere-b-80": {"rollout_rel_l2_disp": 0.3115},
+            "NB-I-480-Rectangular-b-120": {"rollout_rel_l2_disp": 0.2597},
+            "NB-I-480-Sphere-a-120": {"rollout_rel_l2_disp": 0.2709},
+            "NB-I-480-Sphere-b-120": {"rollout_rel_l2_disp": 0.2584},
+            "NB-I-640-Bullet-b-80": {"rollout_rel_l2_disp": 0.3662},
+            "NB-I-640-Sphere-a-80": {"rollout_rel_l2_disp": 0.4169},
+            "NB-I-640-Sphere-c-120": {"rollout_rel_l2_disp": 0.282},
+            "S_100_800_V60_extrapolation": {"rollout_rel_l2_disp": 0.7272},
+            "S_80_400_V140_intrapolation": {"rollout_rel_l2_disp": 0.4544},
+        },
         notes=(
             "Single-scale CGN (ADR-0034) on the ADR-0039 §4 truncated recipe "
             "with the ADR-0038 strain knobs (train_frames 250, "
@@ -194,7 +210,13 @@ RESULTS: tuple[BaselineResult, ...] = (
             "Relative L2 (rollout_rel_l2_disp/aux) is the pooled space+time "
             "headline (ADR-0055), added 2026-08-16 from a re-eval on this "
             "checkpoint; RMSE reproduced to <1%, so the blessed RMSE/QoI values "
-            "are unchanged."
+            "are unchanged. PER-CASE VALUES (2026-12-27, ADR-0033 note): from a "
+            "--deterministic re-evaluation of the registered checkpoint "
+            "(verified by its SHA-256) on an NVIDIA RTX PRO 6000 Blackwell, "
+            "torch 2.12.1+cu130, code 00ca5c9. That evaluation reads "
+            "displacement relative L2 0.2823 and strain 0.5887 on test_interp, "
+            "0.5908 and 0.8534 on probe, beside the registered figures, which "
+            "stand."
         ),
     ),
     BaselineResult(

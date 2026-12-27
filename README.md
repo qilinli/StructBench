@@ -398,33 +398,27 @@ than one case scalar yet, so no registered number has moved.*
       of the 2% check (ADR-0033, note of 2026-12-27). Owed: whether a
       different GPU model, or a CPU, gives the same result under the
       option.
-- [ ] Two rows carry no per-case values (2026-11-12). The notch-impact
-      CGN row: its run is not in the local archive with per-case relative
-      L2 (the Taylor CGN row was filled the same day from a CPU
-      re-evaluation of the registered checkpoint, within 0.5% of the
-      registered headline on both sets). The notch-impact GeoFLARE row: a CPU
+- [ ] One row carries no per-case values: notch-impact GeoFLARE. A CPU
       re-evaluation of the registered checkpoint read 0.05324 on
-      `test_interp` against the registered 0.05257 (1.3% apart), outside
-      the four figures the registry states for that family, so its values
-      were not entered. Diagnosed the same day: same checkpoint and scored
-      span as the archived GPU evaluation; one-step error agrees to 0.1%
-      and rollout position RMSE differs by up to 7% on a case (0.8% in the
-      mean), while the Transolver checkpoint on the same benchmark agrees
-      to seven figures and GeoFLARE on Taylor to four. The likely source (not isolated) is
-      GeoFLARE's capped neighbour queries on the particle set, amplified
-      by the rollout. The repeatability statement names four figures for
-      this family; whether it joins the graph-network families at 2% on
-      particle benchmarks is the maintainer's.
-- [ ] The gradient family's rows for models that take the loading scalar.
-      The protocol perturbed only the seed frames, so a time-conditioned
-      model, which reads its loading scalar and no seed, had a sensitivity of
-      exactly zero whatever it had learned (measured 2026-11-11 on the
-      registered Taylor time-conditioned Transolver). Since 2026-11-22 a
-      family may declare its parameter as the benchmark's loading scalar, and
-      the model is then given the perturbed value with the perturbed seed
-      (Taylor declares it). Owed: the measurement on the registered
-      time-conditioned and flow-map checkpoints, and their rows. The family
-      refuses a benchmark that names more than one case scalar (2026-11-30).
+      `test_interp` against the registered 0.05257 (1.3% apart,
+      2026-11-12). Measured 2026-12-27 on one GPU: four evaluations, two
+      with `--deterministic` and two without, are identical at 0.05249, so
+      on a GPU this family repeats without the option, and the differences
+      are between machines: 0.15% between this GPU and the one the row was
+      registered on (a different model, and an older code), 1.3% between a
+      GPU and a CPU. That is outside the four figures the registry states
+      for the family; which evaluation its per-case values may come from is
+      the maintainer's. The notch-impact CGN row carries its per-case
+      values since 2026-12-27, from a `--deterministic` re-evaluation
+      (ADR-0033, note of 2026-12-27).
+- [x] ~~The gradient family's rows for models that take the loading
+      scalar. A time-conditioned model reads its loading scalar and no
+      seed, so its sensitivity was exactly zero while the protocol
+      perturbed only the seed frames; since 2026-11-22 a family may declare
+      its parameter as the benchmark's loading scalar (Taylor declares it).
+      The two registered time-conditioned Taylor rows, Transolver and
+      Transolver++, carry their gradient rows; Taylor has no registered
+      flow-map row.~~ (2026-12-27)
 - [x] ~~Time-conditioned evaluation took its time reference from each
       case's own length and training from the shortest training trajectory,
       which differ on trajectories of unequal length. Since ADR-0078 a run
