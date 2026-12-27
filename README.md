@@ -395,9 +395,14 @@ than one case scalar yet, so no registered number has moved.*
       The landing pages' repeatability statement carries these figures
       since 2026-12-27, and a graph-network row is verified by its
       checkpoint's checksum and a `--deterministic` re-evaluation in place
-      of the 2% check (ADR-0033, note of 2026-12-27). Owed: whether a
-      different GPU model, or a CPU, gives the same result under the
-      option.
+      of the 2% check (ADR-0033, note of 2026-12-27). A CPU does not give
+      the GPU's result under the option (Taylor CGN, 2026-12-27, the first
+      three cases of `test_interp`: rollout position RMSE 1.126, 0.660 and
+      0.922 mm on the CPU against 1.187, 0.722 and 0.995 mm on the GPU, 5
+      to 9% apart), and on the CPU the evaluation is the same with the
+      option and without it: the fixed result belongs to the kind of
+      device, which is why a re-scored row names its hardware. Owed:
+      whether a different GPU model gives the same result under the option.
 - [ ] One row carries no per-case values: notch-impact GeoFLARE. A CPU
       re-evaluation of the registered checkpoint read 0.05324 on
       `test_interp` against the registered 0.05257 (1.3% apart,
