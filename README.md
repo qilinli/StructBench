@@ -197,7 +197,7 @@ assets/            # figures embedded in the docs + landing pages
      docs/decisions/, not here. Platform work only: the maintainer's research
      plans stay outside the repository (ADR-0065). -->
 
-*Last revised: 2026-11-23.*
+*Last revised: 2026-12-27.*
 
 ### Shipped
 
@@ -244,6 +244,33 @@ criteria, is
 a release's criteria become its checklist here when it is picked up. v0.6
 waits on the release of its dataset, and work that needs no new dataset
 ships as v0.5.x until then (the outline's note of 2026-11-23).*
+
+*No v0.5.x is cut yet. On `main` since `v0.5.0`, unreleased:*
+
+- *Data generation:* combined hardening, a rigid body's point mass, the
+  preflight's unequal ladder, the `card` stage, the guide in full and how a
+  further solver is admitted (ADR-0079); each is an item under *In
+  progress*, below.
+- *Evaluation:* force read from the predicted state (ADR-0080, 2026-11-27):
+  the stress integrated on the predicted mesh, quantities of interest that
+  read it over a definition's named node sets, and two properties reported
+  where a definition declares them, the out-of-balance force of a
+  quasi-static benchmark and the penetration of a declared rigid plane. A
+  quantity of interest is given the id of its case (2026-11-27).
+  `--deterministic` on the evaluation modes (2026-11-22). The restart rows
+  corrected (2026-11-24, in the Inbox item on ADR-0075).
+- *Definitions:* a benchmark may name several case scalars, and a
+  Transolver or GeoFLARE model with `impact_velocity_feature` takes one
+  input channel for each (2026-11-30); rigid planes, fixed or moving with a
+  node, drawn by the visualiser (2026-11-27).
+- *Visualiser:* several runs beside the reference on one case, by element
+  (2026-11-27).
+- *Command line:* `structbench-train` split into the command,
+  `cli/training` and `cli/evaluation`, with no change to its interface
+  (2026-11-23).
+
+*No shipped benchmark declares a force, a node set, a rigid plane or more
+than one case scalar yet, so no registered number has moved.*
 
 ### In progress
 
@@ -294,6 +321,11 @@ ships as v0.5.x until then (the outline's note of 2026-11-23).*
         hint; a missing solver exits 3); the stale module path and the old
         collect command were already gone; the item about a dataset's own
         `problem.py` lies outside this repository.~~ (2026-11-18)
+  - [x] ~~How Abaqus/Explicit turns the backstress when an element rotates,
+        measured on one-element runs and written into
+        [`docs/datagen/abaqus-conformance.md`](docs/datagen/abaqus-conformance.md):
+        the two-dimensional Explicit elements do not turn it as a tensor,
+        and the record names what does.~~ (2026-12-13)
 - **Validation against experiments** (ADR-0072, Accepted 2026-10-01) — built
   2026-09-27: `structbench.validation`, `structbench-validate`, and the first
   reference set, `taylor_copper`. Reports deviations, never a verdict.
@@ -327,7 +359,11 @@ ships as v0.5.x until then (the outline's note of 2026-11-23).*
       admissible arm (`admissible_coords` or `projected_trial`, chosen by
       their results; the `return_map` decoder does not train on a metal, ADR-0075
       note 2026-11-08); the first restart declaration, with the first
-      admitted contract dataset.
+      admitted contract dataset. The restart rows were corrected on
+      2026-11-24, before any is registered: displacement is measured from
+      the case's frame 0, a composition's key names its anchor, every row
+      carries its per-channel values, and `--save-restarts` saves the
+      predicted windows.
 - [ ] Three registered rows report no properties (2026-11-10): Taylor MGN
       and notch-impact MGN did not reproduce their registered relative L2
       within 2%, and the DeformingPlate GeoFLARE time-conditioned run was
@@ -362,7 +398,8 @@ ships as v0.5.x until then (the outline's note of 2026-11-23).*
       family may declare its parameter as the benchmark's loading scalar, and
       the model is then given the perturbed value with the perturbed seed
       (Taylor declares it). Owed: the measurement on the registered
-      time-conditioned and flow-map checkpoints, and their rows.
+      time-conditioned and flow-map checkpoints, and their rows. The family
+      refuses a benchmark that names more than one case scalar (2026-11-30).
 - [x] ~~Time-conditioned evaluation took its time reference from each
       case's own length and training from the shortest training trajectory,
       which differ on trajectories of unequal length. Since ADR-0078 a run
@@ -422,7 +459,10 @@ ships as v0.5.x until then (the outline's note of 2026-11-23).*
   optimisation, digital twin). ADR-0075 decided the first piece, the
   properties block, and its part 3c (the block in the registries and landing
   pages) and part 3b (the restart family, with the semigroup row) are built
-  (2026-11-09), with numbers on 21 of the 24 shipped rows (2026-11-10); see
+  (2026-11-09), with numbers on 21 of the 24 shipped rows (2026-11-10).
+  ADR-0080 (2026-11-27) added force as a quantity read from the predicted
+  state, with the force balance and the penetration of a declared rigid
+  plane as properties; the first benchmark to declare one is owed. See
   ADR-0065's 2026-09-23 note for why the three do not collapse
 - Eval: submission validator for the results registry · per-region probe metrics ·
   convergence check · cross-benchmark utilities
