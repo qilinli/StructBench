@@ -9,19 +9,24 @@ your venue before making any change.*
 
 The project is worked on by multiple Claude Code sessions (and the human) from
 different places at once. A git branch checkout is a property of a *folder*,
-not of a session: two writers in one folder silently overwrite each other, and
-on DUG the execution folder is also what SLURM jobs run. Venue separation makes
-those conflicts structurally impossible instead of a matter of discipline.
+not of a session: two writers in one folder silently overwrite each other.
+Venue separation makes those conflicts structurally impossible instead of a
+matter of discipline.
 
 ## Venues
 
-Identify the venue at session start and adopt its role:
+A venue is one clone of the repository on one machine. Identify it at session
+start and work only in its folder:
 
 | Venue | Detect by | Folder | Role |
 |---|---|---|---|
-| **Operations** | DUG login node: hostname `prud*`, no `SINGULARITY_NAME` in env | `/data/curtin_eecms/curtin_qilin/structbench` (*execution checkout*) | Submit/monitor SLURM jobs, merge/push on instruction, summarize results. **Never edit code here.** |
-| **Debug** | JupyterHub container: `SINGULARITY_NAME=jupyterlab.sif` | `/data/curtin_eecms/curtin_qilin/structbench-dev` (git worktree of the same repo) | Interactive GPU debugging and small fixes, on feature branches created here; commit and merge promptly. |
-| **Development** | Windows or any other separate clone | that clone | Major feature work on feature branches, synced through GitHub. |
+| **Development** | Windows or any other separate clone | that clone | Feature work on feature branches, synced through GitHub. |
+| **GPU server** | the maintainer's Linux GPU server, reached over SSH | `~/data/code/StructBench`, with the environment in `~/data/envs/structbench`, data in `~/data/datasets/structbench` and run outputs in `~/data/outputs/structbench` | Training and evaluation on a GPU. **Never edit code here**: the clone moves by `git pull --ff-only` between jobs. The machine is shared, so look at `nvidia-smi` before starting a job and name the card with `CUDA_VISIBLE_DEVICES`. |
+
+The DUG cluster, which held the operations and debug venues until 2026-12,
+is gone: the account has expired. Its job scripts (`tools/hpc/dug/`) were
+removed on 2026-12-27 and remain in git history, where they record how the
+registered runs were launched.
 
 ## Session start ritual
 
@@ -29,35 +34,29 @@ Every new Claude Code session, in order, before any work:
 
 1. **Identify the venue** (table above) and work only in its folder.
 2. **Ask the human to name the session for its venue and focus** —
-   `/rename <venue>-<focus>`, e.g. `dug-login-ops`, `dug-jupyter-debug`,
-   `win-dev-benchmarks` — unless it is already named. Unnamed parallel
-   sessions become indistinguishable in session lists, and the name is how
-   the human tracks which seat did what.
-3. **Sync, per venue**:
-   - *Development clones*: `git pull --ff-only` now; push your branch when
-     stopping.
-   - *Debug worktree*: `git fetch origin`, then start (or rebase) feature
-     branches from `origin/main`.
-   - *Execution checkout*: do **not** pull. First run `squeue --me`; the tree
-     moves only when no jobs are queued or running (next section).
+   `/rename <venue>-<focus>`, e.g. `win-dev-benchmarks`, `gpu-server-eval` — unless it is
+   already named. Unnamed parallel sessions become indistinguishable in
+   session lists, and the name is how the human tracks which seat did what.
+3. **Sync**: `git pull --ff-only` now; push your branch when stopping. On
+   the GPU server, pull only when none of your jobs is running (next section).
 
-## The execution checkout is special
+## A checkout that runs jobs
 
-`structbench` is the tree SLURM jobs execute. It moves only by deliberate
-`git merge` / `git pull --ff-only` **between** job fleets — never while jobs
-are queued or running, and never by editing files in place. Every training run
-records its commit (`config.json`, fleet `MANIFEST.tsv`), which is the link
-between gitignored `runs/` artifacts and code history.
+A checkout that queued or running jobs execute moves only by deliberate
+`git merge` / `git pull --ff-only` **between** jobs, never while they are
+queued or running, and never by editing files in place. Every training run
+records its commit (`config.json`), which is the link between gitignored
+`runs/` artifacts and code history.
 
 ## Git rules (all venues)
 
 - **One branch has one writer at a time.** Parallel work streams get parallel
-  branches, even when the same human drives both sessions. (The two DUG
-  folders are worktrees of one repository, so git itself refuses to check the
-  same branch out in both.)
+  branches, even when the same human drives both sessions. (Worktrees of
+  one repository enforce this: git refuses to check the same branch out in
+  two of them.)
 - **Sync ritual:** `git pull --ff-only` before starting work in a separate
-  clone; push your branch when stopping. Between the two DUG worktrees no push
-  is needed — they share one history.
+  clone; push your branch when stopping. Between worktrees of one
+  repository no push is needed — they share one history.
 - **Code moves between machines only through git.** Never copy files sideways
   (a stale CRLF snapshot from exactly that mistake cost a day; on Windows set
   `git config core.autocrlf input`).

@@ -177,7 +177,6 @@ src/structbench/
   cli/             # structbench-train, datacheck
 configs/           # grouped TOML run configs, configs/<benchmark>/<family>.toml (ADR-0032)
 tools/             # doc generation, the pooled-RMSE blessing aggregator, dev scripts;
-                   #   hpc/ (cluster launch scripts, DUG SLURM),
                    #   ingest/ (converters for the datasets that predate datagen)
 docs/              # benchmark cards, architecture, harness, corrections;
                    #   decisions/ (architecture decision records, ADRs),

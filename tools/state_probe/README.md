@@ -106,12 +106,13 @@ monotonicity violations in 720,000.
 ~5.5 steps/s and 2–3 GB at the laptop defaults (batch 1, hidden 64, 4 blocks)
 on an M5 Pro. Put `--cache-dir` outside any synced folder.
 
-## Running on DUG
+## Running on a cluster GPU
 
-See `tools/hpc/dug/probe_state_sufficiency.slurm`, which uses the A100 configuration
-(batch 2, hidden 128, 6 blocks — measured to need ~12 GB, ample on an 80 GB
-card). Build the cache once before submitting a fleet; concurrent jobs race on
-it.
+The A100 configuration is batch 2, hidden 128, 6 blocks — measured to need
+~12 GB, ample on an 80 GB card. Build the cache once before submitting a
+fleet; concurrent jobs race on it. (The job script that ran it,
+`tools/hpc/dug/probe_state_sufficiency.slurm`, was removed on 2026-12-27 and
+is in git history.)
 
 ## Memory
 
@@ -129,5 +130,5 @@ An early laptop run consumed 48 GB and stalled the machine. Three causes:
    machine down. They must be set *before* torch is imported, hence the shell
    export; `LOW` must be below `HIGH` or torch refuses to start.
 
-CUDA is not affected by (1) or (3) in the same way; the SLURM script sets
+CUDA is not affected by (1) or (3) in the same way; a CUDA run sets
 neither.

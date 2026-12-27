@@ -20,7 +20,7 @@ public-test metrics reproduce the submitted ones to the same relative
 tolerance. Otherwise the result stays self-reported, and this file says
 where it departed.
 
-Only the steward runs this, on DUG or the maintainer's machine; the
+Only the steward runs this, on the maintainer's machine; the
 withheld reference outputs are not involved — the comparison is between two
 sets of predictions and two score files.
 """
