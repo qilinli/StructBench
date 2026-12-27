@@ -134,13 +134,13 @@ Where this benchmark's reference data stands against the platform's data standar
 
 Rows are in registration order and are not ranked (ADR-0074): a result is read beside the coverage of the set it was scored on (the Scored sets above) and its properties, which lead (ADR-0075). The headline metric is the pooled space+time relative L2 (↓ lower is better); the Scheme column is the prediction scheme. Properties, RMSE and quantities of interest are shown for the in-distribution `test_interp` split.
 
-Repeatability: re-evaluating a registered checkpoint reproduces its row to four significant figures. The graph-network families (CGN, MGN) are not bitwise repeatable on a GPU under torch's default kernels: measured on 2026-12-27, repeated evaluations of one checkpoint span up to 2.3% in pooled displacement relative L2 and 6.5% in the auxiliary field on a set of six or more cases, about 7% on a set of two, and up to 8% on one case. With `--deterministic` an evaluation of these families repeats bit for bit, on either of two GPUs of one model. Their rows are checked at 2% of the registered relative L2 on every scored split. A row that does not reproduce reports no properties and says so in its note.
+Repeatability: re-evaluating a registered checkpoint reproduces its row to four significant figures. The graph-network families (CGN, MGN) are not bitwise repeatable on a GPU under torch's default kernels: measured on 2026-12-27, repeated evaluations of one checkpoint span up to 2.3% in pooled displacement relative L2 and 6.5% in the auxiliary field on a set of six or more cases, about 7% on a set of two, and up to 8% on one case. With `--deterministic` an evaluation of these families repeats bit for bit, on either of two GPUs of one model. A row of these families is therefore verified by its checkpoint's SHA-256 and re-evaluated with that option (ADR-0033, note of 2026-12-27): its registered figures stand, and where its properties come from such a re-evaluation its note states that evaluation's relative L2 beside them, with the hardware it ran on. A row that cannot be verified reports no properties and says so in its note.
 
 _Properties — reported before accuracy (ADR-0075)_
 
 | Method | Scheme | interp·closure | interp·error growth (/frame) |
 |---|---|---|---|
-| MGN | autoregressive | — | — |
+| MGN | autoregressive | 135.20000 | 0.01451 |
 | CGN | autoregressive | 360.00000 | 0.01985 |
 | Transolver | autoregressive | 95.03000 | 0.01424 |
 | Transolver | time-conditioned | — | 0.01123 |
@@ -199,7 +199,7 @@ _Each column is a scored set and a coverage bin: within or beyond the training b
 
 **MGN** (mgn, 2026-08-17, commit `59d5786`)
 
-*Native MeshGraphNets (ADR-0047 baseline, ADR-0049 repair): autoregressive next-step on the SPH particle set as a mesh, val-selected model-best-212000.pt, seed 2 of the s1-s2 pair, run notch-mgn-base-s2. PROVISIONAL (ADR-0044/0045). On test_interp it roughly matches CGN (displacement relative L2 0.22 vs 0.28) and both trail Transolver ~6x; on the off-centre triple-OOD PROBE the relative-position message passing degrades more gracefully than the global-attention operator (disp 0.77 vs Transolver 1.05), though CGN is best there (0.59). Pooled relative L2 headline (ADR-0055) from the 2026-08-17 re-eval. NO PROPERTIES (2026-11-10): a re-evaluation of the registered checkpoint did not reproduce the registered relative L2 within the 2% reproduction tolerance, so the row is not re-scored and reports no properties.*
+*Native MeshGraphNets (ADR-0047 baseline, ADR-0049 repair): autoregressive next-step on the SPH particle set as a mesh, val-selected model-best-212000.pt, seed 2 of the s1-s2 pair, run notch-mgn-base-s2. PROVISIONAL (ADR-0044/0045). On test_interp it roughly matches CGN (displacement relative L2 0.22 vs 0.28) and both trail Transolver ~6x; on the off-centre triple-OOD PROBE the relative-position message passing degrades more gracefully than the global-attention operator (disp 0.77 vs Transolver 1.05), though CGN is best there (0.59). Pooled relative L2 headline (ADR-0055) from the 2026-08-17 re-eval. PROPERTIES (2026-12-27, ADR-0033 note): from a --deterministic re-evaluation of the registered checkpoint (SHA-256 ebfa4cf7aea2..., the run's manifest) on an NVIDIA RTX PRO 6000 Blackwell, torch 2.12.1+cu130, code 00ca5c9. That evaluation reads displacement relative L2 0.2236 and strain 0.7007 on test_interp, 0.7446 and 1.231 on probe, beside the registered figures, which stand. Two default GPU evaluations of the same checkpoint read 0.7420 and 0.7945 on the two-case probe.*
 
 **CGN** (cgn, 2026-07-24, commit `5956d81`, checkpoint: `https://huggingface.co/StructBench/notch-beam-2d-impact/resolve/v0.4.0/cgn-5956d81/model-best-186000.pt`)
 

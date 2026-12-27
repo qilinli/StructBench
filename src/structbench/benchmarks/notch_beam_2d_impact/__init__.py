@@ -67,6 +67,8 @@ RESULTS: tuple[BaselineResult, ...] = (
         run_date="2026-08-17",
         metrics={
             "test_interp": {
+                "prop_closure_ratio": 135.2,
+                "prop_error_growth": 0.01451,
                 "rollout_rel_l2_disp": 0.2245,
                 "rollout_rel_l2_aux": 0.6988,
                 "rollout_pos_rmse_mm": 0.1984,
@@ -77,6 +79,8 @@ RESULTS: tuple[BaselineResult, ...] = (
                 "qoi_cracked_fraction_mae": 0.1081,
             },
             "probe": {
+                "prop_closure_ratio": 126.6,
+                "prop_error_growth": 0.01450,
                 "rollout_rel_l2_disp": 0.7672,
                 "rollout_rel_l2_aux": 1.255,
                 "rollout_pos_rmse_mm": 0.2834,
@@ -114,10 +118,14 @@ RESULTS: tuple[BaselineResult, ...] = (
             "global-attention operator (disp 0.77 vs Transolver 1.05), though "
             "CGN is best there (0.59). Pooled relative L2 headline (ADR-0055) "
             "from the 2026-08-17 re-eval. "
-            "NO PROPERTIES (2026-11-10): a re-evaluation of the registered "
-            "checkpoint did not reproduce the registered relative L2 within the "
-            "2% reproduction tolerance, so the row is not re-scored and reports "
-            "no properties."
+            "PROPERTIES (2026-12-27, ADR-0033 note): from a --deterministic "
+            "re-evaluation of the registered checkpoint (SHA-256 ebfa4cf7aea2..., "
+            "the run's manifest) on an NVIDIA RTX PRO 6000 Blackwell, torch "
+            "2.12.1+cu130, code 00ca5c9. That evaluation reads displacement "
+            "relative L2 0.2236 and strain 0.7007 on test_interp, 0.7446 and "
+            "1.231 on probe, beside the registered figures, which stand. Two "
+            "default GPU evaluations of the same checkpoint read 0.7420 and "
+            "0.7945 on the two-case probe."
         ),
     ),
     BaselineResult(

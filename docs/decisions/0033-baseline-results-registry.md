@@ -71,7 +71,7 @@ per-(benchmark × method) — `BaselineResult` gains a `provisional` flag,
 generated views render a method-comparison table distinguishing blessed from
 provisional. "Blessed" is no longer synonymous with mere presence in `results`.
 
-**Note (2026-12-27, proposed; not in force until the maintainer accepts it) —
+**Note (2026-12-27; accepted by the maintainer in session, 2026-12-27) —
 a graph-network row is verified by its checkpoint's checksum and
 re-evaluated with deterministic kernels (amends "Blessing a run" above and
 the reproduction check of the v0.5 repeatability statement; serves ADR-0075

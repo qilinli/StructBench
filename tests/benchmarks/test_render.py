@@ -977,15 +977,17 @@ HEAD = "_Headline — pooled relative L2 (↓ better)_"
 
 def test_properties_tier_leads_with_empty_cells_on_a_nodal_benchmark():
     # The tier renders first, with the two columns the benchmark defines; a row
-    # that reports no property (the shipped Taylor MGN row) shows dash cells.
-    text = render_benchmark_page(get_benchmark("taylor_impact_2d"), "taylor_impact_2d")
+    # that reports no property shows dash cells.
+    result = _result(metrics={"test_interp": {"rollout_rel_l2_disp": 0.03}})
+    spec = replace(get_benchmark("taylor_impact_2d"), results=(result,))
+    text = render_benchmark_page(spec, "taylor_impact_2d")
     assert PROPS in text and HEAD in text
     assert text.index("## Results registry") < text.index(PROPS) < text.index(HEAD)
     section = text.split(PROPS, 1)[1].split(HEAD, 1)[0]
     assert (
         "| Method | Scheme | interp·closure | interp·error growth (/frame) |" in section
     )
-    assert "| MGN | autoregressive | — | — |" in section
+    assert "| baseline | — | — | — |" in section
     assert "An empty cell is a property the result has not yet reported" in section
     assert "no property gates (ADR-0075 clause 6)" in section
 

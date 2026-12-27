@@ -652,9 +652,13 @@ def _results_registry(spec: BenchmarkSpec) -> list[str]:
         "6.5% in the auxiliary field on a set of six or more cases, about 7% "
         "on a set of two, and up to 8% on one case. With `--deterministic` an "
         "evaluation of these families repeats bit for bit, on either of two "
-        "GPUs of one model. Their rows are checked at 2% of the registered "
-        "relative L2 on every scored split. A row that does not reproduce "
-        "reports no properties and says so in its note.",
+        "GPUs of one model. A row of these families is therefore verified "
+        "by its checkpoint's SHA-256 and re-evaluated with that option "
+        "(ADR-0033, note of 2026-12-27): its registered figures stand, and "
+        "where its properties come from such a re-evaluation its note states "
+        "that evaluation's relative L2 beside them, with the hardware it ran "
+        "on. A row that cannot be verified reports no properties and says so "
+        "in its note.",
         "",
     ]
     # (title, keys, splits, every column shown even when no result carries it)
