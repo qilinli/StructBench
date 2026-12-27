@@ -12,7 +12,7 @@ from types import SimpleNamespace
 import numpy as np
 import pytest
 
-from structbench.datagen.abaqus import odb_export
+from structbench.solvers.abaqus import odb_export
 
 
 def test_parses_as_python_3_10():

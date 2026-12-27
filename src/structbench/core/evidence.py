@@ -7,8 +7,9 @@ vocabulary (ADR-0004) and no free text: every string is an enum value or
 matches a fixed token pattern, so licence numbers, host names, and local
 paths cannot travel through them into a report.
 
-Adapters in ``core/io`` produce these records; ``structbench.verification``
-consumes them. Nothing here is persisted inside a case file.
+The readers in ``structbench.solvers`` produce these records;
+``structbench.verification`` consumes them. Nothing here is persisted inside a
+case file.
 """
 
 from __future__ import annotations
@@ -318,21 +319,6 @@ class InputFacts:
         ``None`` with no particle part, or when unknown.
     smoothing_length_scale_bounds : (float, float) or None
         Minimum and maximum factors on the initial smoothing length.
-    energy_terms_computed : frozenset of str or None
-        Ledger terms the input switches on for computation; a term the
-        solver would not compute is missing from its own printed total, so
-        the ledger cannot be read as complete without this. ``None`` when
-        the input does not establish it -- a solver default is never
-        assumed for an absent setting.
-    databases_requested : frozenset of str or None
-        Output the input asks for, by the solver's own name: for LS-DYNA the
-        databases requested with a non-zero interval, by keyword
-        (``"DATABASE_GLSTAT"``), cards that configure output rather than
-        request it not listed; for Abaqus the whole-model energy outputs
-        ``*Energy Output`` names (``"ETOTAL"``) and tokens for the requests'
-        properties: ``"TIME_MARKS"``, ``"HISTORY_ON_FIELD_CLOCK"``,
-        ``"CLOCK_UNESTABLISHED"`` and ``"SOLVER_CHOSEN_HISTORY"`` (see
-        ``read_abaqus_input_facts``). ``None`` when not established.
     unparsable : frozenset of str
         Tokens for constructs the reader refused to resolve, e.g.
         ``"include"``, ``"unknown_card_layout:<KEYWORD>"``.
@@ -341,14 +327,6 @@ class InputFacts:
         (``"lsdyna"``, ``"abaqus"``). A record that cannot say which solver
         it describes cannot be interpreted, and since ADR-0068 there is more
         than one reader.
-    initial_velocity : tuple of (frozenset of int, int, float), or None
-        ``*INITIAL CONDITIONS, TYPE=VELOCITY`` rows as (node ids, 1-based
-        degree of freedom, velocity [m/s]). ``()`` when the input states
-        none; ``None`` when not established (a reader that does not parse
-        it, or a target it could not resolve).
-    initial_hardening : tuple of (int, float), or None
-        ``*INITIAL CONDITIONS, TYPE=HARDENING`` rows as (element id,
-        equivalent plastic strain [-]); ``()`` and ``None`` as above.
     evidence_request_audit : EvidenceRequestAudit or None
         The reader's audit of the output requests; ``None`` when the reader
         makes none.
@@ -371,14 +349,8 @@ class InputFacts:
     rigid_planes: tuple[RigidPlane, ...]
     particle_pairwise_conservative: bool | None
     smoothing_length_scale_bounds: tuple[float, float] | None
-    energy_terms_computed: frozenset[str] | None
-    databases_requested: frozenset[str] | None
     unparsable: frozenset[str]
     solver: str
-    #: E1: `*INITIAL CONDITIONS, TYPE=VELOCITY` as (node ids, dof 1-based, value m/s).
-    initial_velocity: tuple[tuple[frozenset[int], int, float], ...] | None = None
-    #: E1: `*INITIAL CONDITIONS, TYPE=HARDENING` as (element id, plastic strain).
-    initial_hardening: tuple[tuple[int, float], ...] | None = None
     evidence_request_audit: EvidenceRequestAudit | None = None
     initial_state: InitialStateFacts | None = None
 

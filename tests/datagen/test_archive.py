@@ -10,7 +10,7 @@ from pathlib import Path
 
 import numpy as np
 import pytest
-from conftest import MINIMAL_TOML
+from _datagen_fixtures import MINIMAL_TOML
 
 from structbench.datagen import archive
 
@@ -41,7 +41,7 @@ def _sweep(tmp_path: Path, n: int = 4) -> tuple[Path, Path, Path]:
         for name in (f"{cid}.inp", f"{cid}.sta", f"{cid}.msg", f"{cid}.dat"):
             (folder / name).write_text(f"{name} text\n", encoding="utf-8")
         (folder / "run.json").write_text('{"status": "completed"}', encoding="utf-8")
-        prov = {"split": "train", "units": "t-mm-s"}
+        prov = {"format": "abaqus-provenance/3", "split": "train", "units": "t-mm-s"}
         (folder / "provenance.json").write_text(json.dumps(prov), encoding="utf-8")
         (folder / "runner.log").write_text("Licensed to: seat 4242\n", encoding="utf-8")
         odb = folder / f"{cid}.odb"

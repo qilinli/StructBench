@@ -4,7 +4,7 @@ roots, zero QoIs, level order from JSON, word labels, exit codes."""
 import json
 
 import pytest
-from conftest import MINIMAL_TOML, write_definition
+from _datagen_fixtures import MINIMAL_TOML, write_definition
 from test_converge import BASE, PROBLEM, TOML, Sweep, _three_levels
 
 pytest.importorskip("scipy")

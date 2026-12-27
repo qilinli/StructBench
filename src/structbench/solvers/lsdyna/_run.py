@@ -28,7 +28,7 @@ import re
 from dataclasses import dataclass, field
 from typing import Literal
 
-from ..evidence import (
+from structbench.core.evidence import (
     EnergyLedger,
     EvidenceRequestAudit,
     InputFacts,
@@ -39,7 +39,9 @@ from ..evidence import (
     SolverIdentity,
     TerminationRecord,
 )
-from .lsdyna import canonical_model_for, unit_factors
+from structbench.core.units import unit_factors
+
+from ._adapter import canonical_model_for
 
 __all__ = ["read_input_facts", "read_run_evidence"]
 
@@ -462,8 +464,6 @@ def read_input_facts(deck_text: str, *, source_units: str) -> InputFacts:
         any(k.startswith("BOUNDARY_PRESCRIBED_MOTION") for k in keywords)
     )
     damping = requested(any(k.startswith("DAMPING_") for k in keywords))
-    energy_terms_computed = None if hidden else energy_terms
-    databases_requested = None if hidden else databases
     present = {
         "contact": contact,
         "rigid_plane": bool(planes),
@@ -492,14 +492,12 @@ def read_input_facts(deck_text: str, *, source_units: str) -> InputFacts:
         # as pairwise conservative or not; unknown until one is recorded.
         particle_pairwise_conservative=None,
         smoothing_length_scale_bounds=bounds,
-        energy_terms_computed=energy_terms_computed,
-        databases_requested=databases_requested,
         unparsable=frozenset(tokens),
         solver="lsdyna",
         evidence_request_audit=_request_audit(
             frozenset(name for name, found in present.items() if found),
-            databases_requested,
-            energy_terms_computed,
+            None if hidden else databases,
+            None if hidden else energy_terms,
         ),
     )
 

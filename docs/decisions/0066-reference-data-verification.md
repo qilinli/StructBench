@@ -176,7 +176,8 @@ dependency graph in `docs/ARCHITECTURE.md`, and the active corrections of
    solver abstraction.** `core/evidence.py` defines small solver-neutral,
    SI-valued records (`Absence`, `PartTraits`, `InputFacts`, `RunEvidence`,
    `DeclaredFacts`), re-exported through `structbench.core`.
-   `core/io/lsdyna_run.py` is the single extractor. There is no protocol,
+   `solvers/lsdyna/_run.py` (moved 2026-12-28; was `core/io/lsdyna_run.py`)
+   is the single extractor. There is no protocol,
    registry, or plugin seam (ADR-0010 stands), and LS-DYNA vocabulary stays
    inside `core/io/lsdyna*.py`. A record field is implemented when a run
    first supplies the evidence for it, never before. Each measurement lists

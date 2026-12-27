@@ -8,7 +8,7 @@ from types import SimpleNamespace
 
 import numpy as np
 import pytest
-from conftest import MINIMAL_PROBLEM, MINIMAL_TOML, write_definition
+from _datagen_fixtures import ABAQUS, MINIMAL_TOML, problem_with, write_definition
 
 pytest.importorskip("scipy")
 
@@ -43,12 +43,10 @@ PF_TOML = (
     .replace('pilot = ["1", "2"]', 'pilot = ["1", "2", "4"]')
 )
 #: A problem whose deck reads every probe key (the minimal one ignores them).
-READS_PROBES = MINIMAL_PROBLEM.replace(
-    '    return deck.heading("toy") + deck.node_block(mesh.node_labels, mesh.coords)',
-    '    tag = "toy %s %s %s" % (\n'
-    '        params.get("dt_scale"), params.get("frame_interval"), '
-    'params.get("n_intervals")\n    )\n'
-    "    return deck.heading(tag) + deck.node_block(mesh.node_labels, mesh.coords)",
+READS_PROBES = problem_with(
+    "def title(params):\n"
+    '    keys = ("dt_scale", "frame_interval", "n_intervals")\n'
+    '    return " ".join(["toy", *(str(params.get(key)) for key in keys)])'
 )
 
 
@@ -88,7 +86,7 @@ def _toy_case(fn, frames=21, *, force=None, case_id="x"):
 
 def test_preflight_cases_cover_levels_factors_frame_and_conformance(tmp_path):
     _, defn, _ = _load(tmp_path)
-    specs = preflight.preflight_cases(defn)
+    specs = preflight.preflight_cases(defn, ABAQUS)
     assert [s.case_id for s in specs] == [
         "TOY-pilot-0000-L1",
         "TOY-pilot-0000-L2",
@@ -144,7 +142,8 @@ def test_when_production_is_the_finest_level_every_pilot_runs_it(tmp_path):
         tmp_path, PF_TOML.replace('production = "2"', 'production = "4"')
     )
     ids = [
-        s.case_id for s in preflight.by_role(preflight.preflight_cases(defn), "level")
+        s.case_id
+        for s in preflight.by_role(preflight.preflight_cases(defn, ABAQUS), "level")
     ]
     assert ids == [
         "TOY-pilot-0000-L1",
@@ -159,14 +158,14 @@ def test_when_production_is_the_finest_level_every_pilot_runs_it(tmp_path):
 def test_preflight_cases_without_frame_keys_skip_the_frame_probe(tmp_path):
     toml = PF_TOML.replace("\nframe_interval = 1.0\nn_intervals = 20", "")
     _, defn, _ = _load(tmp_path, toml)
-    assert not preflight.by_role(preflight.preflight_cases(defn), "frame")
+    assert not preflight.by_role(preflight.preflight_cases(defn, ABAQUS), "frame")
     step = preflight.step_frame(None, None, defn)
     assert step.verdict == "not_assessable" and "frame_interval" in step.summary
 
 
 def test_frame_probe_disabled_is_not_applicable(tmp_path):
     _, defn, _ = _load(tmp_path, PF_TOML.replace(_GAPS, f"{_GAPS}\nframe_factor = 0"))
-    assert not preflight.by_role(preflight.preflight_cases(defn), "frame")
+    assert not preflight.by_role(preflight.preflight_cases(defn, ABAQUS), "frame")
     assert preflight.step_frame(None, None, defn).verdict == "not_applicable"
 
 
@@ -175,7 +174,7 @@ def test_without_the_increment_key_in_fixed_the_probe_is_not_assessable(tmp_path
     constant in [fixed] for the probe to mean anything."""
     _, defn, _ = _load(tmp_path, PF_TOML.replace("\ndt_scale = 0.5", ""))
     assert preflight.production_value(defn) is None
-    specs = preflight.preflight_cases(defn)
+    specs = preflight.preflight_cases(defn, ABAQUS)
     assert not preflight.by_role(specs, "increment")
     step = preflight.step_increment({}, {}, specs, defn, None)
     assert step.verdict == "not_assessable"
@@ -186,7 +185,7 @@ def test_no_increment_factors_means_no_increment_cases(tmp_path):
     _, defn, _ = _load(
         tmp_path, PF_TOML.replace(_GAPS, f"{_GAPS}\nincrement_factors = []")
     )
-    specs = preflight.preflight_cases(defn)
+    specs = preflight.preflight_cases(defn, ABAQUS)
     assert not preflight.by_role(specs, "increment")
     assert (
         preflight.step_increment({}, {}, specs, defn, None).verdict == "not_applicable"
@@ -209,22 +208,24 @@ def test_label_suffix_and_not_run():
 
 def test_deck_for_widens_the_conformance_deck_or_says_why_not(tmp_path):
     _, defn, problem = _load(tmp_path)
-    (e,) = preflight.by_role(preflight.preflight_cases(defn), "conformance")
+    (e,) = preflight.by_role(preflight.preflight_cases(defn, ABAQUS), "conformance")
     with pytest.raises(ValueError, match="ENERGY OUTPUT"):
-        preflight.deck_for(e, problem)  # the minimal problem writes no step
-    (lv, *_) = preflight.by_role(preflight.preflight_cases(defn), "level")
-    assert preflight.deck_for(lv, problem) == problem.input_deck(dict(lv.params), None)
+        preflight.deck_for(e, problem, ABAQUS)  # the minimal problem writes no step
+    (lv, *_) = preflight.by_role(preflight.preflight_cases(defn, ABAQUS), "level")
+    assert preflight.deck_for(lv, problem, ABAQUS) == problem.input_deck(
+        dict(lv.params), None
+    )
 
 
 def test_deck_regression_fails_when_a_probe_key_is_ignored(tmp_path):
     ds, defn, problem = _load(tmp_path, name="ignores")
-    specs = preflight.preflight_cases(defn)
+    specs = preflight.preflight_cases(defn, ABAQUS)
     step = preflight.step_deck_regression(ds, specs, problem, defn)
     assert step.verdict == "fail"
     assert "'dt_scale' leaves the deck unchanged" in step.summary
     assert step.detail["unread_keys"] == ["dt_scale", "frame_interval"]
     ds2, defn2, problem2 = _load(tmp_path, problem=READS_PROBES, name="reads")
-    specs2 = preflight.preflight_cases(defn2)
+    specs2 = preflight.preflight_cases(defn2, ABAQUS)
     step2 = preflight.step_deck_regression(ds2, specs2, problem2, defn2)
     assert step2.verdict == "pass", step2.summary
     assert step2.detail["checked"] == len(specs2) and step2.detail["unstable"] == []
@@ -280,7 +281,7 @@ def test_step_space_reads_the_convergence_record(tmp_path):
 
 def test_step_increment_compares_qois_within_tolerance(tmp_path):
     _, defn, _ = _load(tmp_path)
-    specs = preflight.preflight_cases(defn)
+    specs = preflight.preflight_cases(defn, ABAQUS)
     qois = {
         "TOY-pilot-0000-L2": {"length": 1.0},
         "TOY-pilot-0000-T0p25": {"length": 1.004},
@@ -308,7 +309,7 @@ def test_step_increment_compares_qois_within_tolerance(tmp_path):
 def test_step_duration_measures_settling_and_separation(tmp_path):
     toml = PF_TOML.replace(_GAPS, f'{_GAPS}\ncontact_force_global = "reaction_force"')
     _, defn, _ = _load(tmp_path, toml)
-    specs = preflight.preflight_cases(defn)
+    specs = preflight.preflight_cases(defn, ABAQUS)
     t = np.linspace(0.0, 1.0, 21)
     force = np.where(t < 0.3, np.sin(np.pi * t / 0.3), 0.0)
     cases = {
@@ -456,6 +457,14 @@ def _history(arrays, **terms):
     return out
 
 
+def _probe(tmp_path, name, arrays):
+    """The Abaqus checker's measurement of an export holding ``arrays``."""
+    folder = tmp_path / name
+    folder.mkdir()
+    np.savez(folder / f"{name}.npz", **arrays)
+    return ABAQUS.conformance.check_conformance(folder, source_units="t-mm-s")
+
+
 def test_step_conformance_names_missing_and_extra_terms(tmp_path):
     # the fixture: AE=1 CD=2 FD=3 IE=4 KE=5 PD=6 SE=7 VD=8 WK=9 ETOTAL=10, no PW.
     # closing: CD (outside the identity) to 0, PW to 0, ETOTAL to KE+IE+VD+FD-WK = 11
@@ -464,21 +473,18 @@ def test_step_conformance_names_missing_and_extra_terms(tmp_path):
         "history/S/Assembly Assembly-1/ALLWK"
     ].copy()
     passing = _history(base, ALLCD=0.0, ALLPW=0.0, ETOTAL=11.0)
-    np.savez(tmp_path / "ok.npz", **passing)
-    step = preflight.step_conformance(tmp_path / "ok.npz", "t-mm-s")
+    step = preflight.step_conformance(_probe(tmp_path, "ok", passing), "t-mm-s")
     assert step.verdict == "pass", step.summary
     assert step.detail["identity_residual"] == pytest.approx(0.0, abs=1e-12)
     assert step.detail["missing"] == [] and step.detail["extra_nonzero"] == []
-    np.savez(tmp_path / "extra.npz", **_FIXTURE._arrays())
-    extra = preflight.step_conformance(tmp_path / "extra.npz", "t-mm-s")
+    probe = _probe(tmp_path, "extra", _FIXTURE._arrays())
+    extra = preflight.step_conformance(probe, "t-mm-s")
     assert extra.verdict == "fail" and "ALLCD" in extra.summary
     missing = {k: v for k, v in passing.items() if not k.endswith("/ALLVD")}
-    np.savez(tmp_path / "missing.npz", **missing)
-    gone = preflight.step_conformance(tmp_path / "missing.npz", "t-mm-s")
+    gone = preflight.step_conformance(_probe(tmp_path, "gone", missing), "t-mm-s")
     assert gone.verdict == "fail" and "ALLVD" in gone.summary
     off = _history(passing, ETOTAL=12.0)
-    np.savez(tmp_path / "off.npz", **off)
-    unbalanced = preflight.step_conformance(tmp_path / "off.npz", "t-mm-s")
+    unbalanced = preflight.step_conformance(_probe(tmp_path, "off", off), "t-mm-s")
     assert unbalanced.verdict == "fail" and "identity" in unbalanced.summary
     assert preflight.step_conformance(None, "t-mm-s").verdict == "not_assessable"
 
@@ -494,8 +500,8 @@ def test_the_conformance_step_fails_a_deck_that_omits_required_evidence(tmp_path
     base["history/S/Assembly Assembly-1/ALLPW"] = base[
         "history/S/Assembly Assembly-1/ALLWK"
     ].copy()
-    np.savez(tmp_path / "ok.npz", **_history(base, ALLCD=0.0, ALLPW=0.0, ETOTAL=11.0))
-    ok = preflight.step_conformance(tmp_path / "ok.npz", "t-mm-s", decks_checked=29)
+    probe = _probe(tmp_path, "ok", _history(base, ALLCD=0.0, ALLPW=0.0, ETOTAL=11.0))
+    ok = preflight.step_conformance(probe, "t-mm-s", decks_checked=29)
     assert ok.verdict == "pass" and "all 29 decks ask for" in ok.summary
     assert ok.detail["deck_findings"] == []
 
@@ -522,17 +528,17 @@ def test_deck_request_findings_name_each_deck_and_what_it_misses():
     root = resources.files("structbench.datagen") / "examples" / "abaqus_conformance"
     with resources.as_file(root) as ds:
         defn, problem = definition.load_definition(ds), definition.load_problem(ds)
-    specs = preflight.preflight_cases(defn)
-    decks = {s.case_id: preflight.deck_for(s, problem) for s in specs}
-    assert preflight.deck_request_findings(decks, defn.units) == ([], [])
+    specs = preflight.preflight_cases(defn, ABAQUS)
+    decks = {s.case_id: preflight.deck_for(s, problem, ABAQUS) for s in specs}
+    assert preflight.deck_request_findings(decks, ABAQUS, defn.units) == ([], [])
     first = sorted(decks)[0]
     broken = {**decks, first: decks[first].replace(", TIME MARKS=YES", "")}
-    assert preflight.deck_request_findings(broken, defn.units) == (
+    assert preflight.deck_request_findings(broken, ABAQUS, defn.units) == (
         [f"{first}: misses output:time_marks"],
         [],
     )
     hidden = {first: decks[first] + "*INCLUDE, INPUT=more.inp\n"}
-    misses, (unknown,) = preflight.deck_request_findings(hidden, defn.units)
+    misses, (unknown,) = preflight.deck_request_findings(hidden, ABAQUS, defn.units)
     assert misses == [] and unknown.startswith(f"{first}: cannot tell")
     assert "unparsable" in unknown
 
@@ -580,19 +586,17 @@ def test_step_energy_and_verification_read_the_report(tmp_path):
 
 #: A toy problem whose mesh grows with the rod: 2 L refine elements along, refine
 #: across, so production cases of different lengths cost different amounts.
-SIZED_PROBLEM = MINIMAL_PROBLEM.replace(
-    '    return deck.structured_quad_mesh(k, k, 0.0, float(params["L"]), 0.0, 1.0)\n'
-    "\n\ndef qoi",
+SIZED_PROBLEM = problem_with(
+    "def mesh(params):\n"
+    '    k = int(params.get("refine", 1))\n'
     '    n = int(round(2 * float(params["L"]))) * k\n'
-    '    return deck.structured_quad_mesh(n, k, 0.0, float(params["L"]), 0.0, 1.0)\n'
-    "\n\ndef qoi",
+    '    return structured_quad_mesh(n, k, 0.0, float(params["L"]), 0.0, 1.0)'
 )
 
 
 def _budget_inputs(tmp_path):
-    assert SIZED_PROBLEM != MINIMAL_PROBLEM
     _, defn, problem = _load(tmp_path, problem=SIZED_PROBLEM)
-    specs = preflight.preflight_cases(defn)
+    specs = preflight.preflight_cases(defn, ABAQUS)
     # pilot 0 (L 1) at level 2: 15 nodes, 8 elements; pilot 1 (L 2): 27 and 16
     runs = {
         "TOY-pilot-0000-L1": {"wall_s": 10.0},
@@ -681,11 +685,12 @@ def test_a_pilot_mesh_without_nodes_is_not_assessable(tmp_path):
 
 def test_stamp_record_and_report_are_deterministic(tmp_path):
     ds, defn, _ = _load(tmp_path)
-    specs = preflight.preflight_cases(defn)
+    specs = preflight.preflight_cases(defn, ABAQUS)
     steps = [preflight.Step(name, "pass", "fine", {"n": 1}) for name in preflight.STEPS]
     steps[3] = preflight.Step("space", "review", "order not observed", {})
     stamp = preflight.stamp_record(
         defn,
+        ABAQUS,
         ds,
         steps,
         specs,
@@ -718,12 +723,12 @@ def test_judge_sweep_returns_the_report_that_validate_sweep_prints(tmp_path):
     from test_verify import _sweep
 
     sweep, dataset = _sweep(tmp_path)
-    record, report = verify.judge_sweep(sweep, dataset)
+    record, report = verify.judge_sweep(sweep, dataset, ABAQUS)
     assert [c.case_id for c in report.cases] == ["T-0000", "T-0001"]
     assert [c.case_id for c in record.cases] == ["T-0000", "T-0001"]
     out = sweep / "datacheck"
     assert (out / "measurements.json").is_file() and (out / "report.md").is_file()
-    assert verify.validate_sweep(sweep, dataset) == 1
+    assert verify.validate_sweep(sweep, dataset, ABAQUS) == 1
 
 
 # --- the review's findings (plan 2b fix pass) ----------------------------------
@@ -740,7 +745,7 @@ def _closed_arrays():
 def test_non_finite_values_never_pass(tmp_path):
     """Review finding 5: NaN is never inside a tolerance."""
     _, defn, _ = _load(tmp_path)
-    specs = preflight.preflight_cases(defn)
+    specs = preflight.preflight_cases(defn, ABAQUS)
     qois = {
         "TOY-pilot-0000-L2": {"length": 1.0},
         "TOY-pilot-0000-T0p25": {"length": float("nan")},
@@ -761,8 +766,8 @@ def test_non_finite_values_never_pass(tmp_path):
     errors = record["cases"][0]["extrapolation"]["length"]["error_vs_extrapolated"]
     errors["2"] = float("nan")
     assert preflight.step_space(record, defn).verdict == "not_assessable"
-    np.savez(tmp_path / "nan.npz", **_history(_closed_arrays(), ALLKE=float("nan")))
-    conformance = preflight.step_conformance(tmp_path / "nan.npz", "t-mm-s")
+    probe = _probe(tmp_path, "nan", _history(_closed_arrays(), ALLKE=float("nan")))
+    conformance = preflight.step_conformance(probe, "t-mm-s")
     assert conformance.verdict == "fail" and "ALLKE" in conformance.summary
     force = np.linspace(0.0, 1.0, 41)
     force[3] = np.nan
@@ -775,7 +780,7 @@ def test_non_finite_values_never_pass(tmp_path):
 def test_a_qoi_that_raises_on_a_short_prefix_is_a_finding_not_a_crash(tmp_path):
     """Review finding 6."""
     _, defn, _ = _load(tmp_path)
-    specs = preflight.preflight_cases(defn)
+    specs = preflight.preflight_cases(defn, ABAQUS)
 
     def qoi(c):
         if len(c.response.time) < 3:
@@ -794,7 +799,7 @@ def test_a_qoi_that_raises_on_a_short_prefix_is_a_finding_not_a_crash(tmp_path):
 def test_energy_and_increment_summaries_say_what_was_not_assessed(tmp_path):
     """Review finding 8: a pass must not read as if every row were judged."""
     _, defn, _ = _load(tmp_path)
-    specs = preflight.preflight_cases(defn)
+    specs = preflight.preflight_cases(defn, ABAQUS)
     report = _report(
         [
             ("A", "plastic_dissipation_excess_max", "pass", 0.0),
@@ -819,9 +824,12 @@ def test_energy_and_increment_summaries_say_what_was_not_assessed(tmp_path):
 
 def test_the_stamp_carries_no_absolute_path(tmp_path):
     """Review finding 14."""
-    garbage = tmp_path / "broken.npz"
-    garbage.write_bytes(b"not an npz")
-    step = preflight.step_conformance(garbage, "t-mm-s")
+    (tmp_path / "broken").mkdir()
+    (tmp_path / "broken" / "broken.npz").write_bytes(b"not an npz")
+    probe = ABAQUS.conformance.check_conformance(
+        tmp_path / "broken", source_units="t-mm-s"
+    )
+    step = preflight.step_conformance(probe, "t-mm-s")
     assert step.verdict == "not_assessable"
     assert str(tmp_path) not in step.summary and "broken.npz" in step.summary
 
@@ -865,7 +873,7 @@ def test_the_stamp_lists_accepted_unaccepted_and_unused_reviews(tmp_path):
         '"increment.length" = "never needed" }'
     )
     ds, defn, _ = _load(tmp_path, PF_TOML.replace(_GAPS, f"{_GAPS}\n{acceptances}"))
-    specs = preflight.preflight_cases(defn)
+    specs = preflight.preflight_cases(defn, ABAQUS)
     frame = preflight.Step(
         "frame",
         "pass",
@@ -879,6 +887,7 @@ def test_the_stamp_lists_accepted_unaccepted_and_unused_reviews(tmp_path):
     two = preflight.Step("space", "review", "", {}, ("space.length", "space.width"))
     stamp = preflight.stamp_record(
         defn,
+        ABAQUS,
         ds,
         _steps(space=two, frame=frame),
         specs,
@@ -899,6 +908,7 @@ def test_the_stamp_lists_accepted_unaccepted_and_unused_reviews(tmp_path):
     one = preflight.Step("space", "review", "", {}, ("space.length",))
     stamp = preflight.stamp_record(
         defn,
+        ABAQUS,
         ds,
         _steps(space=one, frame=frame),
         specs,

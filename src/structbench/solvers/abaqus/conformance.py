@@ -8,20 +8,14 @@ from pathlib import Path
 import numpy as np
 
 from structbench.core import ConformanceProbeResult
-from structbench.core.io.abaqus import (
+
+from ._adapter import (
     LEDGER_CLOSED_TERMS,
     assembly_history,
     read_abaqus_export,
 )
-from structbench.core.io.abaqus_run import CONTACT_OUTPUTS, LEDGER_REQUIRED_OUTPUTS
-
-#: The energy request the deck writer's ``standard_output`` writes, byte for
-#: byte, and the one that asks for every term the solver has.
-_STANDARD_REQUEST = (
-    "*ENERGY OUTPUT\n"
-    "ALLAE, ALLCD, ALLFD, ALLIE, ALLKE, ALLPD, ALLPW, ALLSE, ALLVD, ALLWK, ETOTAL\n"
-)
-_EVERY_TERM_REQUEST = "*ENERGY OUTPUT, VARIABLE=ALL\n"
+from ._run import CONTACT_OUTPUTS, LEDGER_REQUIRED_OUTPUTS
+from .deck import with_all_energy
 
 
 @dataclass(frozen=True)
@@ -38,11 +32,7 @@ class AbaqusConformanceChecker:
         ValueError
             If the deck does not hold the standard request.
         """
-        if _STANDARD_REQUEST not in deck_text:
-            raise ValueError(
-                "no *ENERGY OUTPUT block written by standard_output in the deck"
-            )
-        return deck_text.replace(_STANDARD_REQUEST, _EVERY_TERM_REQUEST, 1)
+        return with_all_energy(deck_text)
 
     def check_conformance(
         self, case_dir: Path, *, source_units: str

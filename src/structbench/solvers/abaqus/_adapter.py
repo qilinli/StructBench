@@ -1,6 +1,6 @@
 """Adapter: an ``abaqus-npz/1`` export -> a canonical :class:`Case` (ADR-0069).
 
-``structbench/datagen/abaqus/odb_export.py`` runs under ``abaqus python`` and
+``structbench/solvers/abaqus/odb_export.py`` runs under ``abaqus python`` and
 writes the ``.odb`` as plain arrays in the deck's own units, keyed by Abaqus
 labels (layout: ``docs/datagen/abaqus-conformance.md``). This module turns that into the
 strict-SI canonical case. It decides four things the export leaves open:
@@ -33,7 +33,7 @@ strict-SI canonical case. It decides four things the export leaves open:
    analytical rigid body, on its reference node) is listed in the export's
    mesh and carries no field output. It is left out of the case's elements;
    its value is read from the case's stored input by
-   ``abaqus_run.abaqus_point_masses``.
+   ``_run.abaqus_point_masses``.
 
 Anything else unanticipated -- several instances or element types, more than
 one integration point, a stress layout other than ``S11 S22 S33 S12`` -- is
@@ -52,17 +52,26 @@ from typing import Any
 import numpy as np
 from numpy.typing import NDArray
 
-from ..evidence import EnergyLedger
-from ..schema import Case, ElementBlock, Material, Metadata, Nodes, Provenance, Response
-from ..units import unit_factors
-from ..validation import validate
-from ._common import (
+from structbench.core.evidence import EnergyLedger
+from structbench.core.io._common import (
     map_label_positions,
     pad_voigt_2d,
     reconstruct_uniform_clock,
     trim_off_interval_end_frame,
 )
-from .abaqus_run import (
+from structbench.core.schema import (
+    Case,
+    ElementBlock,
+    Material,
+    Metadata,
+    Nodes,
+    Provenance,
+    Response,
+)
+from structbench.core.units import unit_factors
+from structbench.core.validation import validate
+
+from ._run import (
     CONTACT_OUTPUTS,
     ENERGY_LEDGER_TERMS,
     LEDGER_REQUIRED_OUTPUTS,

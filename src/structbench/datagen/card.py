@@ -42,8 +42,10 @@ from dataclasses import dataclass, field, replace
 from pathlib import Path
 from typing import Any
 
+from structbench.core import Solver, SolverRegistry
 from structbench.core.io import read_case
 from structbench.datagen import generate
+from structbench.datagen._wiring import default_registry
 from structbench.datagen.definition import (
     Definition,
     DefinitionError,
@@ -52,7 +54,9 @@ from structbench.datagen.definition import (
     load_problem,
     problem_sha256,
     siblings_sha256,
+    weights_text,
 )
+from structbench.datagen.provenance import SWEEP_FILE
 from structbench.verification import Verdict
 from structbench.verification.criteria import DatasetReport, judge
 from structbench.verification.report import from_json
@@ -205,13 +209,17 @@ class Records:
 
     ``sweep`` says whether a sweep was read at all, so that "no sweep was
     given" and "the sweep holds no such record" stay two statements.
+    ``made_experimental`` says whether any record of the sweep was written while
+    the solver was experimental, whatever its status is now.
     """
 
     defn: Definition
+    solver: Solver
     hashes: Mapping[str, str]
     planned: Mapping[str, int]
     rejected: Mapping[str, int]
     sweep: bool = False
+    made_experimental: bool = False
     stamp: Mapping[str, Any] | None = None
     stamp_sha256: str | None = None
     report: DatasetReport | None = None
@@ -254,9 +262,12 @@ def _plan(
     return planned, {s.name: rejected[s.name] for s in defn.splits}
 
 
-def load_records(dataset_dir: Path, sweep: Path | None) -> Records:
+def load_records(
+    dataset_dir: Path, sweep: Path | None, *, registry: SolverRegistry
+) -> Records:
     """Read the definition and, when ``sweep`` is given, the sweep's records."""
-    defn = load_definition(dataset_dir)
+    defn = load_definition(dataset_dir, registry=registry)
+    solver = registry.require(defn.solver)
     problem = load_problem(dataset_dir)
     hashes = {
         "definition_sha256": defn.sha256(),
@@ -265,7 +276,7 @@ def load_records(dataset_dir: Path, sweep: Path | None) -> Records:
     }
     planned, rejected = _plan(defn, getattr(problem, "feasible", None))
     if sweep is None:
-        return Records(defn, hashes, planned, rejected)
+        return Records(defn, solver, hashes, planned, rejected)
 
     stamp_path = sweep / generate.STAMP_FILE
     stamp = _load_json(stamp_path)
@@ -290,8 +301,15 @@ def load_records(dataset_dir: Path, sweep: Path | None) -> Records:
         run = _load_json(prov_path.parent / "run.json")
         if run is not None:
             runs[cid] = run
-        if (prov_path.parent / f"{cid}.npz").is_file():
+        if solver.exporter is not None and solver.exporter.is_exported(
+            prov_path.parent
+        ):
             exported.add(cid)
+    statuses = (
+        record.get("solver_status")
+        for record in (_load_json(sweep / SWEEP_FILE), stamp, *provenance.values())
+        if record is not None
+    )
     converted: set[str] = set()
     values: dict[str, dict[str, float]] = {}
     failures: dict[str, str] = {}
@@ -307,10 +325,12 @@ def load_records(dataset_dir: Path, sweep: Path | None) -> Records:
             failures[cid] = f"{type(exc).__name__}: {exc}"
     return Records(
         defn,
+        solver,
         hashes,
         planned,
         rejected,
         sweep=True,
+        made_experimental="experimental" in statuses,
         stamp=stamp,
         stamp_sha256=_sha256(stamp_path) if stamp is not None else None,
         report=report,
@@ -405,7 +425,7 @@ def part_variables(r: Records) -> str:
         "",
         f"Mesh levels `{'`, `'.join(d.levels.pilot)}` (refinement factors, coarse "
         f"to fine); production runs at level `{d.levels.production}`; "
-        f"{d.levels.symmetry} volume weights.",
+        f"{weights_text(d.levels.symmetry)}.",
     ]
     return "\n".join(out)
 
@@ -497,8 +517,11 @@ def part_survivors(r: Records) -> str:
     for cid, prov in r.provenance.items():
         by_split.setdefault(str(prov.get("split")), []).append(cid)
     header = ["Split", "Planned", "Rejected by `feasible()`"]
+    exports = r.solver.exporter is not None
     if r.sweep:
-        header += ["Generated", "Completed", "Exported", "Converted", "Verified"]
+        header += ["Generated", "Completed"]
+        header += ["Exported"] if exports else []
+        header += ["Converted", "Verified"]
     rows = []
     lost: list[str] = []
     for name, ids in by_split.items():
@@ -512,7 +535,7 @@ def part_survivors(r: Records) -> str:
             row += [
                 len(ids),
                 sum(s == "completed" for s in status.values()),
-                sum(c in r.exported for c in ids),
+                *([sum(c in r.exported for c in ids)] if exports else []),
                 sum(c in r.converted for c in ids),
                 sum(c in verified for c in ids),
             ]
@@ -869,7 +892,12 @@ def part_provenance(r: Records) -> str:
         ],
     )
     out.append("")
-    notice = experimental_notice(r.defn.solver)
+    notice = experimental_notice(r.solver)
+    if notice is None and r.made_experimental:
+        notice = (
+            f"solver {r.solver.name!r} was experimental (ADR-0079) when this sweep "
+            "was made"
+        )
     if notice:
         out += [f"**The {notice}.**", ""]
     if not r.provenance:
@@ -921,7 +949,7 @@ def part_provenance(r: Records) -> str:
         )
         for version, n in sorted(solvers.items()):
             out.append(f"- solver release {version} ({r.defn.solver}): {n} runs")
-        stand_in = sum(_stand_in(run) for run in r.runs.values())
+        stand_in = sum(_stand_in(run, r.solver) for run in r.runs.values())
         if stand_in:
             out.append(
                 f"- **{stand_in} runs were launched with a script in the solver's "
@@ -929,6 +957,7 @@ def part_provenance(r: Records) -> str:
                 "measured on them is reference data.**"
             )
     sweep = f"<runs>/{r.defn.name}"
+    export = f"    structbench-datagen export    --sweep {sweep}"
     out += [
         "",
         "To reproduce, with the definition's directory as `<dir>`:",
@@ -937,7 +966,7 @@ def part_provenance(r: Records) -> str:
         "    structbench-datagen preflight --dataset <dir> --work-root <runs>",
         "    structbench-datagen generate  --dataset <dir> --work-root <runs>",
         f"    structbench-datagen run       --sweep {sweep}",
-        f"    structbench-datagen export    --sweep {sweep}",
+        *([export] if r.solver.exporter is not None else []),
         f"    structbench-datagen convert   --sweep {sweep}",
         f"    structbench-datagen verify    --sweep {sweep} --dataset <dir>",
         f"    structbench-datagen converge  --sweep {sweep} --dataset <dir>",
@@ -946,11 +975,14 @@ def part_provenance(r: Records) -> str:
     return "\n".join(out)
 
 
-def _stand_in(run: Mapping[str, Any]) -> bool:
-    """Whether the run's recorded command carries arguments between the
-    executable and the job: a stand-in for the solver (`run --solver-args`)."""
-    command = [str(a) for a in run.get("command") or []]
-    return len(command) > 1 and not command[1].startswith("job=")
+def _stand_in(run: Mapping[str, Any], solver: Solver) -> bool:
+    """Whether a script ran in the solver's place (`run --solver-args`). A record
+    from before `stand_in` was written is judged on its command."""
+    if "stand_in" in run:
+        return bool(run["stand_in"])
+    if solver.runner is None:
+        return False
+    return solver.runner.is_stand_in_command([str(a) for a in run.get("command") or []])
 
 
 RENDERERS: dict[str, Callable[[Records], str]] = {
@@ -965,14 +997,18 @@ RENDERERS: dict[str, Callable[[Records], str]] = {
 }
 
 
-def render(dataset_dir: Path, sweep: Path | None, text: str) -> str:
+def render(
+    dataset_dir: Path, sweep: Path | None, text: str, *, registry: SolverRegistry
+) -> str:
     """The card ``text`` with every generated part rendered from the records."""
     _spans(text.replace("\r\n", "\n"))  # refuse before any record is read
-    records = load_records(dataset_dir, sweep)
+    records = load_records(dataset_dir, sweep, registry=registry)
     return render_card(text, {p: RENDERERS[p](records) for p in PARTS})
 
 
-def main(argv: list[str] | None = None) -> int:
+def main(
+    argv: list[str] | None = None, *, registry: SolverRegistry | None = None
+) -> int:
     parser = argparse.ArgumentParser(
         prog="structbench-datagen card", description=(__doc__ or "").splitlines()[0]
     )
@@ -1000,7 +1036,12 @@ def main(argv: list[str] | None = None) -> int:
         return 2
     current = card.read_bytes().decode("utf-8")
     try:
-        rendered = render(dataset_dir, args.sweep, current)
+        rendered = render(
+            dataset_dir,
+            args.sweep,
+            current,
+            registry=default_registry() if registry is None else registry,
+        )
     except (CardError, DefinitionError) as exc:
         print(f"{dataset_dir.name}: {exc}", file=sys.stderr)
         return 2

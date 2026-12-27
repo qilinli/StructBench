@@ -1,11 +1,15 @@
-"""Generate a sweep's Abaqus case folders from a dataset's dataset.toml and problem.py.
+"""Generate a sweep's case folders from a dataset's dataset.toml and problem.py.
 
     structbench-datagen generate --dataset <dir> --work-root <root>
         [--split NAME ...] [--force] [--dry-run] [--no-preflight]
 
-Each case gets ``<work-root>/<name>/<case_id>/<case_id>.inp`` and a
-``provenance.json``; the sweep gets a ``manifest.csv`` listing every case. An
-existing identical deck is skipped. A different one is a conflict unless
+Each case gets ``<work-root>/<name>/<case_id>/``, holding its deck under the
+name its solver expects and a ``provenance.json``. The sweep gets a
+``manifest.csv`` listing every case and a ``sweep.json`` naming the solver, which
+the stages that are given only a sweep read. A sweep belongs to one solver, so
+one whose records name another is refused.
+
+An existing identical deck is skipped. A different one is a conflict unless
 ``--force``, and a deck whose case already ran (``run.json``) is never replaced
 (ADR-0069).
 
@@ -25,7 +29,7 @@ import re
 import subprocess
 import sys
 from collections import Counter
-from collections.abc import Callable, Mapping, Sequence
+from collections.abc import Callable, Iterable, Mapping, Sequence
 from dataclasses import dataclass
 from datetime import UTC, datetime
 from pathlib import Path
@@ -36,29 +40,34 @@ import numpy as np
 import scipy
 
 from structbench import __version__
+from structbench.core import Solver, SolverRegistry
 from structbench.core.io import unit_factors
 from structbench.datagen import sampling
+from structbench.datagen._wiring import default_registry
 from structbench.datagen.definition import (
     Definition,
     file_sha256,
     load_definition,
     load_problem,
     problem_sha256,
-    require_stage_solver,
+    require_datagen_solver,
     siblings_sha256,
+)
+from structbench.datagen.provenance import (
+    PROVENANCE_FORMAT_V4,
+    SWEEP_FILE,
+    SWEEP_FORMAT,
+    check_sweep_solver,
 )
 
 #: The checkout this module runs from, when it is one (src/structbench/datagen
 #: -> repo root); an installed package has no commit to record, only a version.
 _REPO = Path(__file__).resolve().parents[3]
-#: Version 3 (plan 2b) adds ``preflight`` (the stamp a guarded case was
-#: generated against, ``{"skipped": true}``, or null for a probe split) and
-#: ``probe`` (a preflight case's role); readers accept version 2 as well.
-PROVENANCE_FORMAT = "abaqus-provenance/3"
 #: The preflight's stamp, relative to the sweep directory.
 STAMP_FILE = "preflight/stamp.json"
-#: A conservative Abaqus job-name rule; the conformance run confirms or relaxes it.
-_CASE_ID = re.compile(r"^[A-Za-z][A-Za-z0-9_-]{0,37}$")
+#: What a case id may be under any solver: it names a folder, the files in it and
+#: the canonical file, on every platform. A solver may accept fewer.
+_CASE_ID = re.compile(r"[A-Za-z0-9][A-Za-z0-9_-]{0,99}")
 
 Outcome = Literal["written", "unchanged", "conflict", "locked"]
 
@@ -79,13 +88,23 @@ class CaseSpec:
 def case_id_for(
     defn: Definition, split: str, index: int, variant: str | None, suffix: str = ""
 ) -> str:
-    """``<prefix>-<split>-<index>[-<variant>]<suffix>``, checked as a job name."""
+    """``<prefix>-<split>-<index>[-<variant>]<suffix>``, checked as a folder name."""
     case_id = f"{defn.case_prefix}-{split}-{index:04d}"
     case_id += f"-{variant}" if variant else ""
     case_id += suffix
     if not _CASE_ID.fullmatch(case_id):
-        raise ValueError(f"case id {case_id!r} is not a safe Abaqus job name")
+        raise ValueError(f"case id {case_id!r} is not a safe folder name")
     return case_id
+
+
+def check_case_ids(case_ids: Iterable[str], solver: Solver) -> None:
+    """Raise ``ValueError`` for the first id that ``solver`` cannot run a job as."""
+    if solver.runner is None:
+        return
+    for case_id in case_ids:
+        refusal = solver.runner.validate_case_id(case_id)
+        if refusal is not None:
+            raise ValueError(refusal)
 
 
 def plan_cases(
@@ -165,25 +184,54 @@ def package_state() -> dict[str, Any]:
     return state
 
 
+def _write_json(path: Path, record: Mapping[str, Any]) -> None:
+    # Bytes, so the record is LF on every platform (write_text would make it
+    # CRLF on Windows, and the same case would hash differently by machine).
+    text = json.dumps(record, indent=2, sort_keys=True) + "\n"
+    path.write_bytes(text.encode("utf-8"))
+
+
 def write_case(
-    case_dir: Path, deck_text: str, provenance: dict[str, Any], *, force: bool
+    deck: Path, deck_text: str, provenance: dict[str, Any], *, force: bool
 ) -> Outcome:
-    inp = case_dir / f"{case_dir.name}.inp"
+    """Write ``deck`` and the ``provenance.json`` beside it, creating the folder."""
+    case_dir = deck.parent
     data = deck_text.encode("utf-8")
-    if inp.exists():
-        if inp.read_bytes() == data:
+    if deck.exists():
+        if deck.read_bytes() == data:
             return "unchanged"
         if (case_dir / "run.json").exists():
             return "locked"
         if not force:
             return "conflict"
     case_dir.mkdir(parents=True, exist_ok=True)
-    inp.write_bytes(data)
-    # Bytes, so the record is LF on every platform (write_text would make it
-    # CRLF on Windows, and the same case would hash differently by machine).
-    text = json.dumps(provenance, indent=2, sort_keys=True) + "\n"
-    (case_dir / "provenance.json").write_bytes(text.encode("utf-8"))
+    deck.write_bytes(data)
+    _write_json(case_dir / "provenance.json", provenance)
     return "written"
+
+
+def _write_sweep_record(
+    sweep_dir: Path, defn: Definition, solver: Solver, problem_sha: str
+) -> None:
+    """Write ``sweep.json``, unless only its time would change."""
+    path = sweep_dir / SWEEP_FILE
+    record: dict[str, Any] = {
+        "format": SWEEP_FORMAT,
+        "dataset": defn.name,
+        "solver": solver.name,
+        "solver_status": solver.status,
+        "units": defn.units,
+        "dimension": defn.dimension,
+        "definition_sha256": defn.sha256(),
+        "problem_sha256": problem_sha,
+    }
+    if path.is_file():
+        old = json.loads(path.read_text(encoding="utf-8"))
+        old.pop("created_utc", None)
+        if old == record:
+            return
+    record["created_utc"] = datetime.now(UTC).isoformat(timespec="seconds")
+    _write_json(path, record)
 
 
 def read_stamp(sweep_dir: Path) -> dict[str, Any] | None:
@@ -223,18 +271,20 @@ def materialise(
     specs: Sequence[CaseSpec],
     *,
     defn: Definition,
+    solver: Solver,
     problem: ModuleType,
     dataset_dir: Path,
     force: bool = False,
     preflight: dict[str, Any] | None = None,
     decks: Mapping[str, str] | None = None,
 ) -> tuple[Counter[str], list[str]]:
-    """Write each spec's deck and provenance into ``sweep_dir``.
+    """Write ``sweep.json`` and each spec's deck and provenance into ``sweep_dir``.
 
     Returns the outcome counts and the problems (``"<id>: conflict|locked"``).
     ``decks`` hands in deck text by case id (the preflight's transformed
     conformance deck); every other deck is ``problem.input_deck``'s.
-    ``preflight`` is recorded on the cases of splits that are not probes.
+    ``preflight`` is recorded on the cases of splits that are not probes. The
+    caller has checked the sweep with ``check_sweep_solver``.
     """
     sweep_dir.mkdir(parents=True, exist_ok=True)
     probe_of = {s.name: s.probe for s in defn.splits}
@@ -242,6 +292,7 @@ def materialise(
     definition_sha, problem_sha = defn.sha256(), problem_sha256(dataset_dir)
     siblings_sha = siblings_sha256(dataset_dir, problem)
     repo = package_state()
+    _write_sweep_record(sweep_dir, defn, solver, problem_sha)
     counts: Counter[str] = Counter()
     problems: list[str] = []
     for spec in specs:
@@ -249,11 +300,15 @@ def materialise(
             text = decks[spec.case_id]
         else:
             text = problem.input_deck(dict(spec.params), spec.variant)
+        deck_sha = hashlib.sha256(text.encode("utf-8")).hexdigest()
         provenance = {
-            "format": PROVENANCE_FORMAT,
+            "format": PROVENANCE_FORMAT_V4,
             "case_id": spec.case_id,
             "dataset": defn.name,
+            "solver": solver.name,
+            "solver_status": solver.status,
             "units": defn.units,
+            "dimension": defn.dimension,
             "split": spec.split,
             "index": spec.index,
             "variant": spec.variant,
@@ -264,14 +319,17 @@ def materialise(
             "definition_sha256": definition_sha,
             "problem_sha256": problem_sha,
             "siblings_sha256": siblings_sha,
-            "inp_sha256": hashlib.sha256(text.encode("utf-8")).hexdigest(),
+            "deck_sha256": deck_sha,
             "repository": repo,
             "dataset_repository": dataset_repo,
             "numpy": np.__version__,
             "scipy": scipy.__version__,
             "created_utc": datetime.now(UTC).isoformat(timespec="seconds"),
         }
-        outcome = write_case(sweep_dir / spec.case_id, text, provenance, force=force)
+        if solver.name == "abaqus":  # its name before format 4, for older readers
+            provenance["inp_sha256"] = deck_sha
+        deck = sweep_dir / spec.case_id / solver.deck_filename(spec.case_id)
+        outcome = write_case(deck, text, provenance, force=force)
         counts[outcome] += 1
         if outcome in ("conflict", "locked"):
             problems.append(f"{spec.case_id}: {outcome}")
@@ -288,7 +346,9 @@ def write_manifest(sweep_dir: Path, specs: Sequence[CaseSpec]) -> None:
             writer.writerow([s.case_id, s.split, s.index, s.variant or "", *row])
 
 
-def main(argv: list[str] | None = None) -> int:
+def main(
+    argv: list[str] | None = None, *, registry: SolverRegistry | None = None
+) -> int:
     parser = argparse.ArgumentParser(
         prog="structbench-datagen generate", description=(__doc__ or "").splitlines()[0]
     )
@@ -304,13 +364,15 @@ def main(argv: list[str] | None = None) -> int:
         "stamp; the omission is recorded in every such case's provenance",
     )
     args = parser.parse_args(argv)
+    registry = default_registry() if registry is None else registry
 
     dataset_dir = args.dataset.resolve()
     try:
-        defn = load_definition(dataset_dir)
-        require_stage_solver(defn.solver, "generate")
+        defn = load_definition(dataset_dir, registry=registry)
+        solver = require_datagen_solver(registry.require(defn.solver), "generate")
         problem = load_problem(dataset_dir)
         specs = plan_cases(defn, getattr(problem, "feasible", None))
+        check_case_ids((s.case_id for s in specs), solver)
     except (ValueError, KeyError) as exc:  # DefinitionError is a ValueError
         print(
             f"{dataset_dir.name}: {exc.args[0] if exc.args else exc}", file=sys.stderr
@@ -330,6 +392,11 @@ def main(argv: list[str] | None = None) -> int:
         )
         return 2
     sweep_dir = args.work_root / defn.name
+    try:
+        check_sweep_solver(sweep_dir, solver)
+    except ValueError as exc:
+        print(exc, file=sys.stderr)
+        return 2
     probe_of = {s.name: s.probe for s in defn.splits}
     guarded = sorted({s.split for s in selected if not probe_of[s.split]})
     preflight: dict[str, Any] | None = None
@@ -364,6 +431,7 @@ def main(argv: list[str] | None = None) -> int:
         sweep_dir,
         selected,
         defn=defn,
+        solver=solver,
         problem=problem,
         dataset_dir=dataset_dir,
         force=args.force,

@@ -14,7 +14,8 @@ import numpy as np
 import pytest
 
 from structbench.cli.datacheck import declared_from_toml, main
-from structbench.core.io import abaqus_export_to_case, write_case
+from structbench.core.io import write_case
+from structbench.solvers.abaqus import abaqus_export_to_case
 
 _SPEC = importlib.util.spec_from_file_location(
     "abaqus_adapter_fixture",

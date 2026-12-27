@@ -39,6 +39,11 @@ def normalise_solver_id(name: str | None) -> str:
     return "".join(ch for ch in (name or "").lower() if ch.isalnum())
 
 
+def is_canonical_solver_id(name: str) -> bool:
+    """Whether ``name`` has the form of a solver id: lower-case letters and digits."""
+    return _CANONICAL_ID.fullmatch(name) is not None
+
+
 # --- Pure frozen value objects ------------------------------------------------
 
 
@@ -312,7 +317,7 @@ class Solver:
     template: ScaffoldTemplate | None = None
 
     def __post_init__(self) -> None:
-        if not _CANONICAL_ID.fullmatch(self.name):
+        if not is_canonical_solver_id(self.name):
             raise ValueError(
                 f"solver name must be lowercase alphanumeric, got {self.name!r}"
             )

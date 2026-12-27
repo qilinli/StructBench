@@ -7,6 +7,7 @@ import sys
 from pathlib import Path
 
 import pytest
+from _datagen_fixtures import ABAQUS
 
 pytest.importorskip("scipy")
 
@@ -33,7 +34,7 @@ def _git(ds: Path, message: str) -> None:
 def _dataset(tmp_path: Path) -> Path:
     """The shipped example, shrunk: two pilots, three levels, 21 frames."""
     ds = tmp_path / "ds"
-    template.scaffold(ds, "e2e")
+    template.scaffold(ds, "e2e", solver=ABAQUS)
     toml = (ds / "dataset.toml").read_text(encoding="utf-8")
     toml = toml.replace("L = 40.0", "L = 10.0").replace(
         "n_intervals = 400", "n_intervals = 20"
@@ -237,11 +238,7 @@ def test_changed_definition_same_decks_refused_and_sibling_shuts_gate(tmp_path, 
     ds, work = _dataset(tmp_path), tmp_path / "work"
     (ds / "helpers.py").write_bytes(b"SCALE = 1.0\n")
     problem = (ds / "problem.py").read_text(encoding="utf-8")
-    problem = problem.replace(
-        "from structbench.datagen.abaqus import deck",
-        "from structbench.datagen.abaqus import deck\n"
-        "from helpers import SCALE  # noqa: F401",
-    )
+    problem += "\n\nfrom helpers import SCALE\n"
     (ds / "problem.py").write_bytes(problem.encode("utf-8"))
     _git(ds, "with a sibling")
     assert _preflight(ds, work) == 0

@@ -323,7 +323,7 @@ def _aux_stress_axisymmetric(
     Voigt ``[xx, yy, zz, xy]`` of the stored 6-component tensor, read as
     ``(s_rr, s_zz, s_tt, s_rz)`` for an axisymmetric model whose first
     coordinate is the radius and second the axis (the Abaqus adapter's
-    layout for ``CAX4R``, ``core/io/abaqus.py``); for a plane model the
+    layout for ``CAX4R``, ``solvers/abaqus/_adapter.py``); for a plane model the
     same slots hold ``xx, yy, zz, xy``. The out-of-plane shears ``yz, zx``
     are identically zero there and are dropped so that no channel has zero
     variance.

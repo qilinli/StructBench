@@ -69,8 +69,8 @@ def test_the_example_qoi_returns_the_declared_names():
 def test_the_example_deck_asks_for_every_output_the_instrument_requires():
     """The writer's own output block meets the Abaqus input-request requirement,
     and so does the conformance run's widened energy request."""
-    from structbench.core.io.abaqus_run import read_abaqus_input_facts
-    from structbench.datagen.abaqus.deck import with_all_energy
+    from structbench.solvers.abaqus import read_abaqus_input_facts
+    from structbench.solvers.abaqus.deck import with_all_energy
     from structbench.verification.measures import measure_case
 
     d, problem = definition.load_definition(_dir()), definition.load_problem(_dir())

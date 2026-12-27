@@ -30,7 +30,7 @@ frame*; that stored fields are float32 even with `double=both`; that CAX4R has
 one integration point; that a rigid body's reference node carries no field
 output; that 2D coordinates come with three columns; and that `odbAccess`
 returns `None` for a missing label. *Now:* the conformance document records
-each fact with its source, and the adapter (`core/io/abaqus.py`) is built to
+each fact with its source, and the adapter (`solvers/abaqus/_adapter.py`) is built to
 them. `check` cannot see solver output, which is why the preflight's first step
 is one run.
 
@@ -191,7 +191,7 @@ and the affected cases re-ran, but only after the maintainer chose what to
 delete. Before a re-run, compare the free space with the size of the version
 being replaced; prune superseded ODBs first (the npz and the h5 keep the
 data) and keep only their small tables. *Now:* `[pilot].min_free_gb`, the
-runner's free-space check of part two, `archive --prune-odb`.
+runner's free-space check of part two, `archive --prune-raw`.
 
 **Windows and shell quirks.** Heredocs in Git Bash mangle backslashes, so
 patch scripts are files; `Path.write_text` writes CRLF, which once changed the

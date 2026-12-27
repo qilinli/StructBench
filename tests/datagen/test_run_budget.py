@@ -4,7 +4,8 @@ import json
 import sys
 
 import pytest
-from test_run import FAKE, _case
+from _datagen_fixtures import ABAQUS
+from test_run import FAKE, _case, _run
 
 from structbench.datagen import run as run_jobs
 
@@ -13,7 +14,7 @@ from structbench.datagen import run as run_jobs
 def abaqus(tmp_path):
     fake = tmp_path / "fake_abaqus.py"
     fake.write_text(FAKE, encoding="utf-8")
-    return [sys.executable, str(fake)]
+    return [str(fake)]
 
 
 def test_a_low_disk_stops_launching_and_leaves_pending_cases_pending(
@@ -25,16 +26,14 @@ def test_a_low_disk_stops_launching_and_leaves_pending_cases_pending(
     free = iter([100.0, 0.1, 0.1])  # the first launch sees room, the next does not
     monkeypatch.setattr(run_jobs, "free_gb", lambda path: next(free))
     lines: list[str] = []
-    results = run_jobs.run_sweep(
-        sweep, abaqus, workers=1, min_free_gb=5.0, echo=lines.append
-    )
+    results = _run(sweep, abaqus, workers=1, min_free_gb=5.0, echo=lines.append)
     assert sorted(r.status for r in results) == [
         "completed",
         "not_launched",
         "not_launched",
     ]
     states = sorted(
-        run_jobs.case_state(d) for d in sorted(sweep.iterdir()) if d.is_dir()
+        run_jobs.case_state(d, ABAQUS) for d in sorted(sweep.iterdir()) if d.is_dir()
     )
     assert states == ["done", "pending", "pending"]
     assert not (sweep / run_jobs.LOCK_NAME).exists()
@@ -48,7 +47,7 @@ def test_without_a_margin_nothing_is_checked(tmp_path, abaqus, monkeypatch):
     sweep = tmp_path / "sweep"
     _case(sweep, "J-ok-0")
     monkeypatch.setattr(run_jobs, "free_gb", lambda path: 0.1)
-    results = run_jobs.run_sweep(sweep, abaqus, workers=1, echo=lambda s: None)
+    results = _run(sweep, abaqus, workers=1)
     assert [r.status for r in results] == ["completed"]
 
 
@@ -71,7 +70,7 @@ def test_main_exits_three_on_a_disk_stop_and_reads_the_margin_from_the_stamp(
     out = capsys.readouterr().out
     assert "estimate from the preflight" in out and "margin 5 GB" in out
     assert "below 5" in out and "FAILED" not in out and "not_launched=1" in out
-    assert run_jobs.case_state(sweep / "J-ok-0") == "pending"
+    assert run_jobs.case_state(sweep / "J-ok-0", ABAQUS) == "pending"
 
 
 def test_an_explicit_margin_overrides_the_stamp(tmp_path, monkeypatch, capsys):

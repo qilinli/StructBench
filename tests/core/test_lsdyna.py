@@ -14,7 +14,7 @@ import numpy as np
 import pytest
 
 from structbench.core import read_case, write_case
-from structbench.core.io.lsdyna import (
+from structbench.solvers.lsdyna._adapter import (
     build_case,
     extract_geometry,
     extract_response,
@@ -222,7 +222,7 @@ def test_parse_deck_materials_reads_every_part_under_one_card():
 
 def test_numeric_fields_fills_blank_interior_columns_with_zero():
     """Blank interior fixed-width columns parse as 0.0; trailing blanks trim."""
-    from structbench.core.io.lsdyna import _numeric_fields
+    from structbench.solvers.lsdyna._adapter import _numeric_fields
 
     assert _numeric_fields(_row(1, 1, 2, "", 2)) == [1.0, 1.0, 2.0, 0.0, 2.0]
     assert _numeric_fields(_row(1, 2, "", "")) == [1.0, 2.0]  # trailing trimmed
@@ -387,7 +387,7 @@ def test_a_card_option_does_not_hide_the_material_class() -> None:
     `_TITLE` (or `_SPALL`) option left `canonical_model` unset for a
     material the platform knows.
     """
-    from structbench.core.io.lsdyna import canonical_model_for
+    from structbench.solvers.lsdyna._adapter import canonical_model_for
 
     assert canonical_model_for("MAT_CONCRETE_DAMAGE_REL3") == "concrete_damage"
     assert canonical_model_for("MAT_CONCRETE_DAMAGE_REL3_TITLE") == "concrete_damage"

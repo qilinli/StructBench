@@ -9,7 +9,7 @@ Per-dataset glue (ADR-0016 §6). It knows only this dataset's specifics:
 - the model is 2D;
 - the case-id naming is ``T-20-<geom>-<vel>``.
 
-All extraction is delegated to ``structbench.core.io.lsdyna.lsdyna_to_case``;
+All extraction is delegated to ``structbench.solvers.lsdyna.lsdyna_to_case``;
 this script never touches response data. It is not part of the importable
 package (ADR-0010).
 
@@ -34,7 +34,7 @@ from dataclasses import dataclass
 from pathlib import Path
 
 from structbench.core import write_case
-from structbench.core.io.lsdyna import lsdyna_to_case
+from structbench.solvers.lsdyna import lsdyna_to_case
 
 DATASET_ID = "2D-Copper-Bar-Taylor-Impact"
 SOURCE_UNITS = "g-mm-ms"  # no *CONTROL_UNITS in the deck (ADR-0016 §5)

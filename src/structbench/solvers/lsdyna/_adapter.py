@@ -23,7 +23,7 @@ from typing import TYPE_CHECKING, Any
 
 import numpy as np
 
-from ..schema import (
+from structbench.core.schema import (
     Case,
     ElementBlock,
     Material,
@@ -32,8 +32,8 @@ from ..schema import (
     Provenance,
     Response,
 )
-from ..units import unit_factors
-from ..validation import validate
+from structbench.core.units import unit_factors
+from structbench.core.validation import validate
 
 if TYPE_CHECKING:
     from lasso.dyna import D3plot

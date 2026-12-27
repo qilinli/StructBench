@@ -17,7 +17,9 @@ from __future__ import annotations
 
 import pytest
 
-from structbench.core.io.abaqus_run import mint_ids, read_abaqus_input_facts
+from structbench.core import EvidenceRequestAudit, InitialStateFacts
+from structbench.core.io import mint_ids
+from structbench.solvers.abaqus import read_abaqus_input_facts
 
 _DECK = "\n".join(
     [
@@ -146,17 +148,6 @@ def test_a_typed_boundary_is_prescribed_motion() -> None:
         "*Boundary\nFixedEnd, ENCASTRE", "*Boundary, type=VELOCITY\nTip, 1, 1, 5."
     )
     assert _read(deck).prescribed_motion_defined is True
-
-
-def test_a_preselected_history_request_is_recorded_not_guessed() -> None:
-    """What `variable=PRESELECT` writes is not established (conformance, point 2).
-
-    It may write energies no `*Energy Output` names, so the reader says the
-    solver chose, and the requirement cannot count a name as missing.
-    """
-    facts = _read()
-    assert facts.databases_requested == {"SOLVER_CHOSEN_HISTORY"}
-    assert facts.energy_terms_computed is None
 
 
 # --- one deck, several blocks: each fact belongs to its own block -------------
@@ -298,8 +289,10 @@ def test_flat_axisymmetric_deck():
     assert m.canonical_model == "elastic_plastic_isotropic"
     assert m.density == pytest.approx(7000.0)  # t/mm^3 -> kg/m^3
     assert m.yield_table == ((0.0, 10.0), pytest.approx((250e6, 1250e6)))
-    assert f.initial_velocity == ((frozenset({1, 2, 3, 4}), 2, pytest.approx(-30.0)),)
-    assert f.initial_hardening == ((1, pytest.approx(0.15)),)
+    assert f.initial_state == InitialStateFacts(
+        velocity=((frozenset({1, 2, 3, 4}), 2, pytest.approx(-30.0)),),
+        hardening=((1, pytest.approx(0.15)),),
+    )
     assert not {t for t in f.unparsable if t.startswith("unread_card")}
 
 
@@ -315,7 +308,7 @@ def test_a_deck_stating_no_initial_conditions_states_none() -> None:
     """`()` is the input's positive claim of none; `None` is "not established"."""
     deck = _FLAT_2D.split("*INITIAL CONDITIONS")[0] + "*STEP, NAME=S\n*END STEP\n"
     f = read_abaqus_input_facts(deck, source_units="t-mm-s")
-    assert (f.initial_velocity, f.initial_hardening) == ((), ())
+    assert f.initial_state == InitialStateFacts(velocity=(), hardening=())
 
 
 def test_a_generated_node_set_leaves_the_initial_velocity_unestablished() -> None:
@@ -324,7 +317,7 @@ def test_a_generated_node_set_leaves_the_initial_velocity_unestablished() -> Non
         "*NSET, NSET=ALLN\n1, 2, 3, 4", "*NSET, NSET=ALLN, GENERATE\n1, 4, 1"
     )
     f = read_abaqus_input_facts(deck, source_units="t-mm-s")
-    assert f.initial_velocity is None
+    assert f.initial_state is not None and f.initial_state.velocity is None
     assert {
         "unread_card:NSET_GENERATE",
         "unresolved_initial_condition_target",
@@ -334,7 +327,7 @@ def test_a_generated_node_set_leaves_the_initial_velocity_unestablished() -> Non
 def test_hardening_on_an_element_set_is_refused_by_name() -> None:
     deck = _FLAT_2D.replace("TYPE=HARDENING\n1, 0.15", "TYPE=HARDENING\nE, 0.15")
     f = read_abaqus_input_facts(deck, source_units="t-mm-s")
-    assert f.initial_hardening is None
+    assert f.initial_state is not None and f.initial_state.hardening is None
     assert "unread_card:HARDENING_ELSET" in f.unparsable
 
 
@@ -372,110 +365,86 @@ _PRODUCTION_ENERGY = (
 )
 
 
-def _with_energy(block: str):
-    deck = _FLAT_2D.replace("*END STEP\n", block + "*END STEP\n")
-    return read_abaqus_input_facts(deck, source_units="t-mm-s")
+_FIELD = "*OUTPUT, FIELD, TIME INTERVAL=1e-06, TIME MARKS=YES\n*NODE OUTPUT\nU\n"
+_CONTACT = "*CONTACT PAIR, INTERACTION=I\nA, B\n"
+_MARKS, _LEDGER_CLOCK = "output:time_marks", "output:history_on_field_clock"
 
 
-def test_energy_output_rows_name_the_ledger_terms() -> None:
-    f = _with_energy(_PRODUCTION_ENERGY)
-    assert f.energy_terms_computed == {
-        "kinetic",
-        "internal",
-        "damping",
-        "external_work",
-        "zero_energy_mode",
-    }  # no contact: ALLPW is not requested
-    assert f.databases_requested == {
-        "ALLAE",
-        "ALLCD",
-        "ALLFD",
-        "ALLIE",
-        "ALLKE",
-        "ALLPD",
-        "ALLSE",
-        "ALLVD",
-        "ALLWK",
-        "ETOTAL",
-    }  # the outputs as the input names them, the solver's own total among them
+def _audit(block: str, deck: str = _FLAT_2D) -> EvidenceRequestAudit:
+    deck = deck.replace("*END STEP\n", block + "*END STEP\n", 1)
+    audit = read_abaqus_input_facts(deck, source_units="t-mm-s").evidence_request_audit
+    assert audit is not None
+    return audit
+
+
+def _missing(block: str) -> frozenset[str]:
+    audit = _audit(block)
+    assert audit.status == "checked"
+    return audit.missing
+
+
+def test_the_energies_an_input_names_are_not_missing() -> None:
+    assert _missing(_PRODUCTION_ENERGY) == {_MARKS, _LEDGER_CLOCK}
 
 
 def test_the_contact_term_needs_the_penalty_work() -> None:
-    f = _with_energy(_PRODUCTION_ENERGY.replace("ETOTAL", "ETOTAL, ALLPW"))
-    assert "contact" in f.energy_terms_computed
+    assert _missing(_CONTACT + _FIELD + _PRODUCTION_ENERGY) == {"energy_output:allpw"}
+    both = _PRODUCTION_ENERGY.replace("ETOTAL", "ETOTAL, ALLPW")
+    assert _missing(_CONTACT + _FIELD + both) == set()
 
 
-def test_variable_all_requests_every_term() -> None:
-    f = _with_energy("*ENERGY OUTPUT, VARIABLE=ALL\n")
-    assert "contact" in f.energy_terms_computed and "kinetic" in f.energy_terms_computed
-
-
-def test_variable_all_requests_the_outputs_it_was_seen_to_write() -> None:
-    """The fourteen a `variable=ALL` run wrote (conformance, the energy identity)."""
-    f = _with_energy("*ENERGY OUTPUT, VARIABLE=ALL\n")
-    assert f.databases_requested == {
-        *("ALLAE", "ALLCD", "ALLFD", "ALLIE", "ALLKE", "ALLPD", "ALLSE"),
-        *("ALLVD", "ALLWK", "ETOTAL", "ALLCW", "ALLDMD", "ALLMW", "ALLPW"),
-    }
-
-
-_FIELD = "*OUTPUT, FIELD, TIME INTERVAL=1e-06, TIME MARKS=YES\n*NODE OUTPUT\nU\n"
-
-
-def test_field_frames_on_the_clock_and_history_on_it_are_requests() -> None:
-    """The two properties of the output requests the stored frames rest on."""
-    f = _with_energy(_FIELD + _PRODUCTION_ENERGY)
-    assert {"TIME_MARKS", "HISTORY_ON_FIELD_CLOCK"} <= f.databases_requested
+def test_variable_all_requests_every_term_the_ledger_needs() -> None:
+    every = "*OUTPUT, HISTORY, TIME INTERVAL=1e-06\n*ENERGY OUTPUT, VARIABLE=ALL\n"
+    assert _missing(_CONTACT + _FIELD + every) == set()
 
 
 def test_a_field_request_without_time_marks_is_not_on_the_clock() -> None:
-    f = _with_energy(_FIELD.replace(", TIME MARKS=YES", "") + _PRODUCTION_ENERGY)
-    assert "TIME_MARKS" not in f.databases_requested
-    assert "HISTORY_ON_FIELD_CLOCK" in f.databases_requested
+    unmarked = _FIELD.replace(", TIME MARKS=YES", "")
+    assert _missing(unmarked + _PRODUCTION_ENERGY) == {_MARKS}
 
 
 def test_a_history_request_on_another_clock_is_not_on_the_field_clock() -> None:
-    f = _with_energy(_FIELD + _PRODUCTION_ENERGY.replace("1e-06", "2e-06"))
-    assert "HISTORY_ON_FIELD_CLOCK" not in f.databases_requested
-    assert "TIME_MARKS" in f.databases_requested
+    other = _PRODUCTION_ENERGY.replace("1e-06", "2e-06")
+    assert _missing(_FIELD + other) == {_LEDGER_CLOCK}
 
 
-def test_an_input_that_names_no_energy_output_requests_none() -> None:
+def test_an_input_that_names_no_energy_output_misses_all_of_them() -> None:
     """Absent is not unknown here: no request card at all hides nothing."""
-    f = read_abaqus_input_facts(_FLAT_2D, source_units="t-mm-s")
-    assert f.databases_requested == frozenset()
+    audit = _audit("")
+    assert audit.status == "checked"
+    assert len(audit.missing) == audit.n_required
 
 
-def test_a_hidden_or_unread_energy_request_establishes_no_outputs() -> None:
-    unread = _with_energy("*ENERGY OUTPUT, VARIABLE=PRESELECT\n")
-    assert unread.databases_requested is None
-    hidden = _with_energy(_PRODUCTION_ENERGY + "*INCLUDE, INPUT=more.inp\n")
-    assert hidden.databases_requested is None
+def test_a_hidden_or_unread_energy_request_is_not_assessed() -> None:
+    unread = _audit("*ENERGY OUTPUT, VARIABLE=PRESELECT\n")
+    assert unread == EvidenceRequestAudit.unassessed_input()
+    hidden = _audit(_PRODUCTION_ENERGY + "*INCLUDE, INPUT=more.inp\n")
+    assert hidden == EvidenceRequestAudit.unassessed_input()
 
 
-def test_a_preselected_history_beside_named_energies_keeps_the_names() -> None:
-    f = _with_energy(
-        _FIELD
-        + _PRODUCTION_ENERGY
-        + "*OUTPUT, HISTORY, TIME INTERVAL=1e-06, VARIABLE=PRESELECT\n"
-    )
-    assert {"SOLVER_CHOSEN_HISTORY", "ETOTAL", "HISTORY_ON_FIELD_CLOCK"} <= (
-        f.databases_requested
-    )
+def test_a_preselected_history_request_is_recorded_not_guessed() -> None:
+    """What `variable=PRESELECT` writes is not established (conformance, point 2).
+
+    It may write energies no `*Energy Output` names, so none of them is counted
+    as missing. The energies the input does name stay requested.
+    """
+    chosen = "*OUTPUT, HISTORY, TIME INTERVAL=1e-06, VARIABLE=PRESELECT\n"
+    audit = _audit(chosen)
+    assert audit.missing == {_MARKS, _LEDGER_CLOCK}
+    assert audit.n_unconfirmed == audit.n_required - 2
+    named = _audit(_FIELD + _PRODUCTION_ENERGY + chosen)
+    assert (named.missing, named.n_unconfirmed) == (frozenset(), 0)
 
 
 def test_the_clock_is_the_energy_requests_own_not_any_history() -> None:
     """A reaction history on the field clock does not put the ledger on it."""
     reaction = "*OUTPUT, HISTORY, TIME INTERVAL=1e-06\n*NODE OUTPUT, NSET=R\nRF2\n"
-    f = _with_energy(_FIELD + reaction + _PRODUCTION_ENERGY.replace("1e-06", "2e-06"))
-    assert "HISTORY_ON_FIELD_CLOCK" not in f.databases_requested
-    assert "CLOCK_UNESTABLISHED" not in f.databases_requested
+    other = _PRODUCTION_ENERGY.replace("1e-06", "2e-06")
+    assert _missing(_FIELD + reaction + other) == {_LEDGER_CLOCK}
 
 
 def test_an_energy_request_under_a_field_request_is_not_on_a_history_clock() -> None:
-    f = _with_energy(_FIELD + "*ENERGY OUTPUT\nALLKE, ALLIE\n")
-    assert "HISTORY_ON_FIELD_CLOCK" not in f.databases_requested
-    assert "CLOCK_UNESTABLISHED" not in f.databases_requested
+    assert _LEDGER_CLOCK in _missing(_FIELD + "*ENERGY OUTPUT\nALLKE, ALLIE\n")
 
 
 def test_every_step_must_put_its_ledger_on_its_own_field_clock() -> None:
@@ -485,9 +454,8 @@ def test_every_step_must_put_its_ledger_on_its_own_field_clock() -> None:
         + _PRODUCTION_ENERGY.replace("1e-06", "2e-06")
         + "*END STEP\n"
     )
-    deck = _FLAT_2D.replace("*END STEP\n", _FIELD + _PRODUCTION_ENERGY + "*END STEP\n")
-    f = read_abaqus_input_facts(deck + second, source_units="t-mm-s")
-    assert "HISTORY_ON_FIELD_CLOCK" not in f.databases_requested
+    audit = _audit(_FIELD + _PRODUCTION_ENERGY, _FLAT_2D + second)
+    assert audit.missing == {_LEDGER_CLOCK}
 
 
 def test_a_clock_written_another_way_is_not_established() -> None:
@@ -502,49 +470,4 @@ def test_a_clock_written_another_way_is_not_established() -> None:
             f"*OUTPUT, FIELD, {field}, TIME MARKS=YES\n*NODE OUTPUT\nU\n"
             + _PRODUCTION_ENERGY.replace("TIME INTERVAL=1e-06", history)
         )
-        f = _with_energy(block)
-        assert "HISTORY_ON_FIELD_CLOCK" not in f.databases_requested, field
-        assert "CLOCK_UNESTABLISHED" in f.databases_requested, field
-
-
-def test_an_unread_energy_request_establishes_nothing() -> None:
-    assert (
-        _with_energy("*ENERGY OUTPUT, VARIABLE=PRESELECT\n").energy_terms_computed
-        is None
-    )
-    assert (
-        read_abaqus_input_facts(_FLAT_2D, source_units="t-mm-s").energy_terms_computed
-        is None
-    )
-
-
-def test_erosion_needs_a_stated_failure_or_deletion_mechanism() -> None:
-    def erosion(deck: str) -> bool | None:
-        return read_abaqus_input_facts(deck, source_units="t-mm-s").erosion_enabled
-
-    assert erosion(_FLAT_2D) is False
-    plastic = "*PLASTIC\n250.0, 0.0\n1250.0, 10.0\n"
-    damage = plastic + "*DAMAGE INITIATION, CRITERION=DUCTILE\n0.5, 0.3, 0.0\n"
-    assert erosion(_FLAT_2D.replace(plastic, damage)) is True
-    deletion = "HOURGLASS=ENHANCED, ELEMENT DELETION=YES"
-    assert erosion(_FLAT_2D.replace("HOURGLASS=ENHANCED", deletion)) is True
-    assert (
-        erosion(_FLAT_2D.replace("*HEADING", "*HEADING\n*INCLUDE, INPUT=more.inp"))
-        is None
-    )
-
-
-def test_two_sections_with_two_materials_in_one_part_are_not_merged() -> None:
-    """Review (final) I2: the last section's material must not claim every element."""
-    second = (
-        "*MATERIAL, NAME=N\n*ELASTIC\n100000.0, 0.3\n"
-        "*SOLID SECTION, ELSET=F, MATERIAL=N\n"
-    )
-    deck = _FLAT_2D.replace(
-        "*INITIAL CONDITIONS, TYPE=VELOCITY",
-        second + "*INITIAL CONDITIONS, TYPE=VELOCITY",
-    )
-    f = read_abaqus_input_facts(deck, source_units="t-mm-s")
-    (part,) = f.parts
-    assert part.material_id == 0  # unresolved, not material 2
-    assert "unknown_card_layout:SOLID_SECTION" in f.unparsable
+        assert _audit(block) == EvidenceRequestAudit.unsupported(), field

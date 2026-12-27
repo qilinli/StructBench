@@ -1,31 +1,35 @@
-"""Copy a validated sweep into the data tree; keep a sample of its ODBs.
+"""Copy a verified sweep into the data tree; keep a sample of its heavy raw files.
 
     structbench-datagen archive --sweep <work-root>/<name>
         --dataset <dataset-dir> --data-root <data tree>
-        [--split NAME ...] [--prune-odb] [--yes]
+        [--split NAME ...] [--prune-raw] [--allow-experimental-prune] [--yes]
 
 The cases are those ``verify.py`` recorded in ``<sweep>/datacheck/
 measurements.json``. For each, the run record and the export go to
-``<data-root>/raw/<name>/abaqus/<id>/`` -- ``<id>.inp``, ``provenance.json``,
-``run.json``, ``<id>.sta/.msg/.dat``, ``<id>.npz``, and ``<id>.odb`` when
-retained -- and the canonical case to ``<data-root>/canonical/<name>/<id>.h5``.
-``runner.log`` is never copied: it holds the licence text. The ``.dat`` and
-``.msg`` are copied with their licence header and any licence line removed
-(``redact``), and verified against the redacted bytes.
+``<data-root>/raw/<name>/<solver>/<id>/``, and the canonical case to
+``<data-root>/canonical/<name>/<id>.h5``. The deck, ``provenance.json``,
+``run.json`` and the conversion receipt are always copied. The solver's archiver
+names the rest (ADR-0082): its run record, its export if it has one, and the
+heavy raw files (for Abaqus, the ODB) when the case is retained. It also says
+which files name the licensee or the host; those are copied redacted, and
+verified against the redacted bytes. Abaqus's ``runner.log`` is never copied.
 
 Retention comes from ``[retention]`` in ``<dataset-dir>/dataset.toml``:
 about ``fraction`` (default 0.05) of the cases, each decided by a hash of
 ``seed`` and its id, plus the named ``cases``. A named case that is not in the
-sweep, and a retained case whose ODB is gone, are reported.
+sweep, and a retained case whose heavy files are gone, are reported.
 
 Without ``--yes`` this prints the plan and writes nothing. With it, each file
 is copied through a ``.partial`` name and verified by size and sha256; a file
 already at its destination is skipped when identical, and a different one
 stops that case with a message -- nothing is ever overwritten, and no local
-copy is ever deleted by the copy. ``--prune-odb --yes`` then deletes the local
-ODBs that are not retained, only for archived cases whose export manifest
-names that ODB's sha256. The data tree is written at the paths above and
-never listed.
+copy is ever deleted by the copy. ``--prune-raw --yes`` (``--prune-odb`` is its
+older name) then deletes the local heavy files that are not retained, a case's
+all together or none of them, and only where the archived data was made from
+those very bytes: the export's manifest or the conversion receipt names their
+sha256. An experimental solver's raw files are kept unless
+``--allow-experimental-prune`` is given. The data tree is written at the paths
+above and never listed.
 """
 
 from __future__ import annotations
@@ -34,78 +38,35 @@ import argparse
 import hashlib
 import json
 import os
-import re
 import shutil
 import sys
 from collections import Counter
 from dataclasses import dataclass
 from pathlib import Path
 
-import numpy as np
-
-from structbench.core import Case, Response, read_case, write_case
-from structbench.datagen.definition import (
-    DefinitionError,
-    load_definition,
-    require_stage_solver,
+from structbench.core import (
+    Case,
+    Response,
+    Solver,
+    SolverRegistry,
+    read_case,
+    write_case,
 )
+from structbench.core.solver import CaseArchiver
+from structbench.datagen._wiring import default_registry
+from structbench.datagen.convert import RECEIPT_FILE
+from structbench.datagen.definition import load_definition, require_datagen_solver
+from structbench.datagen.provenance import check_sweep_solver
 
-_RUN_FILES = (
-    "{id}.inp",
-    "provenance.json",
-    "run.json",
-    "{id}.sta",
-    "{id}.msg",
-    "{id}.dat",
-)
-
-
-#: Files whose header names the licensee, host, seat or site. They are copied
-#: redacted, like ``runner.log`` is not copied at all.
-_REDACTED = frozenset({".dat", ".msg"})
-#: A line that says something about the licence, wherever it stands.
-_LICENCE_LINE = re.compile(
-    r"licen[cs]|flexnet|\bseat\b|site id|for use by|on machine|"
-    r"authori[sz]ed to run|\btokens?\b|\buntil \d",
-    re.IGNORECASE,
-)
-#: The version line the run-record reader keys on (``Abaqus 2025``).
-_VERSION_LINE = re.compile(r"^\s*Abaqus(?:/\w+)?\s+\d{4}\b")
-#: The asterisk box that ends the printed file's header.
-_BANNER = re.compile(r"^\s*\*(\s|$)")
-_MARK = "   [licence header removed by archive.py]\n"
-
-
-def redact(text: str) -> str:
-    """``text`` without its licence header or any licence line.
-
-    Before the first asterisk banner only version lines are kept; after it,
-    only lines that do not match ``_LICENCE_LINE``. What the run-record
-    reader needs -- the version, the banners, the counts, the markers --
-    survives.
-    """
-    lines = text.splitlines(keepends=True)
-    banner = next((i for i, ln in enumerate(lines[:200]) if _BANNER.match(ln)), 0)
-    kept = [
-        ln
-        for i, ln in enumerate(lines)
-        if not _LICENCE_LINE.search(ln)
-        and (i >= banner or not ln.strip() or _VERSION_LINE.match(ln))
-    ]
-    return _MARK + "".join(kept)
-
-
-def _payload(src: Path) -> bytes | None:
-    """The bytes to archive for ``src`` when they are not the file's own."""
-    if src.suffix not in _REDACTED:
-        return None
-    return redact(src.read_text(encoding="utf-8", errors="replace")).encode("utf-8")
+#: The run record, the solver's export, its heavy raw files, and the canonical file
+#: whole or cut to a withheld case's inputs.
+KINDS = ("run", "export", "retained", "h5", "h5-inputs")
 
 
 @dataclass(frozen=True)
 class Copy:
     case_id: str
-    kind: str  # "run", "npz", "odb", "h5" or "h5-inputs"
+    kind: str  # one of KINDS
     src: Path
     dst: Path
 
@@ -141,12 +102,12 @@ def inputs_only(case: Case, seed_frames: int) -> Case:
 def retained(
     case_ids: list[str], *, fraction: float, seed: int, named: list[str]
 ) -> set[str]:
-    """Cases whose ODB is kept: about ``fraction`` of them, plus ``named``.
+    """Cases whose heavy raw files are kept: about ``fraction``, plus ``named``.
 
     Each case is decided on its own, by where ``sha256("<seed>:<case id>")``
     falls in [0, 1). The answer for a case therefore never depends on which
     other cases one invocation lists (a ``--split``, a partial record) nor on
-    a random-number stream, so a later prune cannot delete an ODB an earlier
+    a random-number stream, so a later prune cannot delete what an earlier
     archive meant to keep.
     """
     cut = fraction * 2**256
@@ -182,6 +143,7 @@ def _case_ids(sweep: Path, splits: list[str] | None) -> list[str]:
 
 def plan(
     sweep: Path,
+    solver: Solver,
     name: str,
     data_root: Path,
     case_ids: list[str],
@@ -197,13 +159,23 @@ def plan(
     ``<data-root>/withheld/<name>/<blind_tag>/``; its raw run record is
     archived like any other (the raw tree is never published).
     """
+    assert solver.archiver is not None  # require_datagen_solver
     copies = []
     for cid in case_ids:
-        raw = data_root / "raw" / name / "abaqus" / cid
-        sources = [("run", sweep / cid / f.format(id=cid)) for f in _RUN_FILES]
-        sources.append(("npz", sweep / cid / f"{cid}.npz"))
+        case_dir = sweep / cid
+        raw = data_root / "raw" / name / solver.name / cid
+        artifacts = solver.archiver.archive_artifacts(case_dir, cid)
+        records = (
+            solver.deck_filename(cid),
+            "provenance.json",
+            "run.json",
+            RECEIPT_FILE,
+        )
+        sources = [("run", case_dir / record) for record in records]
+        sources += [("run", path) for path in artifacts.run_files]
+        sources += [("export", path) for path in artifacts.export_files]
         if cid in keep:
-            sources.append(("odb", sweep / cid / f"{cid}.odb"))
+            sources += [("retained", path) for path in artifacts.retained_files]
         copies += [Copy(cid, kind, src, raw / src.name) for kind, src in sources]
         h5 = sweep / "canonical" / f"{cid}.h5"
         public = data_root / "canonical" / name / h5.name
@@ -244,7 +216,11 @@ def _copy_inputs_only(c: Copy, seed_frames: int, counts: Counter[str]) -> str | 
 
 
 def _copy_case(
-    copies: list[Copy], counts: Counter[str], *, seed_frames: int | None = None
+    copies: list[Copy],
+    archiver: CaseArchiver,
+    counts: Counter[str],
+    *,
+    seed_frames: int | None = None,
 ) -> str | None:
     """Copy one case's files; the reason it stopped, or ``None``."""
     for c in copies:
@@ -255,7 +231,8 @@ def _copy_case(
             if reason is not None:
                 return reason
             continue
-        payload = _payload(c.src)
+        # The canonical file is StructBench's own; anything else may name a seat.
+        payload = None if c.kind == "h5" else archiver.redact_for_archive(c.src)
         if payload is None:
             want, size = _sha256(c.src), c.src.stat().st_size
         else:
@@ -279,17 +256,27 @@ def _copy_case(
     return None
 
 
-def _odb_vouched(sweep: Path, cid: str) -> bool:
-    """Whether the case's export manifest names this ODB's sha256."""
-    odb, npz = sweep / cid / f"{cid}.odb", sweep / cid / f"{cid}.npz"
-    if not npz.is_file():
-        return False
-    with np.load(npz, allow_pickle=False) as z:
-        manifest = json.loads(str(z["manifest"][()]))
-    return manifest.get("odb_sha256") == _sha256(odb)
+def _receipt_gap(case_dir: Path, archived: Path | None) -> str | None:
+    """Why the archived canonical file does not stand for the raw files, or None.
+
+    For a solver read directly: nothing between its raw files and the canonical
+    file is archived, so ``convert``'s receipt must name the archived bytes.
+    """
+    if archived is None or not archived.is_file():
+        return "no canonical file is archived"
+    try:
+        receipt = json.loads((case_dir / RECEIPT_FILE).read_text(encoding="utf-8"))
+        vouched = receipt["canonical_h5_sha256"]
+    except (OSError, ValueError, KeyError, TypeError) as exc:
+        return f"{RECEIPT_FILE}: no canonical sha256 to read ({type(exc).__name__})"
+    if _sha256(archived) != vouched:
+        return f"{archived.name}: its sha256 is not the conversion receipt's"
+    return None
 
 
-def main(argv: list[str] | None = None) -> int:
+def main(
+    argv: list[str] | None = None, *, registry: SolverRegistry | None = None
+) -> int:
     parser = argparse.ArgumentParser(
         prog="structbench-datagen archive", description=(__doc__ or "").splitlines()[0]
     )
@@ -297,7 +284,19 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--dataset", type=Path, required=True)
     parser.add_argument("--data-root", type=Path, required=True)
     parser.add_argument("--split", action="append")
-    parser.add_argument("--prune-odb", action="store_true")
+    parser.add_argument(
+        "--prune-raw",
+        "--prune-odb",
+        dest="prune_raw",
+        action="store_true",
+        help="after the copy, delete the local heavy raw files of the cases that "
+        "are not retained, where the archived data vouches for them",
+    )
+    parser.add_argument(
+        "--allow-experimental-prune",
+        action="store_true",
+        help="let --prune-raw delete an experimental solver's raw files too",
+    )
     parser.add_argument("--yes", action="store_true")
     parser.add_argument(
         "--blind-tag",
@@ -314,12 +313,17 @@ def main(argv: list[str] | None = None) -> int:
     )
     args = parser.parse_args(argv)
 
-    defn = load_definition(args.dataset)
+    registry = default_registry() if registry is None else registry
     try:
-        require_stage_solver(defn.solver, "archive")
-    except DefinitionError as exc:
+        defn = load_definition(args.dataset, registry=registry)
+        solver = require_datagen_solver(registry.require(defn.solver), "archive")
+        check_sweep_solver(args.sweep, solver)
+    except ValueError as exc:  # DefinitionError is a ValueError
         print(exc, file=sys.stderr)
         return 2
+    archiver = solver.archiver
+    assert archiver is not None  # require_datagen_solver
+    label = archiver.retained_artifact_label
     name, rules = defn.name, defn.retention
     case_ids = _case_ids(args.sweep, args.split)
     keep = retained(
@@ -352,6 +356,7 @@ def main(argv: list[str] | None = None) -> int:
             return 2
     copies = plan(
         args.sweep,
+        solver,
         name,
         args.data_root,
         case_ids,
@@ -362,33 +367,39 @@ def main(argv: list[str] | None = None) -> int:
     unknown = sorted(set(rules.cases) - set(case_ids))
     if unknown:
         print(f"[retention] names cases not among these: {', '.join(unknown)}")
-    gone = sorted(c for c in keep if not (args.sweep / c / f"{c}.odb").is_file())
-    if gone:
-        print(f"retained but no local ODB to archive: {', '.join(gone)}")
-    prunable = [
-        cid
+    heavy = {
+        cid: archiver.archive_artifacts(args.sweep / cid, cid).retained_files
         for cid in case_ids
-        if cid not in keep and (args.sweep / cid / f"{cid}.odb").is_file()
-    ]
+    }
+    gone = sorted(c for c in keep if not all(p.is_file() for p in heavy[c]))
+    if gone:
+        print(f"retained but no local {label} to archive: {', '.join(gone)}")
+    prunable = {
+        cid: present
+        for cid in case_ids
+        if cid not in keep and (present := [p for p in heavy[cid] if p.is_file()])
+    }
 
     if not args.yes:
         size: Counter[str] = Counter()
         for c in copies:
             size[c.kind] += c.src.stat().st_size
-        print(f"dry run: {len(case_ids)} cases of {name}, {len(keep)} ODBs retained")
-        print(f"  -> {args.data_root / 'raw' / name / 'abaqus'}")
+        print(
+            f"dry run: {len(case_ids)} cases of {name}, {len(keep)} {label}s retained"
+        )
+        print(f"  -> {args.data_root / 'raw' / name / solver.name}")
         print(f"  -> {args.data_root / 'canonical' / name}")
         if withheld:
             print(
                 f"  withheld: {len(withheld)} cases publish {seed_frames} seed frames; "
                 f"whole cases -> {args.data_root / 'withheld' / name / args.blind_tag}"
             )
-        for kind in ("run", "npz", "odb", "h5", "h5-inputs"):
+        for kind in KINDS:
             n = sum(c.kind == kind for c in copies)
             print(f"  {kind}: {n} files, {size[kind] / 1e9:.2f} GB")
-        if args.prune_odb:
-            freed = sum((args.sweep / c / f"{c}.odb").stat().st_size for c in prunable)
-            print(f"  prune: {len(prunable)} local ODBs, {freed / 1e9:.2f} GB")
+        if args.prune_raw:
+            freed = sum(p.stat().st_size for paths in prunable.values() for p in paths)
+            print(f"  prune: {len(prunable)} local {label}s, {freed / 1e9:.2f} GB")
         print("nothing written; re-run with --yes to copy")
         return 0
 
@@ -398,7 +409,9 @@ def main(argv: list[str] | None = None) -> int:
     for c in copies:
         by_case.setdefault(c.case_id, []).append(c)
     for cid in case_ids:
-        reason = _copy_case(by_case.get(cid, []), counts, seed_frames=seed_frames)
+        reason = _copy_case(
+            by_case.get(cid, []), archiver, counts, seed_frames=seed_frames
+        )
         if reason is not None:
             stopped[cid] = reason
     print(
@@ -408,16 +421,27 @@ def main(argv: list[str] | None = None) -> int:
     for cid, reason in sorted(stopped.items()):
         print(f"  {cid}: {reason}")
     refused = []
-    if args.prune_odb:
-        for cid in prunable:
+    if args.prune_raw:
+        for cid, paths in prunable.items():
             if cid in stopped:
                 continue  # not archived, so not pruned
-            if _odb_vouched(args.sweep, cid):
-                (args.sweep / cid / f"{cid}.odb").unlink()
-                print(f"  pruned {cid}.odb")
-            else:
+            refusal = archiver.vouch_for_prune(
+                args.sweep,
+                cid,
+                paths,
+                solver_status=solver.status,
+                allow_experimental=args.allow_experimental_prune,
+            )
+            if refusal is None and solver.exporter is None:
+                whole = next((c.dst for c in by_case[cid] if c.kind == "h5"), None)
+                refusal = _receipt_gap(args.sweep / cid, whole)
+            if refusal is not None:
                 refused.append(cid)
-                print(f"  refused {cid}.odb: its sha256 is not the export manifest's")
+                print(f"  refused {cid}: {refusal}")
+                continue
+            for path in paths:
+                path.unlink()
+                print(f"  pruned {path.name}")
     return 1 if stopped or refused else 0
 
 

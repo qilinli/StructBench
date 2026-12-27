@@ -29,13 +29,13 @@ from structbench.cli.evaluation.rollout import (
     _state_constraint_properties,  # noqa: E402
 )
 from structbench.core.io import write_case  # noqa: E402
-from structbench.core.io.abaqus import (  # noqa: E402
-    ABAQUS_NPZ_FORMAT,
-    abaqus_export_to_case,
-)
 from structbench.datagen import definition, sampling  # noqa: E402
 from structbench.datagen.abaqus import deck  # noqa: E402
 from structbench.datasets.canonical import aux_channel_labels  # noqa: E402
+from structbench.solvers.abaqus import (  # noqa: E402
+    ABAQUS_NPZ_FORMAT,
+    abaqus_export_to_case,
+)
 
 PINNED = {
     "example_decks": "1dd7b3cbcc4fddefc9956816e136b7c6207fd6a9ab24145927acadf0511d12f5",

@@ -43,7 +43,8 @@ around what these files happen to contain.
 ## Decision
 
 Add two classes to `MATERIAL_CLASSES`, and the two keyword mappings to
-`_CANONICAL_MAT` in `core/io/lsdyna.py` (stripping the `_TITLE` option, which
+`_CANONICAL_MAT` in `solvers/lsdyna/_adapter.py`
+(moved 2026-12-28; was `core/io/lsdyna.py`) (stripping the `_TITLE` option, which
 the deck carries and the verification-side parser already handles):
 
 | field | `concrete_damage` | `elastic_plastic_kinematic` |

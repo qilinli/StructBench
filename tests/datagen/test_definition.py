@@ -3,7 +3,13 @@
 import hashlib
 
 import pytest
-from conftest import MINIMAL_PROBLEM, MINIMAL_TOML, write_definition
+from _datagen_fixtures import (
+    MINIMAL_PROBLEM,
+    MINIMAL_TOML,
+    REGISTRY,
+    problem_with,
+    write_definition,
+)
 
 from structbench.core import Solver, SolverRegistry
 from structbench.datagen import definition
@@ -78,15 +84,21 @@ def test_unknown_unit_label_and_solver_are_refused(tmp_path):
     with pytest.raises(definition.DefinitionError, match="dataset.units"):
         definition.load_definition(write_definition(tmp_path / "u", toml=bad_units))
     bad_solver = MINIMAL_TOML.replace('solver = "abaqus"', 'solver = "ansys"')
+    ds = write_definition(tmp_path / "s", toml=bad_solver)
     with pytest.raises(definition.DefinitionError, match="dataset.solver"):
-        definition.load_definition(write_definition(tmp_path / "s", toml=bad_solver))
+        definition.load_definition(ds, registry=REGISTRY)
+    # Without a registry only the id's form is judged.
+    assert definition.load_definition(ds).solver == "ansys"
+    malformed = MINIMAL_TOML.replace('solver = "abaqus"', 'solver = "LS-DYNA"')
+    with pytest.raises(definition.DefinitionError, match="dataset.solver"):
+        definition.load_definition(write_definition(tmp_path / "f", toml=malformed))
 
 
 def test_problem_must_define_the_three_required_hooks(definition_dir):
     problem = definition.load_problem(definition_dir)
     assert callable(problem.input_deck)
     assert callable(problem.mesh) and callable(problem.qoi)
-    broken = MINIMAL_PROBLEM.replace("def qoi", "def qoi_")
+    broken = problem_with("del qoi")
     (definition_dir / "problem.py").write_bytes(broken.encode())
     with pytest.raises(definition.DefinitionError, match="qoi"):
         definition.load_problem(definition_dir)
@@ -127,7 +139,6 @@ def test_a_problem_that_fails_to_import_is_a_definition_error(definition_dir):
 
 
 DATACLASS_HEADER = (
-    '"""A toy problem with a dataclass."""\n'
     "from __future__ import annotations\n"
     "from dataclasses import dataclass\n"
     "\n\n"
@@ -140,9 +151,7 @@ DATACLASS_HEADER = (
 def test_a_problem_that_defines_a_dataclass_loads(definition_dir):
     # dataclasses resolve string annotations through sys.modules[cls.__module__];
     # a module executed by path without being registered there cannot define one
-    problem = MINIMAL_PROBLEM.replace(
-        '"""A toy problem: one quad per level, byte-stable."""', DATACLASS_HEADER
-    )
+    problem = DATACLASS_HEADER + MINIMAL_PROBLEM
     (definition_dir / "problem.py").write_bytes(problem.encode())
     module = definition.load_problem(definition_dir)
     assert module.Measure().value == 1.0
@@ -152,10 +161,7 @@ def test_a_problem_may_import_a_sibling_module(definition_dir):
     import sys
 
     (definition_dir / "helpers.py").write_bytes(b"SCALE = 3.0\n")
-    problem = MINIMAL_PROBLEM.replace(
-        "from structbench.datagen.abaqus import deck",
-        "from structbench.datagen.abaqus import deck\nfrom helpers import SCALE",
-    )
+    problem = problem_with("from helpers import SCALE")
     (definition_dir / "problem.py").write_bytes(problem.encode())
     module = definition.load_problem(definition_dir)
     assert module.SCALE == 3.0
@@ -282,7 +288,6 @@ def test_a_solver_states_whether_it_is_experimental():
     notice = definition.experimental_notice(_TOY)
     assert notice is not None and "solver 'toysolver' is experimental" in notice
     assert definition.experimental_notice(default_registry().require("abaqus")) is None
-    assert definition.experimental_notice("abaqus") is None
 
 
 # --- the preflight's probe fields (plan 2b) ---------------------------------

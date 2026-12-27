@@ -23,9 +23,9 @@ The sweep's bend family (``NB-B-…``, ``ConstantVelocity/``) is descoped
 Paths are *built* from case ids — nothing is globbed or walked — and only one
 small text file per run is opened, so no d3plot is hydrated. The message file
 contains a licence number, a host name and local paths; none of it is kept:
-``structbench.core.read_run_evidence`` returns numbers, enum values and version
-tokens only, and the one file this script writes is built from that record. It
-is not part of the importable package (ADR-0010).
+``structbench.solvers.lsdyna.read_run_evidence`` returns numbers, enum values and
+version tokens only, and the one file this script writes is built from that
+record. It is not part of the importable package (ADR-0010).
 
 Run from the repo root with the project environment (``SCRIPT`` is this file)::
 
@@ -46,8 +46,9 @@ from collections.abc import Sequence
 from pathlib import Path
 
 from structbench.benchmarks import get_benchmark
-from structbench.core import RunEvidence, read_run_evidence
+from structbench.core import RunEvidence
 from structbench.core.io import dump_run_evidence
+from structbench.solvers.lsdyna import read_run_evidence
 
 BENCHMARK = "notch_beam_2d_impact"
 SOURCE_UNITS = "kg-mm-ms"

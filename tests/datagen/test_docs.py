@@ -110,8 +110,8 @@ def test_the_guide_covers_every_stage_and_its_links_resolve():
 def test_architecture_names_the_convergence_engine_and_the_adapter_names_its_exporter():
     text = (ROOT / "docs" / "ARCHITECTURE.md").read_text(encoding="utf-8")
     assert "`convergence.py`" in text and "`dataset.py`" in text
-    adapter = (ROOT / "src" / "structbench" / "core" / "io" / "abaqus.py").read_text(
-        encoding="utf-8"
-    )
+    package = ROOT / "src" / "structbench" / "solvers" / "abaqus"
+    adapter = (package / "_adapter.py").read_text(encoding="utf-8")
     assert "data_generation/abaqus/odb_export.py" not in adapter
-    assert "structbench/datagen/abaqus/odb_export.py" in adapter
+    assert "structbench/solvers/abaqus/odb_export.py" in adapter
+    assert (package / "odb_export.py").is_file()

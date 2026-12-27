@@ -112,8 +112,6 @@ def _facts(**overrides) -> InputFacts:
         rigid_planes=(),
         particle_pairwise_conservative=None,
         smoothing_length_scale_bounds=None,
-        energy_terms_computed=None,
-        databases_requested=None,
         unparsable=frozenset(),
         solver="abaqus",
         initial_state=InitialStateFacts(_VELOCITY, _HARDENING),

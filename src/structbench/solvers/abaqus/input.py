@@ -5,7 +5,8 @@ from __future__ import annotations
 from dataclasses import dataclass
 
 from structbench.core import InputFacts
-from structbench.core.io.abaqus_run import read_abaqus_input_facts
+
+from ._run import read_abaqus_input_facts
 
 
 @dataclass(frozen=True)

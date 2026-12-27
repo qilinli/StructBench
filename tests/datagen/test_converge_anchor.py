@@ -1,7 +1,7 @@
 """converge: a probe split may anchor groups that have no production run (plan 2b)."""
 
 import pytest
-from conftest import write_definition
+from _datagen_fixtures import write_definition
 from test_converge import PROBLEM, TOML, Sweep
 
 pytest.importorskip("scipy")

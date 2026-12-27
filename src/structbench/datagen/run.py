@@ -1,15 +1,17 @@
-"""Run a sweep's Abaqus decks, N at a time, and record each run.
+"""Run a sweep's decks, N at a time, and record each run.
 
     structbench-datagen run --sweep <work-root>/<name>
         [--split NAME ...] [--cases ID ...] [--limit N] [--workers 6]
-        [--timeout S] [--retry-failed] [--abaqus EXE] [--dry-run]
-        [--min-free-gb GB] [--solver-args ARG ...]
+        [--timeout S] [--retry-failed] [--solver ID] [--solver-exe EXE]
+        [--dry-run] [--min-free-gb GB] [--solver-args ARG ...]
 
-Solver-generic: it knows only the case-folder layout the generator writes. A
-case is done once its ``run.json`` exists; nothing is deleted -- an interrupted
-or retried attempt moves to ``attempts/<n>/``. Status comes from
-``read_abaqus_run_evidence``, the reader the validator uses, so "did it finish"
-has one answer everywhere (ADR-0069).
+Solver-generic: it knows only the case-folder layout the generator writes. The
+solver the sweep's records name supplies the command lines, and this module owns
+the processes: it starts them, times them out and stops them (ADR-0082). A case
+is done once its ``run.json`` exists; nothing is deleted -- an interrupted or
+retried attempt moves to ``attempts/<n>/``. Status comes from the solver's own
+run-evidence reader, the one ``verify`` uses, so "did it finish" has one answer
+everywhere (ADR-0069).
 
 The budget (ADR-0071): before each launch the free space is compared with the
 margin (``--min-free-gb``, or the preflight stamp's); below it nothing more is
@@ -22,24 +24,35 @@ job did not complete, 2 refused, 3 stopped by the environment.
 from __future__ import annotations
 
 import argparse
+import contextlib
 import csv
 import json
 import os
 import shutil
+import signal
 import subprocess
 import sys
 import threading
 import time
 from collections import Counter
-from collections.abc import Callable
+from collections.abc import Callable, Mapping, Sequence
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from dataclasses import dataclass, field
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
+from structbench.core import LaunchSpec, Solver, SolverRegistry
 from structbench.core.io import unit_factors
-from structbench.core.io.abaqus_run import read_abaqus_run_evidence
+from structbench.core.solver import JobRunner, RunEvidenceReader
+from structbench.datagen._options import (
+    StageStop,
+    add_executable_options,
+    add_solver_option,
+    solver_executable,
+    sweep_solver,
+)
+from structbench.datagen._wiring import default_registry
 from structbench.datagen.generate import read_stamp
 
 LOCK_NAME = ".runner.lock"
@@ -47,6 +60,12 @@ _KEEP = {"provenance.json", "attempts"}
 #: A job held back because the free space fell below the margin: no
 #: ``run.json``, no log row; the case stays pending.
 NOT_LAUNCHED = "not_launched"
+#: How long the solver's own terminate command may take, and how long a job that
+#: was asked to end has before it is killed [s].
+_TERMINATE_TIMEOUT_S = 60.0
+_GRACE_S = 5.0
+#: How long to wait before a cleanup command that failed is tried once more [s].
+_CLEANUP_RETRY_S = 0.5
 
 
 @dataclass(frozen=True)
@@ -57,6 +76,14 @@ class JobResult:
     return_code: int | None
 
 
+@dataclass(frozen=True)
+class _Job:
+    """A launched process, and what it was launched with."""
+
+    process: subprocess.Popen[bytes]
+    spec: LaunchSpec
+
+
 @dataclass
 class _Control:
     """Shared between the result loop and the workers, so a stop reaches both.
@@ -65,7 +92,7 @@ class _Control:
     so no job can launch after the loop has decided to stop.
     """
 
-    running: dict[str, subprocess.Popen[bytes]] = field(default_factory=dict)
+    running: dict[str, _Job] = field(default_factory=dict)
     stopping: threading.Event = field(default_factory=threading.Event)
     #: Set when the disk margin is breached: no more launches, running jobs
     #: finish normally (unlike ``stopping``, which kills them).
@@ -96,13 +123,15 @@ def estimate_line(
     )
 
 
-def _cases(sweep: Path) -> list[Path]:
+def _cases(sweep: Path, solver: Solver) -> list[Path]:
     return sorted(
-        p for p in sweep.iterdir() if p.is_dir() and (p / f"{p.name}.inp").is_file()
+        p
+        for p in sweep.iterdir()
+        if p.is_dir() and (p / solver.deck_filename(p.name)).is_file()
     )
 
 
-def case_state(case_dir: Path) -> str:
+def case_state(case_dir: Path, solver: Solver) -> str:
     """``pending``, ``done``, ``failed`` or ``interrupted``, read from the folder."""
     run = case_dir / "run.json"
     if run.is_file():
@@ -110,34 +139,31 @@ def case_state(case_dir: Path) -> str:
         if status == "stopped":  # the runner stopped it; not the job's failure
             return "interrupted"
         return "done" if status == "completed" else "failed"
-    keep = _KEEP | {f"{case_dir.name}.inp"}
+    keep = _KEEP | {solver.deck_filename(case_dir.name)}
     launched = any(p.name not in keep for p in case_dir.iterdir())
     return "interrupted" if launched else "pending"
 
 
-def _move_attempt(case_dir: Path) -> None:
+def _attempt(case_dir: Path) -> int:
+    """The number of the attempt now in the folder, counting the ones moved away."""
     root = case_dir / "attempts"
-    n = 1 + (sum(1 for p in root.iterdir() if p.is_dir()) if root.is_dir() else 0)
-    target = root / str(n)
+    return 1 + (sum(1 for p in root.iterdir() if p.is_dir()) if root.is_dir() else 0)
+
+
+def _move_attempt(case_dir: Path, solver: Solver) -> None:
+    target = case_dir / "attempts" / str(_attempt(case_dir))
     target.mkdir(parents=True)
-    keep = _KEEP | {f"{case_dir.name}.inp"}
+    keep = _KEEP | {solver.deck_filename(case_dir.name)}
     for item in list(case_dir.iterdir()):
         if item.name not in keep:
             shutil.move(str(item), str(target / item.name))
 
 
-def _classify(case_dir: Path, units: str) -> tuple[str, dict[str, Any]]:
-    def text(ext: str) -> str | None:
-        path = case_dir / f"{case_dir.name}{ext}"
-        if not path.is_file():
-            return None
-        return path.read_text(encoding="utf-8", errors="replace")
-
-    evidence = read_abaqus_run_evidence(
-        status_text=text(".sta"),
-        messages_text=text(".msg"),
-        printed_text=text(".dat"),
-        source_units=units,
+def _classify(
+    case_dir: Path, units: str, reader: RunEvidenceReader
+) -> tuple[str, dict[str, Any]]:
+    evidence = reader.read_run_evidence(
+        case_dir, source_units=units, include_ledger=False
     )
     records = evidence.termination or ()
     if any(r.status == "error" for r in records):
@@ -147,7 +173,7 @@ def _classify(case_dir: Path, units: str) -> tuple[str, dict[str, Any]]:
     else:
         status = "unrecognised"
     return status, {
-        "abaqus_version": evidence.identity.version if evidence.identity else None,
+        "solver_version": evidence.identity.version if evidence.identity else None,
         "n_errors": evidence.n_errors,
         "n_warnings": evidence.n_warnings,
         "termination": [r.status for r in records],
@@ -155,96 +181,156 @@ def _classify(case_dir: Path, units: str) -> tuple[str, dict[str, Any]]:
     }
 
 
-def _stop(
-    proc: subprocess.Popen[bytes], abaqus: list[str], case_id: str, cwd: Path
-) -> None:
+def _environment(spec: LaunchSpec) -> dict[str, str]:
+    return {**os.environ, **dict(spec.env)}
+
+
+def _quiet_run(command: Sequence[str], cwd: Path, env: Mapping[str, str]) -> bool:
+    """Whether a terminate or cleanup command ended cleanly; it never raises."""
     try:
-        subprocess.run(
-            [*abaqus, "terminate", f"job={case_id}"],
+        done = subprocess.run(
+            command,
             cwd=cwd,
+            env=env,
             capture_output=True,
-            timeout=60,
+            timeout=_TERMINATE_TIMEOUT_S,
         )
     except (OSError, subprocess.TimeoutExpired):
-        pass
-    if proc.poll() is None:
-        if os.name == "nt":
+        return False
+    return done.returncode == 0
+
+
+def _end_process(process: subprocess.Popen[bytes]) -> None:
+    """End the launched process and everything it started, then reap it."""
+    if sys.platform == "win32":
+        if process.poll() is None:
             subprocess.run(
-                ["taskkill", "/T", "/F", "/PID", str(proc.pid)], capture_output=True
+                ["taskkill", "/T", "/F", "/PID", str(process.pid)], capture_output=True
             )
-        else:
-            proc.kill()
-    proc.wait()
+        process.wait()
+        return
+
+    def signal_group(number: int) -> None:
+        # The job leads its own session, so its process id names the group. A
+        # group with nobody left raises, as PermissionError on macOS.
+        with contextlib.suppress(ProcessLookupError, PermissionError):
+            os.killpg(process.pid, number)
+
+    signal_group(signal.SIGTERM)
+    with contextlib.suppress(subprocess.TimeoutExpired):
+        process.wait(timeout=_GRACE_S)
+    signal_group(signal.SIGKILL)
+    process.wait()
+
+
+def _stop(job: _Job, runner: JobRunner, executable: str, case_dir: Path) -> None:
+    """Stop one job: the solver's own command, then its processes, then cleanup.
+
+    The cleanup commands come last because they remove what the launch left (a
+    container, say), which must not be in use. One may run before the thing it
+    removes exists, so a command that fails is tried once more.
+    """
+    try:
+        for spec in runner.build_terminate_command(
+            executable, case_dir, case_dir.name, launched=job.spec
+        ):
+            _quiet_run(spec.command, spec.cwd, _environment(spec))
+    finally:
+        _end_process(job.process)
+    env = _environment(job.spec)
+    failed = [
+        command
+        for command in job.spec.cleanup_commands
+        if not _quiet_run(command, job.spec.cwd, env)
+    ]
+    if failed:
+        time.sleep(_CLEANUP_RETRY_S)
+        for command in failed:
+            _quiet_run(command, job.spec.cwd, env)
 
 
 def _run_one(
     case_dir: Path,
-    abaqus: list[str],
+    solver: Solver,
+    executable: str,
+    solver_args: Sequence[str],
     timeout: float | None,
     control: _Control,
     min_free_gb: float | None = None,
 ) -> JobResult:
+    runner, reader = solver.runner, solver.evidence_reader
+    assert runner is not None and reader is not None  # run_sweep checked the solver
     case_id = case_dir.name
     provenance = json.loads((case_dir / "provenance.json").read_text(encoding="utf-8"))
-    command = [
-        *abaqus,
-        f"job={case_id}",
-        f"input={case_id}.inp",
-        "double=both",
-        "cpus=1",
-        "interactive",
-    ]
+    spec = runner.build_run_command(
+        executable,
+        case_dir,
+        case_id,
+        solver_args=solver_args,
+        attempt=_attempt(case_dir),
+    )
     start, t0 = datetime.now(UTC), time.monotonic()
     return_code: int | None = None
     facts: dict[str, Any] = {}
     try:
-        with (case_dir / "runner.log").open("wb") as log:
-            with control.guard:
-                held = None
-                if control.stopping.is_set():  # the sweep stopped before this job
-                    held = "stopped"
-                elif control.halted.is_set():
-                    held = NOT_LAUNCHED
-                elif min_free_gb is not None and free_gb(case_dir) < min_free_gb:
-                    control.halted.set()
-                    held = NOT_LAUNCHED
-                if held is not None:
-                    log.close()
-                    (case_dir / "runner.log").unlink()
-                    return JobResult(case_id, held, 0.0, None)
-                proc = subprocess.Popen(
-                    command, cwd=case_dir, stdout=log, stderr=subprocess.STDOUT
+        with control.guard:
+            if control.stopping.is_set():  # the sweep stopped before this job
+                return JobResult(case_id, "stopped", 0.0, None)
+            if (
+                not control.halted.is_set()
+                and min_free_gb is not None
+                and free_gb(case_dir) < min_free_gb
+            ):
+                control.halted.set()
+            if control.halted.is_set():
+                return JobResult(case_id, NOT_LAUNCHED, 0.0, None)
+            # The job holds its own copy of the log's handle. This one closes
+            # here, so the log is complete on disk before anything reads it.
+            with (case_dir / "runner.log").open("wb") as log:
+                process = subprocess.Popen(
+                    spec.command,
+                    cwd=spec.cwd,
+                    env=_environment(spec),
+                    stdout=log,
+                    stderr=subprocess.STDOUT,
+                    start_new_session=sys.platform != "win32",
                 )
-                control.running[case_id] = proc
-            try:
-                return_code = proc.wait(timeout=timeout)
-            except subprocess.TimeoutExpired:
-                _stop(proc, abaqus, case_id, case_dir)
-                status = "timeout"
+            job = _Job(process, spec)
+            control.running[case_id] = job
+        try:
+            return_code = process.wait(timeout=timeout)
+        except subprocess.TimeoutExpired:
+            _stop(job, runner, executable, case_dir)
+            status = "timeout"
+        else:
+            if control.stopping.is_set():
+                status = "stopped"
             else:
-                if control.stopping.is_set():
-                    status = "stopped"
-                else:
-                    try:
-                        status, facts = _classify(case_dir, provenance["units"])
-                    except Exception as exc:  # never lose the record of a real run
-                        status = "unrecognised"
-                        facts = {"error": f"{type(exc).__name__}: {exc}"}
-            finally:
-                control.running.pop(case_id, None)
+                try:
+                    status, facts = _classify(case_dir, provenance["units"], reader)
+                except Exception as exc:  # never lose the record of a real run
+                    status = "unrecognised"
+                    facts = {"error": f"{type(exc).__name__}: {exc}"}
+        finally:
+            control.running.pop(case_id, None)
     except OSError as exc:
         status, facts = "launch_error", {"error": type(exc).__name__}
     wall = time.monotonic() - t0
-    record = {
+    record: dict[str, Any] = {
         "case_id": case_id,
-        "command": [Path(command[0]).name, *command[1:]],
+        "command": [Path(spec.command[0]).name, *spec.command[1:]],
+        "stand_in": runner.is_stand_in_command(spec.command),
         "start_utc": start.isoformat(timespec="seconds"),
         "end_utc": datetime.now(UTC).isoformat(timespec="seconds"),
         "wall_s": round(wall, 1),
         "return_code": return_code,
         "status": status,
+        "solver": solver.name,
+        "solver_version": None,
         **facts,
     }
+    if solver.name == "abaqus":  # its name before 0.6, for older readers
+        record["abaqus_version"] = record["solver_version"]
     text = json.dumps(record, indent=2, sort_keys=True) + "\n"
     (case_dir / "run.json").write_bytes(text.encode("utf-8"))  # LF everywhere
     return JobResult(case_id, status, wall, return_code)
@@ -272,8 +358,10 @@ def _append_log(sweep: Path, result: JobResult) -> None:
 
 def run_sweep(
     sweep: Path,
-    abaqus: list[str],
+    solver: Solver,
+    executable: str,
     *,
+    solver_args: Sequence[str] = (),
     cases: list[str] | None = None,
     splits: list[str] | None = None,
     limit: int | None = None,
@@ -285,19 +373,21 @@ def run_sweep(
     stamp: dict[str, Any] | None = None,
     echo: Callable[[str], None] = print,
 ) -> list[JobResult]:
-    """Run the sweep's pending (and, on request, failed) cases.
+    """Run the sweep's pending (and, on request, failed) cases with ``solver``.
 
+    ``solver_args`` go between ``executable`` and what the solver puts after it.
     ``min_free_gb`` is the disk margin checked before each launch; below it
     the remaining jobs come back ``not_launched`` and stay pending. ``stamp``
     is the preflight stamp whose budget is printed as an estimate.
     """
-    if any(ch.isspace() for ch in str(sweep.resolve())):
-        raise ValueError(
-            "the sweep path contains whitespace, which Abaqus job folders "
-            f"must not: {sweep.name}"
-        )
+    runner = solver.runner
+    if runner is None or solver.evidence_reader is None:
+        raise ValueError(f"solver {solver.name!r} cannot be run and read back")
+    refusal = runner.validate_work_dir(sweep)
+    if refusal is not None:
+        raise ValueError(refusal)
     chosen: list[tuple[Path, str]] = []
-    for case_dir in _cases(sweep):
+    for case_dir in _cases(sweep, solver):
         if cases and case_dir.name not in cases:
             continue
         if splits:
@@ -306,7 +396,7 @@ def run_sweep(
             )
             if prov["split"] not in splits:
                 continue
-        state = case_state(case_dir)
+        state = case_state(case_dir, solver)
         if state == "done" or (state == "failed" and not retry_failed):
             continue
         chosen.append((case_dir, state))
@@ -339,10 +429,19 @@ def run_sweep(
     try:
         for case_dir, state in chosen:
             if state in ("interrupted", "failed"):
-                _move_attempt(case_dir)
+                _move_attempt(case_dir, solver)
         futures = [
-            pool.submit(_run_one, d, abaqus, timeout, control, min_free_gb)
-            for d, _ in chosen
+            pool.submit(
+                _run_one,
+                case_dir,
+                solver,
+                executable,
+                solver_args,
+                timeout,
+                control,
+                min_free_gb,
+            )
+            for case_dir, _ in chosen
         ]
         announced = False
         for k, future in enumerate(as_completed(futures), 1):
@@ -365,8 +464,10 @@ def run_sweep(
             control.stopping.set()
             running = list(control.running.items())
         pool.shutdown(wait=False, cancel_futures=True)
-        for case_id, proc in running:
-            _stop(proc, abaqus, case_id, sweep / case_id)
+        # Together: a solver's terminate command may take its whole minute.
+        with ThreadPoolExecutor(max_workers=max(1, len(running))) as stoppers:
+            for case_id, job in running:
+                stoppers.submit(_stop, job, runner, executable, sweep / case_id)
         raise
     finally:
         pool.shutdown(wait=True)  # the lock outlives every worker
@@ -391,7 +492,9 @@ def _summarise(results: list[JobResult]) -> None:
         )
 
 
-def main(argv: list[str] | None = None) -> int:
+def main(
+    argv: list[str] | None = None, *, registry: SolverRegistry | None = None
+) -> int:
     parser = argparse.ArgumentParser(
         prog="structbench-datagen run", description=(__doc__ or "").splitlines()[0]
     )
@@ -402,7 +505,8 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--workers", type=int, default=6)
     parser.add_argument("--timeout", type=float)
     parser.add_argument("--retry-failed", action="store_true")
-    parser.add_argument("--abaqus", default="abaqus")
+    add_solver_option(parser)
+    add_executable_options(parser)
     parser.add_argument("--dry-run", action="store_true")
     parser.add_argument(
         "--min-free-gb",
@@ -416,14 +520,18 @@ def main(argv: list[str] | None = None) -> int:
         default=None,
         help="arguments placed after the executable on the solver's command "
         "line, so that a stand-in script can take the solver's place "
-        "(--abaqus python --solver-args <script>): the tests, and the guide's "
+        "(--solver-exe python --solver-args <script>): the tests, and the guide's "
         "walkthrough without a licence. Its output is synthetic.",
     )
     args = parser.parse_args(argv)
-    exe = shutil.which(args.abaqus)
-    if exe is None:
-        print(f"abaqus executable {args.abaqus!r} not found", file=sys.stderr)
-        return 3
+    try:
+        solver = sweep_solver(
+            args, default_registry() if registry is None else registry, "run"
+        )
+        exe = solver_executable(args, solver)
+    except StageStop as stop:
+        print(stop, file=sys.stderr)
+        return stop.code
     stamp = read_stamp(args.sweep)
     min_free = args.min_free_gb
     if min_free is None and stamp is not None:
@@ -432,7 +540,9 @@ def main(argv: list[str] | None = None) -> int:
     try:
         results = run_sweep(
             args.sweep,
-            [exe, *(args.solver_args or [])],
+            solver,
+            exe,
+            solver_args=args.solver_args or (),
             cases=args.cases,
             splits=args.split,
             limit=args.limit,

@@ -29,7 +29,8 @@ intermediate format, the adapter and every generation step. The design is
 4. **scipy enters as the optional extra `datagen`**, for scrambled Sobol
    sampling. `structbench` never imports it; this follows the `data` extra of
    ADR-0058.
-5. **The package side is `core/io/abaqus.py`**, which turns the npz plus the
+5. **The package side is `solvers/abaqus/_adapter.py`**
+   (moved 2026-12-28; was `core/io/abaqus.py`), which turns the npz plus the
    deck into a `Case` and mirrors `lsdyna_to_case`.
    **`datacheck measure --declaration <file>`** lets a sweep that is not a
    registered benchmark be measured. Both are built in plan 2.

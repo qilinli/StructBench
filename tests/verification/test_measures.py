@@ -141,12 +141,6 @@ def _facts(**overrides: object) -> InputFacts:
         "rigid_planes": (RigidPlane((0.0, 0.0, 0.0), (1.0, 0.0, 0.0)),),
         "particle_pairwise_conservative": None,
         "smoothing_length_scale_bounds": (0.2, 2.0),
-        "energy_terms_computed": frozenset(
-            {"zero_energy_mode", "rigid_surface", "contact", "damping"}
-        ),
-        "databases_requested": frozenset(
-            {"DATABASE_GLSTAT", "DATABASE_MATSUM", "DATABASE_RWFORC"}
-        ),
         "unparsable": frozenset(),
         "solver": "lsdyna",
         "evidence_request_audit": EvidenceRequestAudit.checked(n_required=4),
@@ -728,6 +722,6 @@ def test_an_input_that_hides_what_it_asks_for_is_the_inputs_gap() -> None:
 
 @pytest.mark.parametrize("solver", ["lsdyna", "abaqus", "calculix", None])
 def test_the_row_does_not_depend_on_the_solvers_name(solver: str | None) -> None:
-    facts = _facts(solver=solver, databases_requested=None, energy_terms_computed=None)
+    facts = _facts(solver=solver)
     row = _get(_run(facts=facts), "input_requests_required_evidence")
     assert row.value == 0.0

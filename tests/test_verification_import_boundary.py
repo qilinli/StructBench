@@ -18,11 +18,9 @@ from test_solver_import_boundary import _imports
 
 _SRC = pathlib.Path("src")
 _ALLOWED = {"core", "datasets", "verification"}
-#: Code that knows one solver: its package, or its reader in ``core.io``.
-_SOLVER_CODE = re.compile(
-    r"structbench\.(solvers"
-    r"|core\.io\.(abaqus|abaqus_run|lsdyna|lsdyna_run|meshgraphnets))(\..+)?"
-)
+#: Code that knows one solver or one source: a solver's package, or the
+#: MeshGraphNets reader in ``core.io``.
+_SOLVER_CODE = re.compile(r"structbench\.(solvers|core\.io\.meshgraphnets)(\..+)?")
 
 
 def _first_party_targets(path: pathlib.Path, src: pathlib.Path) -> set[str]:
@@ -89,8 +87,8 @@ def test_verification_imports_only_core_and_datasets() -> None:
 def _solver_imports(path: pathlib.Path, src: pathlib.Path) -> set[str]:
     """The solver modules one module imports, by full dotted name.
 
-    ``core`` re-exports the readers, so a name taken from a package counts as
-    an import of the module that defines it.
+    ``core.io`` re-exports a reader, so a name taken from a package counts as an
+    import of the module that defines it.
     """
     package = list(path.relative_to(src).parts[:-1])
     found: set[str] = set()
@@ -109,21 +107,23 @@ def _solver_imports(path: pathlib.Path, src: pathlib.Path) -> set[str]:
 @pytest.mark.parametrize(
     ("code", "target"),
     [
-        ("from ...core.io.abaqus_run import CONTACT_OUTPUTS", "core.io.abaqus_run"),
-        ("from ...core.io import lsdyna", "core.io.lsdyna"),
+        ("from ...solvers.abaqus._run import CONTACT_OUTPUTS", "solvers.abaqus._run"),
+        ("from ...solvers import lsdyna", "solvers.lsdyna"),
         ("import structbench.core.io.meshgraphnets", "core.io.meshgraphnets"),
         ("from structbench import solvers", "solvers"),
         ("def f():\n    from ...solvers import default_registry", "solvers"),
         ("import structbench.solvers.abaqus.input", "solvers.abaqus.input"),
-        # The statement names no solver: `core` re-exports the LS-DYNA reader.
-        ("from ...core import read_input_facts", "core.io.lsdyna_run"),
+        # Neither statement names the module that defines what it takes.
+        ("from ...core.io import parse_meta", "core.io.meshgraphnets"),
+        ("from ...solvers.lsdyna import read_input_facts", "solvers.lsdyna._run"),
     ],
 )
 def test_a_solver_import_is_named(
     tmp_path: pathlib.Path, code: str, target: str
 ) -> None:
     src = tmp_path / "src"
-    for name in ("solvers/__init__", "core/io/lsdyna", "verification/measures/m"):
+    solvers = ("solvers/__init__", "solvers/abaqus/_run", "solvers/lsdyna/__init__")
+    for name in (*solvers, "verification/measures/m"):
         path = src / "structbench" / f"{name}.py"
         path.parent.mkdir(parents=True, exist_ok=True)
         path.touch()

@@ -34,7 +34,8 @@ ad-hoc scripts. Building a parser from scratch is not on the table.
 1. **Canonical ingestion path:** LS-DYNA d3plot binary + paired deck `.k`
    text → canonical HDF5 (per ADR-0013).
 
-2. **Adapter location:** `src/structbench/core/io/lsdyna.py`, exposing
+2. **Adapter location:** `src/structbench/solvers/lsdyna/_adapter.py`
+   (moved 2026-12-28; was `src/structbench/core/io/lsdyna.py`), exposing
    general primitives (`read_d3plot`, `extract_geometry`,
    `extract_response`, …) and a top-level `lsdyna_to_case()` that takes a
    d3plot path and a deck path and returns a `Case`. The adapter writes

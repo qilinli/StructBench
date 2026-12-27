@@ -5,7 +5,9 @@ from __future__ import annotations
 from dataclasses import dataclass
 from pathlib import Path
 
-from structbench.core import Case, lsdyna_to_case
+from structbench.core import Case
+
+from ._adapter import lsdyna_to_case
 
 
 def _deck(case_dir: Path, case_id: str) -> Path | None:

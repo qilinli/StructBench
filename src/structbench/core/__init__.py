@@ -30,11 +30,8 @@ from .evidence import (
 from .exceptions import SchemaError, StructBenchError
 from .io import (
     build_deforming_plate_case,
-    lsdyna_to_case,
     parse_meta,
     read_case,
-    read_input_facts,
-    read_run_evidence,
     write_case,
 )
 from .schema import (
@@ -66,6 +63,7 @@ from .solver import (
     Solver,
     SolverRegistry,
     SolverStatus,
+    is_canonical_solver_id,
     normalise_solver_id,
 )
 from .units import unit_factors
@@ -101,10 +99,7 @@ __all__ = [
     "SchemaError",
     "StructBenchError",
     "read_case",
-    "read_input_facts",
-    "read_run_evidence",
     "write_case",
-    "lsdyna_to_case",
     "validate",
     "build_deforming_plate_case",
     "parse_meta",
@@ -126,5 +121,6 @@ __all__ = [
     "Solver",
     "SolverRegistry",
     "SolverStatus",
+    "is_canonical_solver_id",
     "normalise_solver_id",
 ]

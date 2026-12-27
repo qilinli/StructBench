@@ -14,8 +14,8 @@ from pathlib import Path
 import numpy as np
 
 from ..schema import Case, ElementBlock, Material, Metadata, Nodes, Provenance, Response
+from ..units import unit_factors
 from ..validation import validate
-from .lsdyna import unit_factors
 
 _VALID_FTYPES = {"static", "dynamic", "dynamic_varlen"}
 
@@ -99,7 +99,7 @@ def build_deforming_plate_case(
     source_units:
         ``"mass-length-time"`` token (e.g. ``"kg-m-s"``) describing the units
         ``arrays`` is expressed in; converted to SI via
-        :func:`structbench.core.io.lsdyna.unit_factors`.
+        :func:`structbench.core.unit_factors`.
     case_id:
         Unique identifier for the assembled case.
     dataset_id:

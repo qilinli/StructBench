@@ -49,6 +49,7 @@ def test_datagen_imports_only_its_lower_layers() -> None:
 
 _REGISTRY = "from structbench.solvers import default_registry"
 _DECK = "from structbench.solvers.abaqus.deck import heading"
+_PARSER = "import structbench.solvers.abaqus._adapter"
 
 
 @pytest.mark.parametrize(
@@ -60,6 +61,8 @@ _DECK = "from structbench.solvers.abaqus.deck import heading"
         ("examples/rod/problem.py", _DECK, set()),
         ("_wiring.py", _DECK, {"structbench.solvers.abaqus.deck"}),
         ("generate.py", _DECK, {"structbench.solvers.abaqus.deck"}),
+        ("convert.py", _PARSER, {"structbench.solvers.abaqus._adapter"}),
+        ("examples/rod/problem.py", _PARSER, {"structbench.solvers.abaqus._adapter"}),
         ("examples/rod/problem.py", _REGISTRY, {"structbench.solvers"}),
         ("_wiring.py", "from ..cli import datacheck", {"cli"}),
     ],

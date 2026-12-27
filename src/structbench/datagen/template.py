@@ -23,22 +23,30 @@ from typing import Any
 import numpy as np
 from numpy.typing import NDArray
 
-from structbench.core import Case, ElementBlock, Metadata, Nodes, Response
+from structbench.core import (
+    Case,
+    ElementBlock,
+    Metadata,
+    Nodes,
+    Response,
+    Solver,
+    SolverRegistry,
+)
 from structbench.datagen import card, generate
+from structbench.datagen._wiring import default_registry
 from structbench.datagen.definition import (
     Definition,
     DefinitionError,
     experimental_notice,
     load_definition,
     load_problem,
+    require_datagen_solver,
 )
 from structbench.verification.dataset import declared_from_toml
 from structbench.verification.quantities import CATALOGUE
 from structbench.verification.temporal import response_until
 
-EXAMPLE_DIR = resources.files("structbench.datagen") / "examples" / "abaqus_conformance"
-SCAFFOLD_FILES = ("dataset.toml", "problem.py", "README.md", "DATA_CARD.md")
-EXAMPLE_NAME = "abaqus_conformance"
+EXAMPLES = resources.files("structbench.datagen.examples")
 
 #: Run under another hash seed: prints the sha256 of one deck.
 _FRESH_DECK = """\
@@ -52,21 +60,22 @@ sys.stdout.write(hashlib.sha256(text.encode("utf-8")).hexdigest())
 """
 
 
-def scaffold(target: Path, name: str, *, solver: str = "abaqus") -> list[Path]:
-    """Write the template into ``target`` (which must be empty or absent)."""
-    if solver != "abaqus":
-        raise ValueError(f"no template for solver {solver!r}")
+def scaffold(target: Path, name: str, *, solver: Solver) -> list[Path]:
+    """Write the solver's template into ``target`` (which must be empty or absent)."""
+    if solver.template is None:
+        raise DefinitionError(f"no template for solver {solver.name!r}")
+    example = solver.template.example_name
     if target.exists() and any(target.iterdir()):
         raise FileExistsError(f"{target} is not empty")
     target.mkdir(parents=True, exist_ok=True)
     written = []
-    for filename in SCAFFOLD_FILES:
+    for filename in solver.template.files:
         if filename == card.CARD_FILE:
             # an empty card: the example's own is filled in for the example
             text = card.template_card(name)
         else:
-            text = (EXAMPLE_DIR / filename).read_text(encoding="utf-8")
-        text = text.replace(EXAMPLE_NAME, name).replace("\r\n", "\n")
+            text = (EXAMPLES / example / filename).read_text(encoding="utf-8")
+        text = text.replace(example, name).replace("\r\n", "\n")
         if filename == "README.md":
             body = text.split("\n", 2)[2]
             text = (
@@ -90,14 +99,18 @@ def mesh_nests(coarse: NDArray[np.float64], fine: NDArray[np.float64]) -> bool:
 
 def _synthetic_case(defn: Definition, grid: Any) -> Case:
     n, e = len(grid.node_labels), len(grid.element_labels)
+    row_of = {int(label): row for row, label in enumerate(grid.node_labels)}
+    connectivity = [[row_of[int(label)] for label in el] for el in grid.connectivity]
     return Case(
-        metadata=Metadata(case_id="check", dimension=2, source_units=defn.units),
+        metadata=Metadata(
+            case_id="check", dimension=defn.dimension, source_units=defn.units
+        ),
         nodes=Nodes(
             coords=np.asarray(grid.coords, float), node_id=np.asarray(grid.node_labels)
         ),
         elements={
             "solid": ElementBlock(
-                connectivity=np.asarray(grid.connectivity) - 1,
+                connectivity=np.asarray(connectivity, np.int64),
                 element_id=np.asarray(grid.element_labels),
                 part_id=np.ones(e, np.int64),
             )
@@ -105,7 +118,7 @@ def _synthetic_case(defn: Definition, grid: Any) -> Case:
         materials=[],
         response=Response(
             time=np.array([0.0, 1.0]),
-            node={"displacement": np.zeros((2, n, 2), np.float32)},
+            node={"displacement": np.zeros((2, n, defn.dimension), np.float32)},
             element={
                 "solid": {"effective_plastic_strain": np.zeros((2, e), np.float32)}
             },
@@ -140,15 +153,19 @@ def deck_sha256_in_fresh_interpreter(
     return proc.stdout.strip()
 
 
-def check_definition(dataset_dir: Path) -> list[str]:
+def check_definition(dataset_dir: Path, *, registry: SolverRegistry) -> list[str]:
     """Every contract problem in plain words; an empty list means it passes."""
     try:
-        defn = load_definition(dataset_dir)
+        defn = load_definition(dataset_dir, registry=registry)
+        solver = require_datagen_solver(
+            registry.require(defn.solver), "data generation"
+        )
         problem = load_problem(dataset_dir)
     except DefinitionError as exc:
         return [str(exc)]
     try:
         specs = generate.plan_cases(defn, getattr(problem, "feasible", None))
+        generate.check_case_ids((s.case_id for s in specs), solver)
     except (ValueError, KeyError) as exc:  # what generate would refuse
         return [str(exc.args[0] if exc.args else exc)]
     except Exception as exc:
@@ -221,13 +238,23 @@ def check_definition(dataset_dir: Path) -> list[str]:
             coords = np.asarray(grids[level].coords, float)
         except Exception as exc:
             return problems + [f"problem.mesh: raised {type(exc).__name__}: {exc}"]
+        if coords.ndim != 2 or coords.shape[1] != defn.dimension:
+            return problems + [
+                f"problem.mesh: coords of shape {coords.shape} for a definition of "
+                f"dimension {defn.dimension}"
+            ]
         if coarser is not None and not mesh_nests(coarser[1], coords):
             problems.append(
                 f"problem.mesh: level {level} does not nest level {coarser[0]}"
             )
         coarser = (level, coords)
 
-    synthetic = _synthetic_case(defn, grids[defn.levels.production])
+    try:
+        synthetic = _synthetic_case(defn, grids[defn.levels.production])
+    except (KeyError, ValueError) as exc:
+        return problems + [
+            f"problem.mesh: not a mesh of its own nodes: {type(exc).__name__}: {exc}"
+        ]
     try:
         out = problem.qoi(synthetic)
     except Exception as exc:
@@ -250,23 +277,33 @@ def check_definition(dataset_dir: Path) -> list[str]:
     from structbench.datagen import preflight  # at call time: it imports this module
 
     try:
-        preflight.preflight_cases(defn)
+        preflight.preflight_cases(defn, solver)
     except ValueError as exc:
         problems.append(f"preflight: {exc}")
     return problems
 
 
-def main_new(argv: list[str] | None = None) -> int:
+def main_new(
+    argv: list[str] | None = None, *, registry: SolverRegistry | None = None
+) -> int:
     parser = argparse.ArgumentParser(
         prog="structbench-datagen new", description=scaffold.__doc__
     )
     parser.add_argument("target", type=Path)
-    parser.add_argument("--solver", default="abaqus")
+    parser.add_argument(
+        "--solver", default="abaqus", metavar="ID", help="whose template (abaqus)"
+    )
     args = parser.parse_args(argv)
+    registry = default_registry() if registry is None else registry
     # Resolved first: "." and "sub/.." have no name of their own.
     target = args.target.resolve()
     try:
-        written = scaffold(target, target.name, solver=args.solver)
+        solver = registry.require(args.solver)
+    except KeyError as exc:
+        print(exc.args[0], file=sys.stderr)
+        return 2
+    try:
+        written = scaffold(target, target.name, solver=solver)
     except (FileExistsError, ValueError) as exc:
         print(exc, file=sys.stderr)
         return 2
@@ -276,19 +313,22 @@ def main_new(argv: list[str] | None = None) -> int:
     return 0
 
 
-def main_check(argv: list[str] | None = None) -> int:
+def main_check(
+    argv: list[str] | None = None, *, registry: SolverRegistry | None = None
+) -> int:
     parser = argparse.ArgumentParser(
         prog="structbench-datagen check", description=check_definition.__doc__
     )
     parser.add_argument("dataset", type=Path)
     args = parser.parse_args(argv)
-    problems = check_definition(args.dataset)
+    registry = default_registry() if registry is None else registry
+    problems = check_definition(args.dataset, registry=registry)
     for line in problems:
         print(line)
     if problems:
         return 1
-    defn = load_definition(args.dataset)
-    notice = experimental_notice(defn.solver)
+    defn = load_definition(args.dataset, registry=registry)
+    notice = experimental_notice(registry.require(defn.solver))
     if notice:
         print(f"note: {notice}")
     print(

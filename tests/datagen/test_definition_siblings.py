@@ -3,14 +3,11 @@
 import sys
 
 import pytest
-from conftest import MINIMAL_PROBLEM, MINIMAL_TOML, write_definition
+from _datagen_fixtures import MINIMAL_TOML, problem_with, write_definition
 
 from structbench.datagen import definition
 
-WITH_HELPER = MINIMAL_PROBLEM.replace(
-    "from structbench.datagen.abaqus import deck",
-    "from structbench.datagen.abaqus import deck\nfrom helpers import SCALE",
-)
+WITH_HELPER = problem_with("from helpers import SCALE")
 
 
 def test_a_sibling_module_does_not_leak_into_another_dataset(tmp_path):
@@ -25,7 +22,7 @@ def test_a_sibling_module_does_not_leak_into_another_dataset(tmp_path):
 def test_a_sibling_is_gone_from_sys_modules_even_when_the_problem_fails(tmp_path):
     ds = write_definition(
         tmp_path / "d",
-        problem=WITH_HELPER.replace("def qoi", "def qoi_"),  # a hook is missing
+        problem=WITH_HELPER + "del qoi\n",  # a hook is missing
     )
     (ds / "helpers.py").write_bytes(b"SCALE = 5.0\n")
     with pytest.raises(definition.DefinitionError, match="qoi"):

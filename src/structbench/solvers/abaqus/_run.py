@@ -26,7 +26,7 @@ from __future__ import annotations
 import math
 import re
 
-from ..evidence import (
+from structbench.core.evidence import (
     EvidenceRequestAudit,
     InitialStateFacts,
     InputFacts,
@@ -36,8 +36,8 @@ from ..evidence import (
     SolverIdentity,
     TerminationRecord,
 )
-from ..units import unit_factors
-from ._common import mint_ids
+from structbench.core.io._common import mint_ids
+from structbench.core.units import unit_factors
 
 __all__ = [
     "ENERGY_LEDGER_TERMS",
@@ -723,7 +723,6 @@ def read_abaqus_input_facts(deck_text: str, *, source_units: str) -> InputFacts:
     # Whole-model energy outputs named by `*Energy Output`; `None` once a card
     # asks in a way this reader does not resolve (a preselected set, a region).
     energy_outputs: set[str] | None = set()
-    energy_cards = 0
     chosen_by_solver = False  # a history request that may add unnamed energies
     # Whether each field request has time marks; per step, the field requests'
     # intervals; the request each `*Energy Output` sits under, and its step.
@@ -865,7 +864,6 @@ def read_abaqus_input_facts(deck_text: str, *, source_units: str) -> InputFacts:
                 n_steps += 1
             request = (None, None)  # a request belongs to its own step
         elif word == "ENERGY OUTPUT":
-            energy_cards += 1
             energy_under.append((n_steps, *request))
             variable = options.get("VARIABLE", "").upper()
             if (
@@ -1042,19 +1040,8 @@ def read_abaqus_input_facts(deck_text: str, *, source_units: str) -> InputFacts:
         rigid_planes=(),
         particle_pairwise_conservative=None,
         smoothing_length_scale_bounds=None,
-        # Abaqus computes every term whatever is asked; what a ledger can hold
-        # is what `*Energy Output` writes.
-        energy_terms_computed=None
-        if hidden or not energy_cards or energy_outputs is None
-        else frozenset(
-            {ENERGY_LEDGER_TERMS[n] for n in energy_outputs if n in ENERGY_LEDGER_TERMS}
-            | ({"contact"} if CONTACT_OUTPUTS <= energy_outputs else set())
-        ),
-        databases_requested=databases_requested,
         unparsable=frozenset(tokens),
         solver="abaqus",
-        initial_velocity=initial_state.velocity,
-        initial_hardening=initial_state.hardening,
         evidence_request_audit=_request_audit(
             parts,
             time_integration=time_integration,
