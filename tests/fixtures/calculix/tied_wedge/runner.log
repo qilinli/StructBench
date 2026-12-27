@@ -1,0 +1,422 @@
+
+************************************************************
+
+CalculiX Version 2.24, Copyright(C) 1998-2026 Guido Dhondt
+CalculiX comes with ABSOLUTELY NO WARRANTY. This is free
+software, and you are welcome to redistribute it under
+certain conditions, see gpl.htm
+
+************************************************************
+
+You are using an executable made on Sun Nov 22 23:55:18 2026
+ Decascading the MPC's
+
+ Determining the structure of the matrix:
+ Using up to 1 cpu(s) for setting up the structure of the matrix.
+
+ Using up to 1 cpu(s) for the stress calculation.
+
+ Using up to 1 cpu(s) for the energy calculation.
+
+ Explicit time integration: Volumetric COURANT initial stable time increment:5.575918e-06
+
+ SELECTED time increment (not considering penalty contact):4.524887e-06
+
+ SELECTED time increment (based on contact):4.524887e-06
+
+ SELECTED time increment (based on contact):4.524887e-06
+
+ SELECTED time increment (based on contact):4.524887e-06
+
+ SELECTED time increment (based on contact):4.524887e-06
+
+ SELECTED time increment (based on contact):4.524887e-06
+
+ SELECTED time increment (based on contact):4.524887e-06
+
+ SELECTED time increment (based on contact):4.524887e-06
+
+ SELECTED time increment (based on contact):4.524887e-06
+
+ SELECTED time increment (based on contact):4.524887e-06
+
+ SELECTED time increment (based on contact):4.524887e-06
+
+
+  The numbers below are estimated upper bounds
+
+  number of:
+
+   nodes:          617
+   elements:          137
+   one-dimensional elements:            0
+   two-dimensional elements:            0
+   integration points per element:            8
+   degrees of freedom per node:            3
+   layers per element:            1
+
+   distributed facial loads:            0
+   distributed volumetric loads:            0
+   concentrated loads:            0
+   single point constraints:          162
+   multiple point constraints:          529
+   terms in all multiple point constraints:         1057
+   tie constraints:            1
+   dependent nodes tied by cyclic constraints:            0
+   dependent nodes in pre-tension constraints:            0
+
+   sets:           12
+   terms in all sets:         1094
+
+   materials:            3
+   constants per material and temperature:            4
+   temperature points per material:            1
+   plastic data points per material:            2
+
+   orientations:            0
+   amplitudes:            1
+   data points in all amplitudes:            1
+   print requests:            5
+   transformations:            0
+   property cards:            0
+
+ *INFO reading *SURFACE BEHAVIOR: the tension
+       value at large clearances
+       (only relevant for node-to-surface contact)
+       must be strictly positive
+       the following default will be used:   1.7714285714285714     
+       the user is advised to analyze the results
+       carefully
+
+ STEP            1
+
+ *INFO reading *STEP: nonlinear geometric
+       effects are turned on
+
+ Dynamic analysis was selected
+
+ Nonlinear material laws are taken into account
+
+ Newton-Raphson iterative procedure is active
+
+ Nonlinear geometric effects are taken into account
+
+ Calculating Material Wave Speeds...
+
+ Wave Speed for mat.            1   4615.3157413468598     
+ Wave Speed for mat.            2   4615.3157413468580     
+ Wave Speed for mat.            3  -1.0000000000000000     
+
+ Selective Spring Scaling is active
+
+ Scaling factor of time increment:   1.0751817621776827     
+ Reduction of spring stiffness by (maximum) =   1.1560158217195071     
+ In total            1 elements were scaled of
+                   119  contact elements
+
+ Selective Spring Scaling is active
+
+ Scaling factor of time increment:   1.0750936614043163     
+ Reduction of spring stiffness by (maximum) =   1.1558263807917386     
+ In total            1 elements were scaled of
+                    35  contact elements
+
+ Selective Spring Scaling is active
+
+ Scaling factor of time increment:   1.0750900537324908     
+ Reduction of spring stiffness by (maximum) =   1.1558186236345298     
+ In total            1 elements were scaled of
+                    41  contact elements
+
+ Selective Spring Scaling is active
+
+ Scaling factor of time increment:   1.0750863236889268     
+ Reduction of spring stiffness by (maximum) =   1.1558106033829718     
+ In total            1 elements were scaled of
+                    45  contact elements
+
+ Selective Spring Scaling is active
+
+ Scaling factor of time increment:   1.0750824762297377     
+ Reduction of spring stiffness by (maximum) =   1.1558023306962646     
+ In total            1 elements were scaled of
+                    52  contact elements
+
+ Selective Spring Scaling is active
+
+ Scaling factor of time increment:   1.0750785199402006     
+ Reduction of spring stiffness by (maximum) =   1.1557938240368124     
+ In total            1 elements were scaled of
+                    53  contact elements
+
+ Selective Spring Scaling is active
+
+ Scaling factor of time increment:   1.0750744667530707     
+ Reduction of spring stiffness by (maximum) =   1.1557851090643994     
+ In total            1 elements were scaled of
+                    57  contact elements
+
+ Selective Spring Scaling is active
+
+ Scaling factor of time increment:   1.0750703318553885     
+ Reduction of spring stiffness by (maximum) =   1.1557762184356550     
+ In total            1 elements were scaled of
+                    62  contact elements
+
+ Selective Spring Scaling is active
+
+ Scaling factor of time increment:   1.0750661334267615     
+ SELECTED time increment (based on contact):4.524887e-06
+
+ SELECTED time increment (based on contact):4.524887e-06
+
+ SELECTED time increment (based on contact):4.524887e-06
+
+ SELECTED time increment (based on contact):4.524887e-06
+
+ SELECTED time increment (based on contact):4.524887e-06
+
+ SELECTED time increment (based on contact):4.524887e-06
+
+ SELECTED time increment (based on contact):4.524887e-06
+
+ SELECTED time increment (based on contact):4.524887e-06
+
+ SELECTED time increment (based on contact):4.524887e-06
+
+ SELECTED time increment (based on contact):4.524887e-06
+
+ SELECTED time increment (based on contact):4.524887e-06
+
+ SELECTED time increment (based on contact):4.524887e-06
+
+ SELECTED time increment (based on contact):4.524887e-06
+
+ SELECTED time increment (based on contact):4.524887e-06
+
+ SELECTED time increment (based on contact):4.524887e-06
+
+ SELECTED time increment (based on contact):4.524887e-06
+
+ Reduction of spring stiffness by (maximum) =   1.1557671912411673     
+ In total            1 elements were scaled of
+                    80  contact elements
+
+ Selective Spring Scaling is active
+
+ Scaling factor of time increment:   1.0750618922020623     
+ Reduction of spring stiffness by (maximum) =   1.1557580720650786     
+ In total            1 elements were scaled of
+                    92  contact elements
+
+ Selective Spring Scaling is active
+
+ Scaling factor of time increment:   1.0750576308750517     
+ Reduction of spring stiffness by (maximum) =   1.1557489097026790     
+ In total            1 elements were scaled of
+                    97  contact elements
+
+ Selective Spring Scaling is active
+
+ Scaling factor of time increment:   1.0750533733697738     
+ Reduction of spring stiffness by (maximum) =   1.1557397555937303     
+ In total            1 elements were scaled of
+                   101  contact elements
+
+ Selective Spring Scaling is active
+
+ Scaling factor of time increment:   1.0750491439330947     
+ Reduction of spring stiffness by (maximum) =   1.1557306618712797     
+ In total            1 elements were scaled of
+                   102  contact elements
+
+ Selective Spring Scaling is active
+
+ Scaling factor of time increment:   1.0750449647768299     
+ Reduction of spring stiffness by (maximum) =   1.1557216762920153     
+ In total            1 elements were scaled of
+                   108  contact elements
+
+ Selective Spring Scaling is active
+
+ Scaling factor of time increment:   1.0750408540435674     
+ Reduction of spring stiffness by (maximum) =   1.1557128378627228     
+ In total            1 elements were scaled of
+                   109  contact elements
+
+ Selective Spring Scaling is active
+
+ Scaling factor of time increment:   1.0750368273326243     
+ Reduction of spring stiffness by (maximum) =   1.1557041801213948     
+ In total            1 elements were scaled of
+                   111  contact elements
+
+ Selective Spring Scaling is active
+
+ Scaling factor of time increment:   1.0750328997817216     
+ Reduction of spring stiffness by (maximum) =   1.1556957356130970     
+ In total            1 elements were scaled of
+                   114  contact elements
+
+ Selective Spring Scaling is active
+
+ Scaling factor of time increment:   1.0750290861160772     
+ Reduction of spring stiffness by (maximum) =   1.1556875359955681     
+ In total            1 elements were scaled of
+                   116  contact elements
+
+ Selective Spring Scaling is active
+
+ Scaling factor of time increment:   1.0750254002741544     
+ Reduction of spring stiffness by (maximum) =   1.1556796112346059     
+ In total            1 elements were scaled of
+                   119  contact elements
+
+ Selective Spring Scaling is active
+
+ Scaling factor of time increment:   1.0756843233839060     
+ Reduction of spring stiffness by (maximum) =   1.1570967635738916     
+ In total            1 elements were scaled of
+                     7  contact elements
+
+ Selective Spring Scaling is active
+
+ Scaling factor of time increment:   1.0757057346627867     
+ Reduction of spring stiffness by (maximum) =   1.1571428275864057     
+ In total            1 elements were scaled of
+                     9  contact elements
+
+ Selective Spring Scaling is active
+
+ Scaling factor of time increment:   1.0757274508901247     
+ Reduction of spring stiffness by (maximum) =   1.1571895485985655     
+ In total            1 elements were scaled of
+                    10  contact elements
+
+ Selective Spring Scaling is active
+
+ Scaling factor of time increment:   1.0757494847894471     
+ Reduction of spring stiffness by (maximum) =   1.1572369540247609     
+ In total            1 elements were scaled of
+                    13  contact elements
+
+ Selective Spring Scaling is active
+
+ Scaling factor of time increment:   1.0757945839558605     
+ Reduction of spring stiffness by (maximum) =   1.1573339868687629     
+ In total            1 elements were scaled of
+                    15  contact elements
+
+ Selective Spring Scaling is active
+
+ Scaling factor of time increment:   1.0758176984271350     
+ SELECTED time increment (based on contact):4.524887e-06
+
+ SELECTED time increment (based on contact):4.524887e-06
+
+ SELECTED time increment (based on contact):4.524887e-06
+
+ actual total time=1.000000e-03
+
+ initial energy (at start of step) = 1.758935e+03
+
+ since start of the step: 
+ external work = 0.000000e+00
+ work performed by the damping forces = 0.000000e+00
+ netto work = 0.000000e+00
+
+ actual energy: 
+ internal energy = 5.397375e+01
+ kinetic energy = 1.680914e+03
+ elastic contact energy = 4.310815e+00
+ energy lost due to friction = 0.000000e+00
+ total energy  = 1.739199e+03
+
+ energy increase = -1.973593e+01
+
+ energy balance (absolute) = -1.973593e+01 
+ energy balance (relative) = 259.480285 % 
+
+ SELECTED time increment (based on contact):4.524887e-06
+
+ SELECTED time increment (based on contact):4.524887e-06
+
+ SELECTED time increment (based on contact):4.524887e-06
+
+ SELECTED time increment (based on contact):4.524887e-06
+
+ SELECTED time increment (based on contact):4.524887e-06
+
+ SELECTED time increment (based on contact):4.524887e-06
+
+ SELECTED time increment (based on contact):4.524887e-06
+
+ actual total time=2.000000e-03
+
+ initial energy (at start of step) = 1.758935e+03
+
+ since start of the step: 
+ external work = 0.000000e+00
+ work performed by the damping forces = 0.000000e+00
+ netto work = 0.000000e+00
+
+ actual energy: 
+ internal energy = 6.709285e+01
+ kinetic energy = 1.676706e+03
+ elastic contact energy = 0.000000e+00
+ energy lost due to friction = 0.000000e+00
+ total energy  = 1.743799e+03
+
+ energy increase = -1.513613e+01
+
+ energy balance (absolute) = -1.513613e+01 
+ energy balance (relative) = 132.980857 % 
+
+ pressure ratio (smallest/largest pressure over all contact areas) =0.000000e+00
+
+ the increment size exceeds the remainder of the step and is decreased to 4.524887e-06
+
+ actual total time=3.000000e-03
+
+ initial energy (at start of step) = 1.758935e+03
+
+ since start of the step: 
+ external work = 0.000000e+00
+ work performed by the damping forces = 0.000000e+00
+ netto work = 0.000000e+00
+
+ actual energy: 
+ internal energy = 9.560926e+01
+ kinetic energy = 1.649098e+03
+ elastic contact energy = 0.000000e+00
+ energy lost due to friction = 0.000000e+00
+ total energy  = 1.744707e+03
+
+ energy increase = -1.422716e+01
+
+ energy balance (absolute) = -1.422716e+01 
+ energy balance (relative) = 102.705775 % 
+
+ pressure ratio (smallest/largest pressure over all contact areas) =nan
+
+ Reduction of spring stiffness by (maximum) =   1.1573837202490580     
+ In total            1 elements were scaled of
+                    17  contact elements
+
+ Selective Spring Scaling is active
+
+ Scaling factor of time increment:   1.0759148481169027     
+ Reduction of spring stiffness by (maximum) =   1.1575927603984180     
+ In total            1 elements were scaled of
+                    18  contact elements
+
+ Selective Spring Scaling is active
+
+ Scaling factor of time increment:   1.0760521162671290     
+ Reduction of spring stiffness by (maximum) =   1.1578881569229671     
+ In total            1 elements were scaled of
+                    24  contact elements
+
+
+ Job finished
+

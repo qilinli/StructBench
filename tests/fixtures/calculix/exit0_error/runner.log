@@ -1,0 +1,102 @@
+
+************************************************************
+
+CalculiX Version 2.24, Copyright(C) 1998-2026 Guido Dhondt
+CalculiX comes with ABSOLUTELY NO WARRANTY. This is free
+software, and you are welcome to redistribute it under
+certain conditions, see gpl.htm
+
+************************************************************
+
+You are using an executable made on Sun Nov 22 23:55:18 2026
+ Decascading the MPC's
+
+ Determining the structure of the matrix:
+ Using up to 1 cpu(s) for setting up the structure of the matrix.
+
+ Using up to 1 cpu(s) for the stress calculation.
+
+ Using up to 1 cpu(s) for the energy calculation.
+
+ Explicit time integration: Volumetric COURANT initial stable time increment:5.575918e-06
+
+ SELECTED time increment (not considering penalty contact):4.524887e-06
+
+
+  The numbers below are estimated upper bounds
+
+  number of:
+
+   nodes:          617
+   elements:          137
+   one-dimensional elements:            0
+   two-dimensional elements:            0
+   integration points per element:            8
+   degrees of freedom per node:            3
+   layers per element:            1
+
+   distributed facial loads:            0
+   distributed volumetric loads:            0
+   concentrated loads:            0
+   single point constraints:          162
+   multiple point constraints:          529
+   terms in all multiple point constraints:         1057
+   tie constraints:            1
+   dependent nodes tied by cyclic constraints:            0
+   dependent nodes in pre-tension constraints:            0
+
+   sets:           12
+   terms in all sets:         1094
+
+   materials:            3
+   constants per material and temperature:            4
+   temperature points per material:            1
+   plastic data points per material:            2
+
+   orientations:            0
+   amplitudes:            1
+   data points in all amplitudes:            1
+   print requests:            5
+   transformations:            0
+   property cards:            0
+
+ *INFO reading *SURFACE BEHAVIOR: the tension
+       value at large clearances
+       (only relevant for node-to-surface contact)
+       must be strictly positive
+       the following default will be used:   1.7714285714285714     
+       the user is advised to analyze the results
+       carefully
+
+ STEP            1
+
+ *INFO reading *STEP: nonlinear geometric
+       effects are turned on
+
+ Dynamic analysis was selected
+
+ Nonlinear material laws are taken into account
+
+ Newton-Raphson iterative procedure is active
+
+ Nonlinear geometric effects are taken into account
+
+ Calculating Material Wave Speeds...
+
+ Wave Speed for mat.            1   4615.3157413468598     
+ Wave Speed for mat.            2   4615.3157413468580     
+ Wave Speed for mat.            3  -1.0000000000000000     
+
+ Selective Spring Scaling is active
+
+ Scaling factor of time increment:   1.0751817621776827     
+ Reduction of spring stiffness by (maximum) =   1.1560158217195071     
+ In total            1 elements were scaled of
+                   119  contact elements
+
+ SELECTED time increment (based on contact):4.524887e-06
+
+ *ERROR in nonlingeo: max. # of increments reached
+
+ Job finished
+
