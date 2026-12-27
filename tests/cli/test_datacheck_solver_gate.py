@@ -50,6 +50,7 @@ _LSDYNA_DECK = "\n".join(
     ]
 )
 _ABAQUS_DECK = "\n".join(["*Heading", "** Job name: Cantilever", "*Static", "1., 1."])
+_CALCULIX_DECK = "\n".join(["*STEP", "*DYNAMIC, EXPLICIT, DIRECT", "1e-6, 1e-3"])
 
 
 def _case(deck: str | None, solver: str | None) -> Case:
@@ -158,7 +159,11 @@ def test_an_unreadable_input_puts_a_platform_reason_on_an_e1_gated_row() -> None
     assert blamed == []
 
 
-_DECKS = {"abaqus": _ABAQUS_DECK, "lsdyna": _LSDYNA_DECK}
+_DECKS = {
+    "abaqus": _ABAQUS_DECK,
+    "calculix": _CALCULIX_DECK,
+    "lsdyna": _LSDYNA_DECK,
+}
 
 
 @pytest.mark.parametrize("name", [name for name, _ in _REGISTRY.input_readers()])

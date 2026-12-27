@@ -21,6 +21,30 @@ _CONTACT_FORCE = "total surface force (fx,fy,fz)"
 _COLUMNS = {_STRESS: slice(0, 6), _STRAIN: slice(6, 7)}
 
 
+#: The element-set totals of ``ELSE`` and ``ELKE``, by ledger term.
+_ENERGY = {"total internal energy": "internal", "total kinetic energy": "kinetic"}
+
+
+def read_energy_totals(path: Path) -> dict[str, NDArray[np.float64]]:
+    """The energies ``*EL PRINT, TOTALS=ONLY`` printed, one value per frame.
+
+    Keyed by ledger term, for the wedge and in the file's units. A term the deck
+    did not ask for is absent. The solver sums these over the elements, apart from
+    the ledger it writes to its log.
+    """
+    totals: dict[str, list[float]] = {}
+    term: str | None = None
+    with path.open(encoding="ascii", errors="replace") as lines:
+        for line in lines:
+            if line.startswith(" total "):
+                found = _HEADER.fullmatch(line)
+                term = _ENERGY.get(found[1]) if found else None
+            elif term is not None and line.strip():
+                totals.setdefault(term, []).append(float(line))
+                term = None
+    return {name: np.array(values) for name, values in totals.items()}
+
+
 @dataclass(frozen=True, eq=False)
 class PrintedResults:
     """What the ``.dat`` file holds of the specimen, in the file's units.

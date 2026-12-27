@@ -322,6 +322,9 @@ the solver's own terminate command runs first, then the job's processes are
 ended, then whatever the solver says a launch leaves behind is removed. The
 budget is [below](#the-runners-budget).
 
+For CalculiX, `--solver-exe` takes a native `ccx` or `docker:<image>`, which runs
+the `ccx` inside that image.
+
 ### `export` and `convert`
 
     structbench-datagen export  --sweep <runs>/<name> [--cases ID ...] [--solver-exe EXE]
@@ -371,7 +374,8 @@ databases are kept; `--prune-raw --yes` (`--prune-odb` is its older name) then
 deletes the local ones that are not, only for archived cases whose export names
 that database's hash. For a solver read directly, the conversion receipt has to
 name the raw files and the archived canonical file. An experimental solver's
-raw files are kept unless `--allow-experimental-prune` is given too.
+raw files are kept unless `--allow-experimental-prune` is given too, and
+CalculiX's are kept even then.
 
 ### `card`
 

@@ -49,9 +49,11 @@ def toy(tmp_path):
     return ds
 
 
-def test_the_shipped_solvers_are_admitted_and_only_abaqus_generates_data():
-    assert REGISTRY.admitted_names() == REGISTRY.names() == ("abaqus", "lsdyna")
-    assert REGISTRY.datagen_names() == ("abaqus",)
+def test_calculix_is_experimental_and_lsdyna_generates_no_data():
+    assert REGISTRY.names() == ("abaqus", "calculix", "lsdyna")
+    assert REGISTRY.admitted_names() == ("abaqus", "lsdyna")
+    assert REGISTRY.experimental_names() == ("calculix",)
+    assert REGISTRY.datagen_names() == ("abaqus", "calculix")
 
 
 def test_a_solver_that_is_not_registered_is_refused(tmp_path, capsys):

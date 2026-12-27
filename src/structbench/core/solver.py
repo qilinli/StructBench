@@ -190,9 +190,8 @@ class JobRunner(Protocol):
     def resolve_executable(self, executable: str) -> str | None:
         """Resolve native executable (``shutil.which``) or virtual specifier.
 
-        For CalculiX ``docker:<image>``, verifies the ``docker`` binary,
-        daemon reachability (``docker info``), and local image presence
-        (``docker image inspect``) before any worker thread spawns.
+        For CalculiX ``docker:<image>``, checks only that ``docker`` is on the
+        path: a daemon that is down or an image that is absent fails the run.
         """
         ...
 
@@ -275,8 +274,8 @@ class CaseArchiver(Protocol):
 
         Default-refuses ``solver_status == "experimental"`` unless
         ``allow_experimental=True`` and requires cryptographic verification
-        (Abaqus ``.npz`` manifest ``odb_sha256``; CalculiX conversion receipt
-        matching every raw artifact SHA-256 and verified archived ``.h5``).
+        (Abaqus ``.npz`` manifest ``odb_sha256``). A solver may refuse outright,
+        as CalculiX does.
         """
         ...
 
