@@ -403,19 +403,14 @@ than one case scalar yet, so no registered number has moved.*
       option and without it: the fixed result belongs to the kind of
       device, which is why a re-scored row names its hardware. Owed:
       whether a different GPU model gives the same result under the option.
-- [ ] One row carries no per-case values: notch-impact GeoFLARE. A CPU
-      re-evaluation of the registered checkpoint read 0.05324 on
-      `test_interp` against the registered 0.05257 (1.3% apart,
-      2026-11-12). Measured 2026-12-27 on one GPU: four evaluations, two
-      with `--deterministic` and two without, are identical at 0.05249, so
-      on a GPU this family repeats without the option, and the differences
-      are between machines: 0.15% between this GPU and the one the row was
-      registered on (a different model, and an older code), 1.3% between a
-      GPU and a CPU. That is outside the four figures the registry states
-      for the family; which evaluation its per-case values may come from is
-      the maintainer's. The notch-impact CGN row carries its per-case
-      values since 2026-12-27, from a `--deterministic` re-evaluation
-      (ADR-0033, note of 2026-12-27).
+- [x] ~~Two rows carried no per-case values, notch-impact CGN and
+      GeoFLARE. Both carry them since 2026-12-27, from a `--deterministic`
+      re-evaluation of the registered checkpoint (ADR-0033, note of
+      2026-12-27). GeoFLARE on a particle benchmark was added to that note
+      the same day: on one GPU its evaluation is identical with the option
+      and without it (0.05249 on `test_interp`), and it differs between
+      machines, 0.15% from the registered 0.05257 (another GPU model, an
+      older code) and 1.3% from a CPU.~~ (2026-12-27)
 - [x] ~~The gradient family's rows for models that take the loading
       scalar. A time-conditioned model reads its loading scalar and no
       seed, so its sensitivity was exactly zero while the protocol
