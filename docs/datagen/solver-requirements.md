@@ -1,11 +1,12 @@
 # What the instrument requires of a solver
 
-*The solver-neutral statement behind the two conformance documents
-([LS-DYNA](lsdyna-conformance.md), [Abaqus](abaqus-conformance.md)): what a
-run must supply for the reference-data verification instrument (ADR-0066) to
-measure it, whatever solver produced it. A further solver's conformance page
-fills in the template at the end. Nothing here is a new requirement: every
-item is ADR-0066's, and the code that holds it is named beside it.*
+*The solver-neutral statement behind the conformance documents
+([LS-DYNA](lsdyna-conformance.md), [Abaqus](abaqus-conformance.md),
+[CalculiX](calculix-conformance.md)): what a run must supply for the
+reference-data verification instrument (ADR-0066) to measure it, whatever solver
+produced it. A further solver's conformance page fills in the template at the
+end. Nothing here is a new requirement: every item is ADR-0066's, and the code
+that holds it is named beside it.*
 
 ## The shape of the requirement
 
@@ -88,7 +89,8 @@ instants. The requirement on the input is that there are some: the history
 (ledger) output and the field output are requested on one clock, with frames
 at exact multiples of the interval. Which relations between the two intervals
 a solver's reader can place is the conformance page's to say (LS-DYNA: the
-field interval a whole multiple of the ledger's; Abaqus: equal intervals).
+field interval a whole multiple of the ledger's; Abaqus and CalculiX: equal
+intervals).
 Solvers add frames of their own (a frame at the termination time, a
 duplicated end-of-step frame); the page says which, and what the adapter does
 with them.

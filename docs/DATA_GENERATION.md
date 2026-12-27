@@ -20,12 +20,13 @@ before a licence or a cluster is involved.
 
     pip install -e ".[datagen]"      # from a checkout; adds scipy
 
-The solver is not a dependency. Today the one solver the stages drive is
-Abaqus/Explicit (ADR-0068), found on the path or named with `--solver-exe`
-(`--abaqus` is the older name of that option, for Abaqus alone); only
-`preflight`, `run`, `export` and `follow` need it. The definition names the
-solver, and each sweep records it, so no stage asks for it. `--solver ID` says
-it for a sweep whose records do not.
+The solver is not a dependency. The stages drive two: Abaqus/Explicit
+(ADR-0068), and CalculiX 2.24, which is experimental
+([`datagen/calculix-conformance.md`](datagen/calculix-conformance.md)). Either is
+found on the path or named with `--solver-exe` (`--abaqus` is the older name of
+that option, for Abaqus alone); only `preflight`, `run`, `export` and `follow`
+need it. The definition names the solver, and each sweep records it, so no stage
+asks for it. `--solver ID` says it for a sweep whose records do not.
 
 ## The definition
 
@@ -122,7 +123,7 @@ def feasible(params: dict) -> bool                           # optional
 | `convert` | no | `<id>.npz`, `<id>.inp`, `provenance.json`, `run.json` | `canonical/<id>.h5` |
 | `verify` | no | the canonical cases, the run files, `[declaration]` | `datacheck/`: `run_evidence.json`, `measurements.json`, `report.md` |
 | `converge` | no | canonical cases at several levels, `qoi()` | `converge/`: `convergence.json`, `convergence.md` |
-| `archive` | no | `datacheck/measurements.json`, the case folders | the data tree: `raw/<name>/abaqus/<id>/`, `canonical/<name>/<id>.h5` |
+| `archive` | no | `datacheck/measurements.json`, the case folders | the data tree: `raw/<name>/<solver>/<id>/`, `canonical/<name>/<id>.h5` |
 | `card` | no | the definition; with `--sweep`, the stamp, the two records, each case's `provenance.json` and `run.json`, the canonical cases | the generated parts of `<dir>/DATA_CARD.md` |
 
 Every stage answers `--help`. Exit codes mean the same thing everywhere:
@@ -421,7 +422,7 @@ not read.
 The output is LF bytes with no timestamp, absolute path or host name of its
 own, so the same records give the same card on any machine, and a card can
 be committed. `--check` writes nothing and exits 1 when the file differs
-from its render; the three shipped examples' cards are tested that way. A
+from its render; the shipped examples' cards are tested that way. A
 card written on the template of before 2026-11-18 (one `GENERATED` comment
 per section) is refused with the marker pair to put there; `new` writes the
 current template.
@@ -431,7 +432,7 @@ their own below.
 
 ## The shipped examples
 
-Three definitions ship in `src/structbench/datagen/examples/`:
+Four definitions ship in `src/structbench/datagen/examples/`:
 
 - `abaqus_conformance` — one rod striking a frictionless rigid wall, the
   conformance case of `docs/datagen/abaqus-conformance.md` and the template
@@ -441,7 +442,10 @@ Three definitions ship in `src/structbench/datagen/examples/`:
   element at level 1, seconds to run);
 - `abaqus_drop_mass` — a cylinder upset by a dropped rigid plate whose
   reference node carries a point mass, on a mesh whose quads are not
-  rectangles.
+  rectangles;
+- `calculix_copper_rod` — the rod of `abaqus_conformance` run by CalculiX as a
+  thin wedge, the case of `docs/datagen/calculix-conformance.md` and the template
+  `new --solver calculix` copies.
 
 The design is `docs/plans/2026-09-27-abaqus-datagen-platform-design.md`.
 

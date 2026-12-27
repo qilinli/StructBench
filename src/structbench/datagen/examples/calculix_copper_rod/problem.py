@@ -1,0 +1,72 @@
+"""The CalculiX example problem: a rod striking a frictionless rigid wall.
+
+The four hooks the pipeline calls are ``input_deck``, ``mesh``, ``qoi`` and
+(optionally) ``feasible``. The rod is axisymmetric. CalculiX runs it as a wedge
+two degrees wide, which ``structbench.solvers.calculix.deck`` writes, and
+``convert`` stores the wedge's front face as a 2D case. ``mesh`` is that face: r
+along 1, z along 2; the impact face is z = 0 and the rod moves in -z.
+"""
+
+from __future__ import annotations
+
+from typing import Any
+
+import numpy as np
+
+from structbench.core import Case
+from structbench.datagen.mesh import QuadMesh, structured_quad_mesh
+from structbench.solvers.calculix.deck import RodImpact
+
+ACROSS_RADIUS = 4  # elements across the radius at level 1
+PRODUCTION = "2"  # the level of a case that names none; levels.production
+HARDENING_TO = 10.0  # the yield table's last plastic strain
+
+
+def _rod(params: dict[str, Any]) -> RodImpact:
+    """Square elements of edge R / (4 * refine); level k nests level 1 exactly."""
+    length, radius = float(params["L"]), float(params["D"]) / 2.0
+    refine = int(params.get("refine", PRODUCTION))
+    sigma0, slope = float(params["sigma0"]), float(params["H"])
+    interval = float(params["frame_interval"])
+    return RodImpact(
+        radius=radius,
+        length=length,
+        n_r=ACROSS_RADIUS * refine,
+        n_z=refine * round(ACROSS_RADIUS * length / radius),
+        youngs=float(params["E"]),
+        poisson=float(params["nu"]),
+        density=float(params["rho"]),
+        plastic=((sigma0, 0.0), (sigma0 + slope * HARDENING_TO, HARDENING_TO)),
+        v0=float(params["v0"]),
+        end_time=float(f"{interval * int(params['n_intervals']):.12g}"),
+        output_interval=interval,
+        wedge_angle_deg=float(params["wedge_angle_deg"]),
+        dt_safety=float(params["dt_safety"]),
+    )
+
+
+def mesh(params: dict[str, Any]) -> QuadMesh:
+    rod = _rod(params)
+    return structured_quad_mesh(rod.n_r, rod.n_z, 0.0, rod.radius, 0.0, rod.length)
+
+
+def feasible(params: dict[str, Any]) -> bool:
+    """No limit in the example; a dataset states its own here (see the design)."""
+    return True
+
+
+def input_deck(params: dict[str, Any], variant: str | None) -> str:
+    return _rod(params).input_deck()
+
+
+def qoi(case: Case) -> dict[str, float]:
+    """Final length and impact-face radius at the last frame, in the case's units."""
+    assert case.response is not None
+    x0 = case.nodes.coords
+    used = np.unique(case.elements["solid"].connectivity)
+    x = x0[used] + case.response.node["displacement"][-1][used]
+    face = np.isclose(x0[used, 1], x0[used, 1].min())
+    return {
+        "final_length": float(np.ptp(x[:, 1])),
+        "face_radius": float(x[face, 0].max()),
+    }

@@ -10,7 +10,12 @@ pytest.importorskip("scipy")
 
 from structbench.datagen import card, cli, definition, template  # noqa: E402
 
-EXAMPLES = ("abaqus_conformance", "abaqus_cyclic_element", "abaqus_drop_mass")
+EXAMPLES = (
+    "abaqus_conformance",
+    "abaqus_cyclic_element",
+    "abaqus_drop_mass",
+    "calculix_copper_rod",
+)
 
 
 def _dataset(tmp_path, **kwargs):

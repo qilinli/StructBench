@@ -1,0 +1,101 @@
+# The CalculiX example definition: one copper-like rod striking a frictionless
+# rigid wall (the rod of abaqus_conformance, and the conformance case of
+# docs/datagen/calculix-conformance.md).
+# Every table below is part of the contract; "required" tables must be present.
+# Units: t-mm-s (tonne, mm, s -> N, MPa, mJ). Canonical files are written in SI.
+
+[dataset]                       # required: identity
+name = "calculix_copper_rod"    # the sweep folder name and the canonical dataset id
+case_prefix = "CCX"             # case ids are <prefix>-<split>-<index>[-<variant>]
+units = "t-mm-s"                # a unit label structbench.core.io.unit_factors knows
+solver = "calculix"             # experimental (ADR-0079): not a benchmark's reference data
+dimension = 2                   # what is stored; CalculiX runs a thin 3D wedge
+
+[declaration]                   # required: what a benchmark card would declare
+unit_system = "t-mm-s"
+discretisation = "FEM"
+erosion = false
+fields = [
+    "node/displacement", "node/velocity", "node/acceleration",
+    "solid/stress", "solid/effective_plastic_strain",
+    "global/kinetic_energy", "global/internal_energy", "global/total_energy",
+    "global/contact_energy", "global/reaction_force_2_wall",
+]
+
+[fixed]                         # required (may be empty): constants every case gets
+E = 124000.0                    # MPa, copper
+nu = 0.34
+rho = 8.96e-9                   # t/mm^3
+L = 40.0                        # mm
+D = 10.0                        # mm
+sigma0 = 200.0                  # MPa, initial yield
+H = 500.0                       # MPa, linear hardening slope
+wedge_angle_deg = 2.0           # degrees of the revolution CalculiX runs
+frame_interval = 1.0e-6         # s, the output clock
+n_intervals = 400               # 401 stored frames
+dt_safety = 0.25                # the largest increment over the wedge's shortest crossing
+                                # time; near 0.5 CalculiX softens the contact by itself
+
+[variables]                     # required: the sampled box, name = [low, high]
+v0 = [1.0e5, 2.0e5]             # mm/s (100-200 m/s)
+
+[splits.train]                  # a sampled split: n points of a seeded Sobol sequence
+n = 8
+seed = 1
+
+# The grid and withheld split forms of open evaluation (ADR-0074) are shown in
+# the abaqus_conformance example and described in docs/DATA_GENERATION.md.
+
+[splits.pilot]                  # an explicit split: the preflight's cases; probe splits are not gated
+points = [
+  { v0 = 1.0e5 },
+  { v0 = 1.5e5 },
+  { v0 = 2.0e5 },
+]
+categorical = { refine = ["2"] } # the level `generate` writes them at; the preflight sets its own
+probe = true
+
+[levels]                        # required: the mesh-level convention problem.mesh follows
+refine_key = "refine"           # the reserved parameter the pipeline sets
+production = "2"                # the level production runs at: 8x64 (level 1, 4x32, is too coarse)
+pilot = ["1", "2", "4"]         # the levels the preflight runs the pilots at; three, so a
+                                # quantity of interest can be extrapolated (fine_cases run the finest)
+symmetry = "axisymmetric"       # volume weights for converge: axisymmetric (r dA) or planar (dA)
+
+[pilot]                         # required: the preflight's targets
+split = "pilot"
+fine_cases = ["CCX-pilot-0001"] # pilots that also run at the finest level
+min_free_gb = 20.0              # the runner launches nothing more below this margin
+accepted_gaps = ["solver_identity_complete"]  # verification rows this dataset accepts as known gaps
+# The probes (optional; the defaults but for increment_key, written out so a new dataset sees them):
+increment_key = "dt_safety"     # the [fixed] key the increment probe scales (a constant, never sampled)
+increment_factors = [0.5]       # the production value times each factor; [] disables the probe
+frame_key = "frame_interval"    # the stored clock's keys in [fixed] ...
+frame_count_key = "n_intervals" # ... n_intervals / frame_factor must be a whole number
+frame_factor = 0.5              # the frame probe's interval as a fraction of the stored one; 0 disables it
+frame_tolerance = 0.05          # interpolation error the stored clock may leave in any judged field
+settling_margin = 0.25          # share of the horizon that must lie after the slowest pilot's settling
+contact_force_global = "reaction_force_2_wall"  # a stored global whose separation frame is reported
+# Reviews a person accepts, each with its reason:
+# accepted_reviews = { "space.final_length" = "why a person accepts this review" }
+# Changes beyond tolerance at the scaled increment that a person accepts, by pilot and quantity:
+# accepted_increment = { "CCX-pilot-0001.final_length" = "why this is the problem's sensitivity, not the increment's" }
+
+# Stored fields the frame step reports rather than judges, each with its reason. The
+# deck has no damping, so elastic waves ring on, faster than the stored clock.
+[pilot.frame_reported]
+"node/acceleration" = "the second time derivative of a frame-sampled explicit response; reported, not scored"
+"node/velocity" = "undamped elastic ringing, above the stored clock; reported, not scored"
+"solid/stress" = "undamped elastic ringing, above the stored clock; reported, not scored"
+"global/contact_energy" = "contact opens and closes between frames; reported, not scored"
+"global/reaction_force_2_wall" = "contact opens and closes between frames; reported, not scored"
+
+[qoi]                           # required: the keys problem.qoi returns, their units and tolerances
+names = ["final_length", "face_radius"]
+units = ["m", "m"]
+tolerance = [0.01, 0.02]        # relative; the target for space, the increment probe and settling (default 0.01)
+
+[retention]                     # optional: which raw .frd and .dat files the archive keeps (defaults: 5 %, seed 0)
+fraction = 0.05
+seed = 0
+cases = ["CCX-pilot-0001"]

@@ -1,4 +1,4 @@
-"""The shipped example definition: the single-rod conformance case."""
+"""The shipped example definitions of the single rod: the conformance cases."""
 
 import hashlib
 from importlib import resources
@@ -11,11 +11,11 @@ pytest.importorskip("scipy")
 from structbench.core import Case, ElementBlock, Metadata, Nodes, Response  # noqa: E402
 from structbench.datagen import definition, sampling  # noqa: E402
 
-EXAMPLE = resources.files("structbench.datagen") / "examples" / "abaqus_conformance"
+EXAMPLES = resources.files("structbench.datagen") / "examples"
 
 
-def _dir():
-    with resources.as_file(EXAMPLE) as path:
+def _dir(name="abaqus_conformance"):
+    with resources.as_file(EXAMPLES / name) as path:
         return path
 
 
@@ -39,8 +39,10 @@ def test_the_example_deck_is_byte_stable_and_requests_the_ledger():
     assert "ALLPW" in a and "*DYNAMIC, EXPLICIT, SCALE FACTOR=0.5" in a
 
 
-def test_the_example_qoi_returns_the_declared_names():
-    d, problem = definition.load_definition(_dir()), definition.load_problem(_dir())
+@pytest.mark.parametrize("name", ["abaqus_conformance", "calculix_copper_rod"])
+def test_the_example_qoi_returns_the_declared_names(name):
+    path = _dir(name)
+    d, problem = definition.load_definition(path), definition.load_problem(path)
     mesh = problem.mesh(_production_params(d, problem))
     n, e = len(mesh.node_labels), len(mesh.element_labels)
     case = Case(
@@ -85,3 +87,43 @@ def test_the_example_deck_asks_for_every_output_the_instrument_requires():
         ]
         assert row.value == 0.0, row
         assert row.n_samples == 10  # rigid wall contact, CAX4R: every addition
+
+
+def test_the_calculix_example_is_the_abaqus_rod_on_a_finer_mesh():
+    ours = definition.load_definition(_dir("calculix_copper_rod"))
+    theirs = definition.load_definition(_dir())
+    assert (ours.solver, ours.dimension) == ("calculix", 2)
+    same = {k: v for k, v in theirs.fixed.items() if k != "dt_scale"}
+    assert {k: ours.fixed[k] for k in same} == same
+    assert ours.qoi.names == theirs.qoi.names
+    assert ours.qoi.tolerance == (0.01, 0.02)
+    split = ours.split(ours.pilot.split)
+    assert [p["v0"] for p in split.points] == [1.0e5, 1.5e5, 2.0e5]
+    # The verified accuracy is the 8x64 mesh's, in the pilots and in production.
+    assert (ours.levels.production, dict(split.categorical)) == (
+        "2",
+        {"refine": ("2",)},
+    )
+    params = _production_params(ours, None)
+    mesh = definition.load_problem(_dir("calculix_copper_rod")).mesh(params)
+    assert mesh.connectivity.shape == (8 * 64, 4)
+
+
+def test_the_calculix_deck_asks_for_every_output_and_states_its_material():
+    from structbench.solvers.calculix import CalculiXInputReader
+    from structbench.verification.measures import measure_case
+
+    path = _dir("calculix_copper_rod")
+    d, problem = definition.load_definition(path), definition.load_problem(path)
+    deck = problem.input_deck(_production_params(d, problem), None)
+    facts = CalculiXInputReader().read_input_facts(deck, source_units=d.units)
+    assert facts.unparsable == frozenset()
+    (row,) = [
+        m
+        for m in measure_case(None, facts, None, case_id="x").measurements
+        if m.quantity == "input_requests_required_evidence"
+    ]
+    assert (row.value, row.n_samples) == (0.0, 11)
+    assert facts.end_time == pytest.approx(4e-4)
+    (material,) = facts.materials
+    assert material.yield_table == ((0.0, 10.0), (2.0e8, 5.2e9))
