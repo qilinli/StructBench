@@ -17,6 +17,7 @@ from torch import Tensor
 
 from ...benchmarks import (
     BenchmarkSpec,
+    CombinedHardeningLaw,
     ConstitutiveLaw,
 )
 from ...config import (
@@ -33,6 +34,7 @@ from ...models.common.two_site import (
     LawRows,
     law_rows,
 )
+from ...models.mgn.collate import LawTuple
 
 logger = logging.getLogger(__name__)
 
@@ -275,6 +277,17 @@ def _state_fields_for(
     ):
         return tuple(spec.state_channels)
     return None
+
+
+def _law_tuple(law: ConstitutiveLaw | CombinedHardeningLaw) -> LawTuple:
+    """A benchmark's :class:`ConstitutiveLaw` as the collate's plain tuple."""
+    if not isinstance(law, ConstitutiveLaw):
+        raise ValueError(
+            "the law-reading two-site decoders read an isotropic hardening "
+            f"table; the case's law is {type(law).__name__}, which none of them "
+            "reads (ADR-0075)"
+        )
+    return (law.youngs_modulus, law.poisson_ratio, law.hardening[0], law.hardening[1])
 
 
 def _case_law_rows(
