@@ -395,36 +395,30 @@ than one case scalar yet, so no registered number has moved.*
       The landing pages' repeatability statement carries these figures
       since 2026-12-27, and a graph-network row is verified by its
       checkpoint's checksum and a `--deterministic` re-evaluation in place
-      of the 2% check (ADR-0033, note of 2026-12-27). Owed: whether a
-      different GPU model, or a CPU, gives the same result under the
-      option.
-- [ ] Two rows carry no per-case values (2026-11-12). The notch-impact
-      CGN row: its run is not in the local archive with per-case relative
-      L2 (the Taylor CGN row was filled the same day from a CPU
-      re-evaluation of the registered checkpoint, within 0.5% of the
-      registered headline on both sets). The notch-impact GeoFLARE row: a CPU
-      re-evaluation of the registered checkpoint read 0.05324 on
-      `test_interp` against the registered 0.05257 (1.3% apart), outside
-      the four figures the registry states for that family, so its values
-      were not entered. Diagnosed the same day: same checkpoint and scored
-      span as the archived GPU evaluation; one-step error agrees to 0.1%
-      and rollout position RMSE differs by up to 7% on a case (0.8% in the
-      mean), while the Transolver checkpoint on the same benchmark agrees
-      to seven figures and GeoFLARE on Taylor to four. The likely source (not isolated) is
-      GeoFLARE's capped neighbour queries on the particle set, amplified
-      by the rollout. The repeatability statement names four figures for
-      this family; whether it joins the graph-network families at 2% on
-      particle benchmarks is the maintainer's.
-- [ ] The gradient family's rows for models that take the loading scalar.
-      The protocol perturbed only the seed frames, so a time-conditioned
-      model, which reads its loading scalar and no seed, had a sensitivity of
-      exactly zero whatever it had learned (measured 2026-11-11 on the
-      registered Taylor time-conditioned Transolver). Since 2026-11-22 a
-      family may declare its parameter as the benchmark's loading scalar, and
-      the model is then given the perturbed value with the perturbed seed
-      (Taylor declares it). Owed: the measurement on the registered
-      time-conditioned and flow-map checkpoints, and their rows. The family
-      refuses a benchmark that names more than one case scalar (2026-11-30).
+      of the 2% check (ADR-0033, note of 2026-12-27). A CPU does not give
+      the GPU's result under the option (Taylor CGN, 2026-12-27, the first
+      three cases of `test_interp`: rollout position RMSE 1.126, 0.660 and
+      0.922 mm on the CPU against 1.187, 0.722 and 0.995 mm on the GPU, 5
+      to 9% apart), and on the CPU the evaluation is the same with the
+      option and without it: the fixed result belongs to the kind of
+      device, which is why a re-scored row names its hardware. Owed:
+      whether a different GPU model gives the same result under the option.
+- [x] ~~Two rows carried no per-case values, notch-impact CGN and
+      GeoFLARE. Both carry them since 2026-12-27, from a `--deterministic`
+      re-evaluation of the registered checkpoint (ADR-0033, note of
+      2026-12-27). GeoFLARE on a particle benchmark was added to that note
+      the same day: on one GPU its evaluation is identical with the option
+      and without it (0.05249 on `test_interp`), and it differs between
+      machines, 0.15% from the registered 0.05257 (another GPU model, an
+      older code) and 1.3% from a CPU.~~ (2026-12-27)
+- [x] ~~The gradient family's rows for models that take the loading
+      scalar. A time-conditioned model reads its loading scalar and no
+      seed, so its sensitivity was exactly zero while the protocol
+      perturbed only the seed frames; since 2026-11-22 a family may declare
+      its parameter as the benchmark's loading scalar (Taylor declares it).
+      The two registered time-conditioned Taylor rows, Transolver and
+      Transolver++, carry their gradient rows; Taylor has no registered
+      flow-map row.~~ (2026-12-27)
 - [x] ~~Time-conditioned evaluation took its time reference from each
       case's own length and training from the shortest training trajectory,
       which differ on trajectories of unequal length. Since ADR-0078 a run

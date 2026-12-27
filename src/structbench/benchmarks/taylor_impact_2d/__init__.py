@@ -352,6 +352,25 @@ RESULTS: tuple[BaselineResult, ...] = (
                 "qoi_peak_vm_mae_mpa": 2.297,
                 "qoi_t_peak_vm_mae_ms": 0.01064,
             },
+            # ADR-0076: the gradient family (metrics-gradient.json's `metrics`
+            # block, the scored sets). A quantity with no judged value carries
+            # its counts only.
+            "gradient": {
+                "gradient_rel_l2_final_length": 0.3001,
+                "gradient_sign_final_length": 1.0,
+                "gradient_floor_final_length": 0.02975,
+                "gradient_n_judged_final_length": 9.0,
+                "gradient_n_reported_final_length": 0.0,
+                "gradient_rel_l2_mushroom_width": 0.4694,
+                "gradient_sign_mushroom_width": 1.0,
+                "gradient_floor_mushroom_width": 0.02662,
+                "gradient_n_judged_mushroom_width": 9.0,
+                "gradient_n_reported_mushroom_width": 0.0,
+                "gradient_n_judged_peak_von_mises": 0.0,
+                "gradient_n_reported_peak_von_mises": 9.0,
+                "gradient_n_judged_t_peak_von_mises": 0.0,
+                "gradient_n_reported_t_peak_von_mises": 9.0,
+            },
         },
         case_metrics={
             "T-20-60-130": {"rollout_rel_l2_disp": 0.01176},
@@ -376,7 +395,14 @@ RESULTS: tuple[BaselineResult, ...] = (
             "strongest baseline by a wide margin (~14x lower displacement "
             "relative L2 than CGN on test_interp) because avoiding rollout "
             "accumulation dominates on this smooth-kinematics task. Pooled "
-            "relative L2 headline (ADR-0055) from the 2026-08-16 re-eval."
+            "relative L2 headline (ADR-0055) from the 2026-08-16 re-eval. "
+            "Gradient family (ADR-0076), run 2026-12-27 on this checkpoint at "
+            "steps of 1 and 2 m/s with the loading scalar perturbed (GPU): the "
+            "sensitivities of final length and mushroom width have the right "
+            "sign on all nine judged values, with relative L2 0.30 and 0.47, "
+            "and the model's own floor is 0.03 on both, so its finite "
+            "differences are resolved at these steps; no stress-quantity value "
+            "is judged."
         ),
     ),
     BaselineResult(
@@ -415,6 +441,25 @@ RESULTS: tuple[BaselineResult, ...] = (
                 "qoi_peak_vm_mae_mpa": 4.605,
                 "qoi_t_peak_vm_mae_ms": 0.01132,
             },
+            # ADR-0076: the gradient family (metrics-gradient.json's `metrics`
+            # block, the scored sets). A quantity with no judged value carries
+            # its counts only.
+            "gradient": {
+                "gradient_rel_l2_final_length": 0.7551,
+                "gradient_sign_final_length": 0.8889,
+                "gradient_floor_final_length": 0.1518,
+                "gradient_n_judged_final_length": 9.0,
+                "gradient_n_reported_final_length": 0.0,
+                "gradient_rel_l2_mushroom_width": 0.467,
+                "gradient_sign_mushroom_width": 1.0,
+                "gradient_floor_mushroom_width": 0.01102,
+                "gradient_n_judged_mushroom_width": 9.0,
+                "gradient_n_reported_mushroom_width": 0.0,
+                "gradient_n_judged_peak_von_mises": 0.0,
+                "gradient_n_reported_peak_von_mises": 9.0,
+                "gradient_n_judged_t_peak_von_mises": 0.0,
+                "gradient_n_reported_t_peak_von_mises": 9.0,
+            },
         },
         case_metrics={
             "T-20-60-130": {"rollout_rel_l2_disp": 0.01183},
@@ -443,7 +488,13 @@ RESULTS: tuple[BaselineResult, ...] = (
             "designed for million-scale geometries: its eidetic-state edits do "
             "not help these O(10^4)-particle impact meshes, which are "
             "near-saturated for operator-architecture tweaks. Pooled relative "
-            "L2 headline (ADR-0055)."
+            "L2 headline (ADR-0055). Gradient family (ADR-0076), run 2026-12-27 "
+            "on this checkpoint at steps of 1 and 2 m/s with the loading scalar "
+            "perturbed (GPU): the sensitivity of mushroom width has the right "
+            "sign on all nine judged values (relative L2 0.47, floor 0.01); "
+            "that of final length on eight of nine, with relative L2 0.76 and "
+            "a floor of 0.15, so its two step sizes disagree more than the "
+            "plain Transolver's; no stress-quantity value is judged."
         ),
     ),
     BaselineResult(

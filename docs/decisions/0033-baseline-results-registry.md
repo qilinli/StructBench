@@ -106,3 +106,14 @@ Reversing restores the 2% sentence and removes the properties of the rows
 re-scored under this note; no registered figure is touched either way. Not
 decided here: whether the deterministic result is the same on a different
 GPU model or on a CPU, which is not measured.
+
+*Extended (2026-12-27; the maintainer in session):* GeoFLARE on a particle
+benchmark joins the rows of clause 1. Its GPU evaluation repeats bit for
+bit with the option and without it, but differs between machines: measured
+on the notch-impact row, 0.15% in displacement relative L2 between two GPU
+models and 1.3% between a GPU and a CPU, both outside four significant
+figures. Such a row is verified by its checkpoint's SHA-256 (clause 2), and
+its note states the re-evaluation's headline and hardware (clause 3).
+GeoFLARE on a mesh benchmark keeps the four-figure check. Measured the same
+day for clause 1's families: a CPU does not give the GPU's deterministic
+result.
