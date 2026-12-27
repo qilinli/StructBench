@@ -1,4 +1,4 @@
-# Shell and SLURM scripts must keep LF endings so they run on Linux (DUG).
+# Shell and SLURM scripts must keep LF endings so they run on Linux.
 # Without this, Windows autocrlf checks them out as CRLF and Linux rejects the
 # shebang ("/bin/bash^M: bad interpreter").
 *.sh    text eol=lf
