@@ -34,7 +34,8 @@ from ..evidence import (
     SolverIdentity,
     TerminationRecord,
 )
-from .lsdyna import unit_factors
+from ..units import unit_factors
+from ._common import mint_ids
 
 __all__ = [
     "ENERGY_LEDGER_TERMS",
@@ -371,28 +372,6 @@ _FAILURE_CARDS = frozenset(
         "USER MATERIAL",
     }
 )
-
-
-def mint_ids(names: list[str]) -> dict[str, int]:
-    """Deterministic integer ids for named entities, by first appearance.
-
-    Abaqus names its parts and materials; ``PartTraits.part_id`` and
-    ``MaterialInput.material_id`` are integers. Nothing in the solver's own
-    output supplies one -- unlike an LS-DYNA ``*PART``, whose explicit id the
-    d3plot repeats -- so the integers are minted, and this function is the
-    single authority for that minting (ADR-0068).
-
-    The response side must not mint independently. The conversion glue maps
-    stored entities onto these ids **by name** using this function, and the
-    ``.odb`` extractor emits names rather than ids. Two processes agreeing on
-    an ordering by luck is exactly how ``elements_without_input_part`` would
-    come to blame a dataset for a bookkeeping mismatch.
-    """
-    minted: dict[str, int] = {}
-    for name in names:
-        if name not in minted:
-            minted[name] = len(minted) + 1
-    return minted
 
 
 #: A token must match ``[A-Za-z0-9_.+-]+``; an element code is a raw option

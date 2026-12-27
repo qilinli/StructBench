@@ -1,8 +1,9 @@
 """Core data structures and I/O primitives for StructBench.
 
 This module's public surface is the case schema, its HDF5 reader/writer, the
-validator, the custom exceptions, and the solver-neutral evidence records
-(ADR-0066). Other packages import only from here.
+validator, the custom exceptions, the solver-neutral evidence records
+(ADR-0066), and the solver contracts and registry (ADR-0082). Other packages
+import only from here.
 """
 
 from __future__ import annotations
@@ -15,6 +16,8 @@ from .evidence import (
     DeclaredFacts,
     EnergyLedger,
     EvidenceItem,
+    EvidenceRequestAudit,
+    InitialStateFacts,
     InputFacts,
     MaterialInput,
     PartTraits,
@@ -45,6 +48,27 @@ from .schema import (
     Provenance,
     Response,
 )
+from .solver import (
+    DEFAULT_SCAFFOLD_FILES,
+    ArchivePlan,
+    CaseArchiver,
+    CaseConverter,
+    ConformanceChecker,
+    ConformanceProbeResult,
+    ExampleScaffoldTemplate,
+    InputReader,
+    JobRunner,
+    LaunchSpec,
+    ProbeStatus,
+    ResultExporter,
+    RunEvidenceReader,
+    ScaffoldTemplate,
+    Solver,
+    SolverRegistry,
+    SolverStatus,
+    normalise_solver_id,
+)
+from .units import unit_factors
 from .validation import validate
 
 __all__ = [
@@ -58,6 +82,8 @@ __all__ = [
     "AbsenceReason",
     "DeclaredFacts",
     "EvidenceItem",
+    "EvidenceRequestAudit",
+    "InitialStateFacts",
     "InputFacts",
     "MaterialInput",
     "PartTraits",
@@ -82,4 +108,23 @@ __all__ = [
     "validate",
     "build_deforming_plate_case",
     "parse_meta",
+    "unit_factors",
+    "DEFAULT_SCAFFOLD_FILES",
+    "ArchivePlan",
+    "CaseArchiver",
+    "CaseConverter",
+    "ConformanceChecker",
+    "ConformanceProbeResult",
+    "ExampleScaffoldTemplate",
+    "InputReader",
+    "JobRunner",
+    "LaunchSpec",
+    "ProbeStatus",
+    "ResultExporter",
+    "RunEvidenceReader",
+    "ScaffoldTemplate",
+    "Solver",
+    "SolverRegistry",
+    "SolverStatus",
+    "normalise_solver_id",
 ]
