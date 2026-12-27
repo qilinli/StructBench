@@ -366,19 +366,37 @@ than one case scalar yet, so no registered number has moved.*
 - [ ] Three registered rows report no properties (2026-11-10): Taylor MGN
       and notch-impact MGN did not reproduce their registered relative L2
       within 2%, and the DeformingPlate GeoFLARE time-conditioned run was
-      not found, so that row is marked unverified.
+      not found, so that row is marked unverified. Measured 2026-12-27 (the next
+      item): the two MGN rows' registered figures lie within or beside the
+      scatter of a default GPU evaluation, so their failing the 2% check is
+      what that scatter produces, not a sign that the checkpoints differ.
 - [ ] GPU rollouts of the graph-network families (CGN, MGN) are not bitwise
-      repeatable (CUDA scatter-add): two evaluations of one checkpoint differ
-      by up to about 1.5% in rollout relative L2. Since 2026-11-22 an
-      evaluation takes `--deterministic` (torch's deterministic kernels).
-      Measured 2026-12-27 on the registered Taylor CGN checkpoint, two
-      evaluations each way on one GPU: with the option every metric is
-      identical and the saved rollouts are bitwise equal (displacement
-      relative L2 0.130839 on `test_interp`, 0.554593 on `test_extrap`);
-      without it the two differ by 0.4% on the pooled `test_interp` figure
-      and by up to 4.7% on one case. Owed: the same on MGN, and whether two
-      different GPUs agree; the repeatability statement on the landing
-      pages is unchanged until then.
+      repeatable under torch's default kernels (CUDA scatter-add). Since
+      2026-11-22 an evaluation takes `--deterministic` (torch's
+      deterministic kernels). Measured 2026-12-27 on three registered
+      checkpoints (Taylor CGN, Taylor MGN, notch-impact MGN), on a machine
+      with two GPUs of one model:
+      - With the option, every repeat is identical, metrics and saved
+        rollouts bit for bit, on either card (two repeats of Taylor CGN and
+        of notch-impact MGN, three of Taylor MGN).
+      - Without it, the pooled displacement relative L2 of one checkpoint
+        moves by 0.4% between two evaluations of Taylor CGN on
+        `test_interp`; over eight evaluations of Taylor MGN it spans 2.3%
+        on `test_interp` (0.2176 to 0.2226) and 0.3% on `test_extrap`, and
+        the von Mises relative L2 spans 6.5% and 0.7%; on notch-impact MGN
+        two evaluations differ by 0.03% on the twelve cases of
+        `test_interp` and by 6.6% on the two cases of `probe`. One case
+        moves by up to 8%.
+      - The Taylor MGN value under the option (0.2124 on `test_interp`)
+        lies below all eight default evaluations and below the registered
+        0.2157: the deterministic kernels give one fixed result, not the
+        middle of the default scatter.
+
+      The landing pages' repeatability statement carries these figures
+      since 2026-12-27. Owed: whether a different GPU model, or a CPU,
+      gives the same result under the option; and the reproduction check
+      of a graph-network row, which stands at 2% of the registered figure
+      and is narrower than the scatter measured here (the maintainer's).
 - [ ] Two rows carry no per-case values (2026-11-12). The notch-impact
       CGN row: its run is not in the local archive with per-case relative
       L2 (the Taylor CGN row was filled the same day from a CPU

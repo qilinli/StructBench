@@ -646,11 +646,15 @@ def _results_registry(spec: BenchmarkSpec) -> list[str]:
         "",
         "Repeatability: re-evaluating a registered checkpoint reproduces its "
         "row to four significant figures. The graph-network families (CGN, "
-        "MGN) are not bitwise repeatable on a GPU, where two evaluations of "
-        "one checkpoint differ by up to about 1.5% in rollout relative L2; "
-        "their rows are checked at 2% of the registered relative L2 on every "
-        "scored split. A row that does not reproduce reports no properties "
-        "and says so in its note.",
+        "MGN) are not bitwise repeatable on a GPU under torch's default "
+        "kernels: measured on 2026-12-27, repeated evaluations of one "
+        "checkpoint span up to 2.3% in pooled displacement relative L2 and "
+        "6.5% in the auxiliary field on a set of six or more cases, about 7% "
+        "on a set of two, and up to 8% on one case. With `--deterministic` an "
+        "evaluation of these families repeats bit for bit, on either of two "
+        "GPUs of one model. Their rows are checked at 2% of the registered "
+        "relative L2 on every scored split. A row that does not reproduce "
+        "reports no properties and says so in its note.",
         "",
     ]
     # (title, keys, splits, every column shown even when no result carries it)
