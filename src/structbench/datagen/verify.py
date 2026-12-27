@@ -3,7 +3,8 @@
     structbench-datagen verify --sweep <work-root>/<name>
         --dataset <dataset-dir> [--split NAME ...] [--data-root DIR]
 
-1. Collects the run evidence of every case that ran (``collect_run_evidence``).
+1. Collects the run evidence of every case that ran (``collect``), with the
+   solver the dataset names, which must be the one the sweep's records name.
 2. Measures the canonical cases under ``--data-root`` (default
    ``<sweep>/canonical``, what ``convert.py`` writes) against the
    ``[declaration]`` of ``<dataset-dir>/dataset.toml``. A case that ran but has
@@ -27,11 +28,18 @@ from pathlib import Path
 import numpy as np
 
 from structbench import __version__
-from structbench.core import DeclaredFacts, RunEvidence
+from structbench.core import (
+    AbsenceReason,
+    DeclaredFacts,
+    RunEvidence,
+    Solver,
+    SolverRegistry,
+)
 from structbench.core.io import dump_run_evidence
-from structbench.core.io.abaqus_run import read_abaqus_input_facts
 from structbench.datagen._wiring import default_registry
 from structbench.datagen.collect import collect_sweep
+from structbench.datagen.definition import load_definition, require_datagen_solver
+from structbench.datagen.provenance import check_sweep_solver
 from structbench.verification import CaseMeasurements, Verdict
 from structbench.verification.criteria import DatasetReport, judge
 from structbench.verification.dataset import declared_from_toml, measure_cases
@@ -42,25 +50,33 @@ from structbench.verification.results import DatasetMeasurements
 
 
 def _without_case(
-    sweep: Path, case_id: str, declared: DeclaredFacts | None, run: RunEvidence | None
+    sweep: Path,
+    case_id: str,
+    solver: Solver,
+    declared: DeclaredFacts | None,
+    run: RunEvidence | None,
 ) -> CaseMeasurements:
     """A run with no canonical file, measured on its deck and run record."""
     folder = sweep / case_id
     prov = json.loads((folder / "provenance.json").read_text(encoding="utf-8"))
-    deck = folder / f"{case_id}.inp"
-    facts = (
-        read_abaqus_input_facts(
-            deck.read_text(encoding="utf-8"), source_units=prov["units"]
-        )
-        if deck.is_file()
-        else None
+    deck = folder / solver.deck_filename(case_id)
+    facts, reason = None, None
+    if deck.is_file():
+        if solver.input_reader is None:
+            reason = AbsenceReason.UNSUPPORTED  # the platform's gap, not the run's
+        else:
+            facts = solver.input_reader.read_input_facts(
+                deck.read_text(encoding="utf-8"), source_units=prov["units"]
+            )
+    return measure_case(
+        None, facts, declared, case_id=case_id, run=run, input_reason=reason
     )
-    return measure_case(None, facts, declared, case_id=case_id, run=run)
 
 
 def judge_sweep(
     sweep: Path,
     dataset: Path,
+    solver: Solver,
     *,
     splits: list[str] | None = None,
     data_root: Path | None = None,
@@ -76,7 +92,7 @@ def judge_sweep(
     data_root = data_root or sweep / "canonical"
     out = out or sweep / "datacheck"
     out.mkdir(parents=True, exist_ok=True)
-    runs = collect_sweep(sweep, splits=splits)
+    runs = collect_sweep(sweep, solver, splits=splits)
     # Bytes throughout: the three records are LF on every platform.
     (out / "run_evidence.json").write_bytes(dump_run_evidence(runs).encode("utf-8"))
     _, declared = declared_from_toml(dataset / "dataset.toml")
@@ -87,10 +103,10 @@ def judge_sweep(
         data_root,
         stored,
         run_evidence=runs,
-        registry=default_registry(),
+        registry=SolverRegistry([solver]),
     )
     extra = [
-        _without_case(sweep, cid, declared, runs[cid])
+        _without_case(sweep, cid, solver, declared, runs[cid])
         for cid in sorted(set(runs) - set(stored))
     ]
     record = DatasetMeasurements(
@@ -109,6 +125,7 @@ def judge_sweep(
 def validate_sweep(
     sweep: Path,
     dataset: Path,
+    solver: Solver,
     *,
     splits: list[str] | None = None,
     data_root: Path | None = None,
@@ -117,7 +134,7 @@ def validate_sweep(
     data_root = data_root or sweep / "canonical"
     out = sweep / "datacheck"
     record, report = judge_sweep(
-        sweep, dataset, splits=splits, data_root=data_root, out=out
+        sweep, dataset, solver, splits=splits, data_root=data_root, out=out
     )
     missing = sorted(
         c.case_id for c in record.cases if not (data_root / f"{c.case_id}.h5").is_file()
@@ -156,7 +173,9 @@ def validate_sweep(
     return 1 if failing or missing else 0
 
 
-def main(argv: list[str] | None = None) -> int:
+def main(
+    argv: list[str] | None = None, *, registry: SolverRegistry | None = None
+) -> int:
     parser = argparse.ArgumentParser(
         prog="structbench-datagen verify", description=(__doc__ or "").splitlines()[0]
     )
@@ -165,8 +184,16 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--split", action="append")
     parser.add_argument("--data-root", type=Path)
     args = parser.parse_args(argv)
+    registry = default_registry() if registry is None else registry
+    try:
+        defn = load_definition(args.dataset, registry=registry)
+        solver = require_datagen_solver(registry.require(defn.solver), "verify")
+        check_sweep_solver(args.sweep, solver)
+    except ValueError as exc:  # DefinitionError is a ValueError
+        print(exc, file=sys.stderr)
+        return 2
     return validate_sweep(
-        args.sweep, args.dataset, splits=args.split, data_root=args.data_root
+        args.sweep, args.dataset, solver, splits=args.split, data_root=args.data_root
     )
 
 

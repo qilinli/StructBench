@@ -6,7 +6,12 @@ import json
 import subprocess
 
 import pytest
-from conftest import MINIMAL_PROBLEM, MINIMAL_TOML, write_definition
+from _datagen_fixtures import (
+    ABAQUS,
+    MINIMAL_PROBLEM,
+    MINIMAL_TOML,
+    write_definition,
+)
 
 pytest.importorskip("scipy")
 
@@ -141,7 +146,12 @@ def test_provenance_records_both_definition_hashes(tmp_path):
     ds, work = _dataset(tmp_path), tmp_path / "work"
     assert _run(ds, work) == 0
     prov = json.loads((work / "toy/TOY-main-0000/provenance.json").read_text())
-    assert prov["format"] == "abaqus-provenance/3"
+    assert prov["format"] == "structbench-provenance/4"
+    assert (prov["solver"], prov["solver_status"]) == ("abaqus", "admitted")
+    assert prov["dimension"] == 2
+    deck = (work / "toy/TOY-main-0000/TOY-main-0000.inp").read_bytes()
+    assert prov["deck_sha256"] == hashlib.sha256(deck).hexdigest()
+    assert prov["inp_sha256"] == prov["deck_sha256"]  # for readers before format 4
     assert prov["definition_sha256"] == definition.load_definition(ds).sha256()
     assert prov["problem_sha256"] == definition.problem_sha256(ds)
     assert "sweep_sha256" not in prov
@@ -187,6 +197,20 @@ def test_rerun_is_byte_identical_and_skips(tmp_path, capsys):
     assert "unchanged=6" in capsys.readouterr().out
 
 
+def test_the_sweep_names_its_solver_and_a_second_one_is_refused(tmp_path, capsys):
+    ds, work = _dataset(tmp_path), tmp_path / "work"
+    assert _run(ds, work) == 0
+    path = work / "toy" / "sweep.json"
+    record = json.loads(path.read_text(encoding="utf-8"))
+    assert record["format"] == "structbench-sweep/1"
+    named = [record[k] for k in ("solver", "solver_status", "dimension")]
+    assert named == ["abaqus", "admitted", 2]
+    path.write_text(json.dumps({**record, "solver": "toysolver"}), encoding="utf-8")
+    capsys.readouterr()
+    assert _run(ds, work, "--force") == 2
+    assert "more than one solver" in capsys.readouterr().err
+
+
 def test_raising_n_appends_only(tmp_path):
     work = tmp_path / "work"
     _run(_dataset(tmp_path, n=3), work)
@@ -214,8 +238,12 @@ def _definition(tmp_path, toml):
 def test_unsafe_case_ids_are_refused(tmp_path):
     long_prefix = 'case_prefix = "' + "X" * 40 + '"'
     d = _definition(tmp_path, MINIMAL_TOML.replace('case_prefix = "TOY"', long_prefix))
+    ids = [s.case_id for s in generate.plan_cases(d)]  # safe names for a folder
     with pytest.raises(ValueError, match="job name"):
-        generate.plan_cases(d)
+        generate.check_case_ids(ids, ABAQUS)
+    longer = MINIMAL_TOML.replace('case_prefix = "TOY"', f'case_prefix = "{"X" * 99}"')
+    with pytest.raises(ValueError, match="safe folder name"):
+        generate.plan_cases(_definition(tmp_path, longer))
 
 
 def test_two_sampled_splits_may_not_share_a_seed(tmp_path):
@@ -341,17 +369,20 @@ def test_no_preflight_records_the_omission(tmp_path):
     assert _run(ds, work) == 0
     prov = json.loads((work / "toy/TOY-main-0000/provenance.json").read_text())
     assert prov["preflight"] == {"skipped": True}
-    assert prov["format"] == "abaqus-provenance/3" and prov["probe"] is None
+    assert prov["format"] == "structbench-provenance/4" and prov["probe"] is None
 
 
-def test_case_id_for_appends_a_suffix_within_the_job_name_rule(tmp_path):
+def test_case_id_for_appends_a_suffix_within_the_name_rules(tmp_path):
     defn = definition.load_definition(_dataset(tmp_path))
     assert generate.case_id_for(defn, "pilot", 3, None, "-L2") == "TOY-pilot-0003-L2"
     assert generate.case_id_for(defn, "pilot", 3, "x", "-T0p5") == (
         "TOY-pilot-0003-x-T0p5"
     )
+    long = generate.case_id_for(defn, "pilot", 3, None, "-" + "x" * 40)
     with pytest.raises(ValueError, match="job name"):
-        generate.case_id_for(defn, "pilot", 3, None, "-" + "x" * 40)
+        generate.check_case_ids([long], ABAQUS)
+    with pytest.raises(ValueError, match="safe folder name"):
+        generate.case_id_for(defn, "pilot", 3, None, "/../x")
 
 
 def test_materialise_writes_probe_metadata_and_a_given_deck(tmp_path):
@@ -370,6 +401,7 @@ def test_materialise_writes_probe_metadata_and_a_given_deck(tmp_path):
         work / "toy",
         [spec],
         defn=defn,
+        solver=ABAQUS,
         problem=problem,
         dataset_dir=ds,
         decks={"TOY-pilot-0000-E": "*HEADING\nhanded in\n"},

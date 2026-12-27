@@ -9,6 +9,7 @@ import json
 from pathlib import Path
 
 import numpy as np
+from _datagen_fixtures import ABAQUS
 
 from structbench.core.io import load_run_evidence
 from structbench.datagen import collect as collect
@@ -43,7 +44,7 @@ def _case(sweep: Path, name: str, *, split="train", npz=True, status="completed"
     folder.mkdir(parents=True)
     run = {"status": status, "end_utc": "2026-09-24T16:07:59+00:00"}
     (folder / "run.json").write_text(json.dumps(run), encoding="utf-8")
-    prov = {"units": "t-mm-s", "split": split}
+    prov = {"format": "abaqus-provenance/1", "units": "t-mm-s", "split": split}
     (folder / "provenance.json").write_text(json.dumps(prov), encoding="utf-8")
     (folder / f"{name}.sta").write_text(_STA, encoding="utf-8")
     (folder / f"{name}.msg").write_text(_MSG, encoding="utf-8")
@@ -75,7 +76,7 @@ def test_an_aborted_run_is_recorded_too(tmp_path):
     """Review Focus 1: a failed case must not vanish from the evidence."""
     sweep = tmp_path / "toy_sweep"
     _case(sweep, "T-0000", status="failed", npz=False)
-    records = collect.collect_sweep(sweep)
+    records = collect.collect_sweep(sweep, ABAQUS)
     assert set(records) == {"T-0000"}
 
 
@@ -83,4 +84,4 @@ def test_splits_select_cases(tmp_path):
     sweep = tmp_path / "toy_sweep"
     _case(sweep, "T-0000", split="train", npz=False)
     _case(sweep, "T-0001", split="test", npz=False)
-    assert set(collect.collect_sweep(sweep, splits=["test"])) == {"T-0001"}
+    assert set(collect.collect_sweep(sweep, ABAQUS, splits=["test"])) == {"T-0001"}

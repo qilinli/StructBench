@@ -5,7 +5,7 @@ import json
 from pathlib import Path
 
 import numpy as np
-from conftest import MINIMAL_TOML
+from _datagen_fixtures import ABAQUS, MINIMAL_TOML, write_definition
 
 from structbench.datagen import convert, verify
 
@@ -44,10 +44,8 @@ def _sweep(tmp_path: Path) -> tuple[Path, Path]:
             _FIXTURE._ADAPTER_DECK, encoding="utf-8"
         )
     (sweep / "T-0001" / "T-0001.sta").write_text(_ABORTED_STA, encoding="utf-8")
-    dataset = tmp_path / "dataset"
-    dataset.mkdir()
-    (dataset / "dataset.toml").write_text(_TOML, encoding="utf-8")
-    convert.convert_sweep(sweep)
+    dataset = write_definition(tmp_path / "dataset", toml=_TOML)
+    convert.convert_sweep(sweep, ABAQUS)
     return sweep, dataset
 
 

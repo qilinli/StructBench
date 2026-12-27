@@ -15,8 +15,8 @@ from structbench.core import (
     RunEvidence,
     SolverIdentity,
     TerminationRecord,
-    read_run_evidence,
 )
+from structbench.solvers.lsdyna import read_run_evidence
 
 
 def _stat(label: str, value: float | int, tail: str = "") -> str:

@@ -8,7 +8,8 @@ from __future__ import annotations
 
 import pytest
 
-from structbench.core import InputFacts, read_input_facts
+from structbench.core import EvidenceRequestAudit, InputFacts
+from structbench.solvers.lsdyna import read_input_facts
 
 
 def _row(*values: object) -> str:
@@ -188,15 +189,27 @@ _ENERGY = "\n".join(
 )
 
 
+_BOTH = "\n".join(["*DATABASE_GLSTAT", _row(0.002), "*DATABASE_MATSUM", _row(0.002)])
+_CONTACT = "*CONTACT_AUTOMATIC_NODES_TO_SURFACE\n" + _row(1, 2)
+_DAMPING = "*DAMPING_GLOBAL\n" + _row(0, 0.1)
+
+
+def _missing(*cards: str) -> frozenset[str]:
+    audit = _read(_deck("\n".join(cards))).evidence_request_audit
+    assert audit is not None and audit.status == "checked"
+    return audit.missing
+
+
+def _energy_missing(*cards: str) -> set[str]:
+    return {m for m in _missing(*cards) if m.startswith("control_energy:")}
+
+
 def test_the_energy_terms_the_input_switches_on_are_read() -> None:
-    facts = _read(_deck(_ENERGY))
-    assert facts.energy_terms_computed == frozenset(
-        {"zero_energy_mode", "rigid_surface", "contact", "damping"}
-    )
+    assert _energy_missing(_ENERGY, _CONTACT, _DAMPING) == set()
 
 
 def test_a_term_left_at_one_is_not_computed_and_says_so() -> None:
-    """The default HGEN = 1 computes no hourglass energy at all."""
+    """The default of 1 leaves a term out of the solver's own total."""
     off = "\n".join(
         [
             "*CONTROL_ENERGY",
@@ -204,47 +217,31 @@ def test_a_term_left_at_one_is_not_computed_and_says_so() -> None:
             _row(1, 2, 2, 1),
         ]
     )
-    facts = _read(_deck(off))
-    assert facts.energy_terms_computed == frozenset({"rigid_surface", "contact"})
+    assert _energy_missing(off, _CONTACT, _DAMPING) == {"control_energy:damping"}
 
 
 def test_no_energy_card_establishes_nothing_rather_than_a_default() -> None:
     """A solver default is never assumed for an absent setting (ADR-0066)."""
-    assert _read(_deck()).energy_terms_computed is None
+    assert _energy_missing(_CONTACT, _DAMPING) == {"control_energy:stated"}
 
 
 def test_the_databases_the_input_requests_are_read() -> None:
-    cards = "\n".join(
-        [
-            "*DATABASE_GLSTAT",
-            "$#      dt",
-            _row(0.002),
-            "*DATABASE_MATSUM",
-            _row(0.002),
-            "*DATABASE_RWFORC",
-            _row(0.0),  # a zero interval writes nothing
-            "*DATABASE_BINARY_D3PLOT",
-            _row(0.002),
-        ]
-    )
-    requested = _read(_deck(cards)).databases_requested
-    assert requested is not None
-    assert "DATABASE_GLSTAT" in requested and "DATABASE_MATSUM" in requested
-    assert "DATABASE_RWFORC" not in requested  # dt = 0 is no output
-    assert "DATABASE_BINARY_D3PLOT" in requested
+    assert not {"database_glstat", "database_matsum"} & _missing(_BOTH, _ENERGY)
+    # A zero interval writes nothing.
+    silent = _BOTH.replace(_row(0.002), _row(0.0), 1)
+    assert "database_glstat" in _missing(silent, _ENERGY)
+    assert "database_matsum" not in _missing(silent, _ENERGY)
 
 
 def test_a_settings_database_card_is_not_an_output_request() -> None:
     """``*DATABASE_EXTENT_BINARY`` configures output; it requests none."""
-    cards = "\n".join(["*DATABASE_EXTENT_BINARY", _row(0, 0, 1, 0, 0, 0, 8)])
-    requested = _read(_deck(cards)).databases_requested
-    assert requested == frozenset()
+    extent = "\n".join(["*DATABASE_EXTENT_BINARY", _row(0, 0, 1, 0, 0, 0, 8)])
+    assert _missing(extent, _ENERGY) == _missing(_ENERGY)
 
 
 def test_a_deck_that_hides_its_content_establishes_no_requests() -> None:
     hidden = _read(_deck("*INCLUDE", "other.k"))
-    assert hidden.databases_requested is None
-    assert hidden.energy_terms_computed is None
+    assert hidden.evidence_request_audit == EvidenceRequestAudit.unassessed_input()
 
 
 # --- card layouts for the notch sweep's materials ------------------------------

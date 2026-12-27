@@ -12,8 +12,8 @@ dataset's runs live and what their text files are called:
 Paths are *built* from case ids — nothing is globbed or walked — and only
 those two small text files are opened, so no d3plot is hydrated. The message
 file contains a licence number, a host name and local paths; none of it is
-kept: ``structbench.core.read_run_evidence`` returns numbers, enum values and
-version tokens only, and the one file this script writes is built from that
+kept: ``structbench.solvers.lsdyna.read_run_evidence`` returns numbers, enum
+values and version tokens only, and the one file this script writes is built from that
 record. It is not part of the importable package (ADR-0010).
 
 Run from the repo root with the project environment (``SCRIPT`` is this file)::
@@ -35,8 +35,9 @@ from collections.abc import Sequence
 from pathlib import Path
 
 from structbench.benchmarks import get_benchmark
-from structbench.core import RunEvidence, read_run_evidence
+from structbench.core import RunEvidence
 from structbench.core.io import dump_run_evidence
+from structbench.solvers.lsdyna import read_run_evidence
 
 SOURCE_UNITS = "g-mm-ms"
 MESSAGES_NAME = "mes0000"

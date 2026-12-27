@@ -25,8 +25,6 @@ from structbench.benchmarks import (  # noqa: E402
 from structbench.cli.evaluation.rollout import _state_constraint_properties
 from structbench.cli.training.common import _case_law_rows
 from structbench.cli.training.transolver_fm import _law_tuple
-from structbench.core.io.abaqus import abaqus_export_to_case  # noqa: E402
-from structbench.core.io.abaqus_run import read_abaqus_input_facts  # noqa: E402
 from structbench.datagen import definition, sampling  # noqa: E402
 from structbench.datagen.abaqus import deck  # noqa: E402
 from structbench.datasets.canonical import (  # noqa: E402
@@ -38,6 +36,8 @@ from structbench.eval import (  # noqa: E402
     combined_yield_stress,
     yield_violation_rate_about_backstress,
 )
+from structbench.solvers.abaqus._adapter import abaqus_export_to_case  # noqa: E402
+from structbench.solvers.abaqus._run import read_abaqus_input_facts  # noqa: E402
 
 FIXTURES = Path(__file__).parent / "fixtures"
 EXAMPLE = resources.files("structbench.datagen") / "examples" / "abaqus_cyclic_element"
@@ -177,7 +177,8 @@ def test_the_deck_reader_says_what_it_did_not_read():
     facts = read_abaqus_input_facts(deck_text, source_units="t-mm-s")
     # The plastic strain is read; the backstress beside it is named as unread,
     # and so are the two cards of a law the reader has no class for.
-    assert facts.initial_hardening == ((1, 0.01),)
+    assert facts.initial_state is not None
+    assert facts.initial_state.hardening == ((1, 0.01),)
     for token in (
         "unread_card:HARDENING_BACKSTRESS",
         "unread_card:PLASTIC",

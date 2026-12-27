@@ -190,29 +190,31 @@ to ask first.
 **Experimental.** One pull request, which the suite tests with no solver
 installed:
 
-- the reader pair, `src/structbench/core/io/<solver>.py` and
-  `<solver>_run.py`, producing the neutral records (`Case`, `InputFacts`,
-  `RunEvidence`) and registered in the input-reader lookup. The three reader
-  rules are in `docs/datagen/solver-requirements.md`;
+- a package, `src/structbench/solvers/<solver>/`, that exports a `Solver` with
+  `status="experimental"` and its entry in `default_registry()` (ADR-0082). Its
+  readers produce the neutral records (`Case`, `InputFacts`, `RunEvidence`);
+  the three reader rules are in `docs/datagen/solver-requirements.md`. A
+  capability the solver lacks stays `None`. The package imports only
+  `structbench.core`, and no solver;
 - tests on files the solver wrote, with licence text removed (below);
 - a draft conformance page, `docs/datagen/<solver>-conformance.md`, on the
   template at the end of `solver-requirements.md`, with what is not
   established listed as open;
 - an example definition under `src/structbench/datagen/examples/` that passes
-  `structbench-datagen check`, and the solver's name in
-  `datagen.definition.EXPERIMENTAL_SOLVERS`;
-- a deck writer or an exporter, if the solver has one, in
-  `structbench.datagen.<solver>`. The package imports no solver.
+  `structbench-datagen check`;
+- a deck writer or an exporter, if the solver has one, in the same package.
 
 `check` then accepts a definition that names the solver and says it is
 experimental; a dataset generated with it is not offered as a benchmark's
-reference data. The stages after `check` run Abaqus only for now, so the runs
-are launched by you and converted by your reader.
+reference data. The stages after `check` run a solver that has a runner, a
+run-evidence reader, a converter and an archiver, and mark its data as
+experimental. Without them the runs are launched by you and converted by your
+reader.
 
 **Admitted.** You give the maintainer, privately, the files of one conformance
 run of the example definition. The maintainer produces its verification record
-from those files and ratifies the conformance page; the solver's name then
-moves to `SOLVERS`. The maintainer does not need the solver.
+from those files and ratifies the conformance page; the solver's `status` then
+becomes `"admitted"`. The maintainer does not need the solver.
 
 ### Before you open a pull request
 

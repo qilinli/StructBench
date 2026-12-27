@@ -7,8 +7,9 @@ from dataclasses import dataclass
 from pathlib import Path
 
 from structbench.core import RunEvidence
-from structbench.core.io.abaqus import abaqus_ledger
-from structbench.core.io.abaqus_run import read_abaqus_run_evidence
+
+from ._adapter import abaqus_ledger
+from ._run import read_abaqus_run_evidence
 
 
 def _text(path: Path) -> str | None:

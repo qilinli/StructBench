@@ -14,13 +14,13 @@ import json
 import numpy as np
 import pytest
 
-from structbench.core.io.abaqus import (
+from structbench.core.validation import validate
+from structbench.solvers.abaqus._adapter import (
     ABAQUS_NPZ_FORMAT,
     LEDGER_CLOSED_TERMS,
     abaqus_export_to_case,
     abaqus_ledger,
 )
-from structbench.core.validation import validate
 
 _ADAPTER_DECK = """*HEADING
 toy
@@ -398,7 +398,7 @@ def test_the_stored_total_energy_is_the_ledgers_total(tmp_path):
 
 def test_assembly_history_names_every_term_on_the_frame_clock(tmp_path):
     """Plan 2b: the preflight's conformance step reads the terms itself."""
-    from structbench.core.io.abaqus import (
+    from structbench.solvers.abaqus._adapter import (
         LEDGER_CLOSED_TERMS,
         assembly_history,
         read_abaqus_export,

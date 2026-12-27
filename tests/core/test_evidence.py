@@ -42,8 +42,6 @@ def _facts(**overrides: object) -> InputFacts:
         "rigid_planes": (RigidPlane((0.0, 0.0, 0.0), (1.0, 0.0, 0.0)),),
         "particle_pairwise_conservative": False,
         "smoothing_length_scale_bounds": (1.0, 1.0),
-        "energy_terms_computed": None,
-        "databases_requested": None,
         "unparsable": frozenset(),
         "solver": "lsdyna",
     }

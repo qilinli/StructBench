@@ -4,7 +4,7 @@ import json
 from importlib import resources
 
 import pytest
-from conftest import MINIMAL_PROBLEM, write_definition
+from _datagen_fixtures import REGISTRY, problem_with, write_definition
 
 pytest.importorskip("scipy")
 
@@ -116,11 +116,9 @@ def test_no_card_and_no_sweep_directory_are_refused(tmp_path, capsys):
 
 
 def test_the_draws_feasible_rejects_are_counted_from_the_definition(tmp_path):
-    picky = (
-        MINIMAL_PROBLEM + "\n\ndef feasible(params):\n    return params['L'] < 1.5\n"
-    )
+    picky = problem_with("def feasible(params):\n    return params['L'] < 1.5")
     ds = _dataset(tmp_path, problem=picky)
-    records = card.load_records(ds, None)
+    records = card.load_records(ds, None, registry=REGISTRY)
     assert records.planned == {"train": 4, "pilot": 2}
     # listed points are deliberate and bypass the hook; Sobol draws do not
     assert records.rejected["pilot"] == 0 and records.rejected["train"] > 0
@@ -148,7 +146,7 @@ def _case(sweep, cid, split, hashes, *, status=None, command=("abaqus", "job=x")
 
 def test_a_sweeps_records_are_reported_with_what_is_missing_from_them(tmp_path):
     ds = _dataset(tmp_path)
-    hashes = dict(card.load_records(ds, None).hashes)
+    hashes = dict(card.load_records(ds, None, registry=REGISTRY).hashes)
     sweep = tmp_path / "runs" / "toy"
     _case(sweep, "TOY-train-0000", "train", hashes, status="completed")
     _case(sweep, "TOY-train-0001", "train", hashes, status="error")
@@ -200,14 +198,14 @@ def test_a_sweeps_records_are_reported_with_what_is_missing_from_them(tmp_path):
 
 def test_the_solver_release_is_read_under_either_name(tmp_path):
     ds = _dataset(tmp_path)
-    hashes = dict(card.load_records(ds, None).hashes)
+    hashes = dict(card.load_records(ds, None, registry=REGISTRY).hashes)
     sweep = tmp_path / "runs" / "toy"
     for n, run in enumerate(
         ({"abaqus_version": "2025"}, {"solver_version": "2025"}, {"status": "error"})
     ):
         _case(sweep, f"TOY-train-{n:04d}", "train", hashes, status="completed")
         (sweep / f"TOY-train-{n:04d}" / "run.json").write_text(json.dumps(run), "utf-8")
-    text = card.part_provenance(card.load_records(ds, sweep))
+    text = card.part_provenance(card.load_records(ds, sweep, registry=REGISTRY))
     assert "- solver release 2025 (abaqus): 2 runs" in text
     assert "- solver release not recorded (abaqus): 1 runs" in text
 
@@ -229,5 +227,5 @@ def test_new_scaffolds_an_empty_card_that_card_then_fills(tmp_path):
     scaffolded = _card(tmp_path / "mine")
     assert scaffolded == card.template_card("mine")
     assert cli.main(["card", "--dataset", str(tmp_path / "mine")]) == 0
-    assert template.check_definition(tmp_path / "mine") == []
+    assert template.check_definition(tmp_path / "mine", registry=REGISTRY) == []
     assert "Dataset `mine`, solver `abaqus`" in _card(tmp_path / "mine")

@@ -4,7 +4,9 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
-from structbench.core import InputFacts, read_input_facts
+from structbench.core import InputFacts
+
+from ._run import read_input_facts
 
 
 @dataclass(frozen=True)

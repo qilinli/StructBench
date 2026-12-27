@@ -7,7 +7,9 @@ A sweep on disk may hold records of several ages, and all of them are read:
 - ``abaqus-provenance/1`` to ``/3``, and the provenance without a ``format``
   that preceded them, are Abaqus's and describe 2D models.
 
-``generate`` still writes ``abaqus-provenance/3`` and no ``sweep.json``.
+``generate`` writes the first kind. For an Abaqus sweep it repeats the deck's
+hash as ``inp_sha256``, and ``run`` the version as ``abaqus_version``, so that a
+StructBench older than 0.6 still reads the sweep.
 """
 
 from __future__ import annotations
@@ -93,6 +95,13 @@ def resolve_sweep_solver(
         return registry.require(name)
     except KeyError as exc:
         raise ValueError(f"{sweep}: {exc.args[0]}") from exc
+
+
+def check_sweep_solver(sweep_dir: Path, solver: Solver) -> None:
+    """Raise ``ValueError`` when the sweep's records name a solver other than this."""
+    resolve_sweep_solver(
+        sweep_dir, registry=SolverRegistry([solver]), solver_override=solver.name
+    )
 
 
 def read_provenance_deck_sha256(provenance: Mapping[str, Any]) -> str | None:

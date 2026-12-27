@@ -33,15 +33,18 @@ from types import ModuleType
 from typing import Any
 
 from structbench import __version__
-from structbench.core import Case
+from structbench.core import Case, SolverRegistry
 from structbench.core.io import read_case
+from structbench.datagen._wiring import default_registry
 from structbench.datagen.definition import (
     Definition,
     DefinitionError,
     load_definition,
     load_problem,
-    require_stage_solver,
+    require_datagen_solver,
+    weights_text,
 )
+from structbench.datagen.provenance import check_sweep_solver
 from structbench.verification import convergence as engine
 
 RECORD_FORMAT = "convergence-record/1"
@@ -384,6 +387,7 @@ def converge(
     return {
         "format": RECORD_FORMAT,
         "dataset": defn.name,
+        "solver": defn.solver,
         "refine_key": defn.levels.refine_key,
         "symmetry": defn.levels.symmetry,
         "production_level": defn.levels.production,
@@ -421,7 +425,7 @@ def render_markdown(record: dict[str, Any]) -> str:
     out.append(
         f"*From the `{record['format']}` record (StructBench "
         f"{record['structbench_version']}); refine key `{record['refine_key']}`, "
-        f"{record['symmetry']} volume weights, production level "
+        f"{weights_text(record['symmetry'])}, production level "
         f"{record.get('production_level', '?')}. Levels: "
         + ", ".join(f"{lv} ({record['levels'][lv]} cases)" for lv in levels)
         + ".*"
@@ -505,7 +509,9 @@ def render_markdown(record: dict[str, Any]) -> str:
     return "\n".join(out)
 
 
-def main(argv: list[str] | None = None) -> int:
+def main(
+    argv: list[str] | None = None, *, registry: SolverRegistry | None = None
+) -> int:
     parser = argparse.ArgumentParser(
         prog="structbench-datagen converge", description=(__doc__ or "").splitlines()[0]
     )
@@ -519,9 +525,10 @@ def main(argv: list[str] | None = None) -> int:
     )
     parser.add_argument("--cases", nargs="+", help="only these case ids")
     args = parser.parse_args(argv)
+    registry = default_registry() if registry is None else registry
     try:
-        defn = load_definition(args.dataset)
-        require_stage_solver(defn.solver, "converge")
+        defn = load_definition(args.dataset, registry=registry)
+        solver = require_datagen_solver(registry.require(defn.solver), "converge")
         problem = load_problem(args.dataset)
     except DefinitionError as exc:
         print(exc, file=sys.stderr)
@@ -536,6 +543,11 @@ def main(argv: list[str] | None = None) -> int:
     for root in roots:
         if not root.is_dir():
             print(f"{root} is not a directory", file=sys.stderr)
+            return 2
+        try:
+            check_sweep_solver(root, solver)
+        except ValueError as exc:
+            print(exc, file=sys.stderr)
             return 2
     record = converge(
         defn,

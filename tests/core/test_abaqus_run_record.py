@@ -15,7 +15,7 @@ from __future__ import annotations
 
 import pytest
 
-from structbench.core.io.abaqus_run import read_abaqus_run_evidence
+from structbench.solvers.abaqus._run import read_abaqus_run_evidence
 
 _STA = "\n".join(
     [

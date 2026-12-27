@@ -25,9 +25,8 @@ from structbench.core import (
     PartTraits,
     Solver,
 )
-from structbench.core.io import abaqus_run
 from structbench.solvers import default_registry
-from structbench.solvers.abaqus import abaqus_solver
+from structbench.solvers.abaqus import _run, abaqus_solver
 
 _FIXTURES = Path(__file__).parents[1] / "core" / "fixtures"
 
@@ -207,7 +206,7 @@ def test_a_certain_miss_beside_an_unconfirmed_one_is_counted() -> None:
 def test_the_requirement_follows_the_models_features(
     under_integrated: bool | None, contact: bool | None, n_required: int
 ) -> None:
-    audit = abaqus_run._request_audit(
+    audit = _run._request_audit(
         (PartTraits(1, 1, "solid", under_integrated),),
         time_integration="explicit",
         contact_defined=contact,
@@ -570,7 +569,7 @@ def test_the_probe_measures_what_the_preflight_step_judges(
     pytest.importorskip("scipy")
     from structbench.datagen import preflight
 
-    detail = preflight.step_conformance(folder / "T-0000.npz", "t-mm-s").detail
+    detail = preflight.step_conformance(probe, "t-mm-s").detail
     assert list(probe.terms) == detail["terms"]
     assert list(probe.missing_terms) == detail["missing"]
     assert list(probe.extra_nonzero_terms) == detail["extra_nonzero"]
@@ -618,26 +617,37 @@ def test_the_plan_lists_what_exists_and_the_odb_it_expects(tmp_path: Path) -> No
     assert not plan.retained_files[0].exists()  # so its absence can be reported
 
 
+_MARK = b"   [licence header removed by archive.py]\n"
+
+
 @pytest.mark.parametrize("suffix", [".dat", ".msg"])
 @pytest.mark.parametrize(
-    "content",
+    ("content", "kept"),
     [
-        _DAT.encode(),
-        b" Abaqus 2025\n Licensed to: seat 4242\n STEP 1\n",
-        b"",
-        b" STEP 1\r\n licen\xe7e \xff\r\n   *   *\r\n no final newline",
+        (
+            _DAT.encode(),
+            b"\n   Abaqus 2025                                  Date 01-Jan-2026\n"
+            b"\n\n\n   *   *   *   *\n   *   Abaqus   *\n"
+            b" ***WARNING: THE PARAMETER HOURGLASS ON THE *SECTION CONTROLS\n",
+        ),
+        (
+            b" Abaqus 2025\n Licensed to: seat 4242\n STEP 1\n",
+            b" Abaqus 2025\n STEP 1\n",
+        ),
+        (b"", b""),
+        (
+            b" STEP 1\r\n licen\xe7e \xff\r\n   *   *\r\n no final newline",
+            b"   *   *\n no final newline",
+        ),
     ],
 )
-def test_the_redaction_is_the_archives(
-    tmp_path: Path, suffix: str, content: bytes
+def test_the_redaction_is_pinned(
+    tmp_path: Path, suffix: str, content: bytes, kept: bytes
 ) -> None:
-    pytest.importorskip("scipy")
-    from structbench.datagen import archive
-
+    """Archived copies are compared byte for byte with a later run's redaction."""
     path = tmp_path / f"T-0000{suffix}"
     path.write_bytes(content)
-    text = path.read_text(encoding="utf-8", errors="replace")
-    assert _archiver().redact_for_archive(path) == archive.redact(text).encode("utf-8")
+    assert _archiver().redact_for_archive(path) == _MARK + kept
 
 
 def test_no_licence_detail_survives_and_the_record_does(tmp_path: Path) -> None:

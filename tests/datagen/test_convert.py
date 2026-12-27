@@ -2,9 +2,11 @@
 
 import importlib.util
 import json
+from dataclasses import replace
 from pathlib import Path
 
 import numpy as np
+from _datagen_fixtures import ABAQUS
 
 from structbench.core.io import read_case
 from structbench.core.validation import validate
@@ -39,7 +41,7 @@ def test_completed_exports_become_valid_cases(tmp_path):
     _case(sweep, "T-0000")
     _case(sweep, "T-0001", status="failed")
     _case(sweep, "T-0002", npz=False)
-    report = convert.convert_sweep(sweep)
+    report = convert.convert_sweep(sweep, ABAQUS)
     assert (report.written, report.skipped, report.failed) == (["T-0000"], 2, {})
     case = read_case(sweep / "canonical" / "T-0000.h5")
     validate(case)
@@ -49,30 +51,38 @@ def test_completed_exports_become_valid_cases(tmp_path):
     assert case.metadata.source_units == "t-mm-s"
 
 
-def test_the_dimension_is_the_provenances(tmp_path, monkeypatch):
+class _Converter:
+    """Records the dimension each case is converted with, and converts none."""
+
+    def __init__(self):
+        self.asked = {}
+
+    def is_convertible(self, case_dir, case_id=None):
+        return True
+
+    def convert_to_case(self, case_dir, *, case_id, dimension, **kwargs):
+        self.asked[case_id] = dimension
+        raise ValueError("stop here")
+
+
+def test_the_dimension_is_the_provenances(tmp_path):
     sweep = tmp_path / "toy_sweep"
     given = {"T-0000": {}, "T-0001": {"dimension": 3}, "T-0002": {"dimension": 4}}
     for name, extra in given.items():
         path = _case(sweep, name) / "provenance.json"
         prov = json.loads(path.read_text(encoding="utf-8"))
         path.write_text(json.dumps(prov | extra), encoding="utf-8")
-    asked = {}
-
-    def adapter(*_, case_id, dimension, **__):
-        asked[case_id] = dimension
-        raise ValueError("stop here")
-
-    monkeypatch.setattr(convert, "abaqus_export_to_case", adapter)
-    report = convert.convert_sweep(sweep)
-    assert asked == {"T-0000": 2, "T-0001": 3}
+    converter = _Converter()
+    report = convert.convert_sweep(sweep, replace(ABAQUS, converter=converter))
+    assert converter.asked == {"T-0000": 2, "T-0001": 3}
     assert "dimension 4" in report.failed["T-0002"]
 
 
 def test_a_second_run_writes_nothing(tmp_path):
     sweep = tmp_path / "toy_sweep"
     _case(sweep, "T-0000")
-    convert.convert_sweep(sweep)
-    again = convert.convert_sweep(sweep)
+    convert.convert_sweep(sweep, ABAQUS)
+    again = convert.convert_sweep(sweep, ABAQUS)
     assert (again.written, again.skipped) == ([], 1)
 
 
@@ -83,7 +93,7 @@ def test_a_bad_export_is_reported_not_fatal(tmp_path):
     arrays = _FIXTURE._arrays()
     arrays["manifest"] = np.array(json.dumps({"format": "other/9"}))
     np.savez(bad / "T-0001.npz", **arrays)
-    report = convert.convert_sweep(sweep)
+    report = convert.convert_sweep(sweep, ABAQUS)
     assert report.written == ["T-0000"]
     assert "abaqus-npz" in report.failed["T-0001"]
     assert not (sweep / "canonical" / "T-0001.h5").exists()
@@ -94,7 +104,7 @@ def test_splits_and_out_dir(tmp_path):
     _case(sweep, "T-0000", split="train")
     _case(sweep, "T-0001", split="test")
     out = tmp_path / "elsewhere"
-    report = convert.convert_sweep(sweep, splits=["test"], out=out)
+    report = convert.convert_sweep(sweep, ABAQUS, splits=["test"], out=out)
     assert report.written == ["T-0001"]
     assert [p.name for p in out.iterdir()] == ["T-0001.h5"]
 
@@ -115,7 +125,7 @@ def test_a_case_the_schema_refuses_does_not_stop_the_sweep(tmp_path):
         "*MATERIAL, NAME=M\n", "*INCLUDE, INPUT=m.inp\n"
     )
     (bad / "T-0000.inp").write_text(deck, encoding="utf-8")
-    report = convert.convert_sweep(sweep)
+    report = convert.convert_sweep(sweep, ABAQUS)
     assert report.written == ["T-0001"]
     assert "SchemaError" in report.failed["T-0000"]
 
@@ -123,10 +133,10 @@ def test_a_case_the_schema_refuses_does_not_stop_the_sweep(tmp_path):
 def test_dataset_id_defaults_to_the_sweep_name_and_can_be_given(tmp_path):
     sweep = tmp_path / "toy_sweep"
     _case(sweep, "T-0000")
-    convert.convert_sweep(sweep)
+    convert.convert_sweep(sweep, ABAQUS)
     assert read_case(sweep / "canonical" / "T-0000.h5").metadata.dataset_id == (
         "toy_sweep"
     )
-    convert.convert_sweep(sweep, out=tmp_path / "named", dataset_id="toy")
+    convert.convert_sweep(sweep, ABAQUS, out=tmp_path / "named", dataset_id="toy")
     named = read_case(tmp_path / "named" / "T-0000.h5")
     assert named.metadata.dataset_id == "toy"

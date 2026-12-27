@@ -3,11 +3,13 @@
 import numpy as np
 import pytest
 
-from structbench.datagen.abaqus import deck
+from structbench.datagen.abaqus import deck as shim
+from structbench.datagen.mesh import structured_quad_mesh
+from structbench.solvers.abaqus import deck
 
 
 def test_structured_mesh_numbering_and_orientation():
-    mesh = deck.structured_quad_mesh(2, 1, 0.0, 2.0, 0.0, 1.0)
+    mesh = structured_quad_mesh(2, 1, 0.0, 2.0, 0.0, 1.0)
     assert mesh.node_labels.tolist() == [1, 2, 3, 4, 5, 6]
     assert mesh.coords.tolist() == [[0, 0], [1, 0], [2, 0], [0, 1], [1, 1], [2, 1]]
     assert mesh.connectivity.tolist() == [[1, 2, 5, 4], [2, 3, 6, 5]]  # CCW
@@ -24,7 +26,7 @@ def test_numbers_round_trip_and_sets_wrap_at_sixteen():
 
 
 def test_small_deck_snapshot():
-    mesh = deck.structured_quad_mesh(1, 1, 0.0, 1.0, 0.0, 2.0)
+    mesh = structured_quad_mesh(1, 1, 0.0, 1.0, 0.0, 2.0)
     text = (
         deck.heading("toy")
         + deck.node_block(mesh.node_labels, mesh.coords)
@@ -142,3 +144,16 @@ def test_with_all_energy_widens_the_standard_request_and_nothing_else():
     assert widened.replace("*ENERGY OUTPUT, VARIABLE=ALL\n", standard) == text
     with pytest.raises(ValueError, match="ENERGY OUTPUT"):
         deck.with_all_energy(deck.heading("no step"))
+
+
+def test_the_name_dataset_definitions_import_gives_the_same_writers():
+    """A ``problem.py`` imports ``structbench.datagen.abaqus.deck`` (ADR-0082)."""
+    writers = [
+        name
+        for name, value in vars(deck).items()
+        if name[0] != "_" and getattr(value, "__module__", "") == deck.__name__
+    ]
+    assert len(writers) > 20
+    assert all(getattr(shim, name) is getattr(deck, name) for name in writers)
+    assert shim.STANDARD_ENERGY_REQUEST == deck.STANDARD_ENERGY_REQUEST
+    assert shim.structured_quad_mesh is structured_quad_mesh

@@ -24,7 +24,7 @@ Settings are given **by variable name, not by column**. Card layouts differ
 between releases — `*CONTROL_ENERGY` gained two fields in R15 (L-C07) — so
 write the cards with LS-PrePost for the release you run, or from that
 release's manual, and keep the `$#` variable header line above each card: the
-input reader in `structbench.core.io.lsdyna_run` is fixed-width and fails
+input reader in `structbench.solvers.lsdyna` is fixed-width and fails
 closed on what it does not recognise.
 
 ---

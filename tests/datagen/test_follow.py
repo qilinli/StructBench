@@ -5,6 +5,7 @@ import sys
 from pathlib import Path
 
 import pytest
+from _datagen_fixtures import ABAQUS
 from test_convert import _case
 
 from structbench.datagen import follow
@@ -62,6 +63,7 @@ def test_follow_exports_then_converts_and_stops_when_the_runner_is_gone(tmp_path
     lines: list[str] = []
     report = follow.follow(
         sweep,
+        ABAQUS,
         sys.executable,
         interval=7.0,
         exporter_args=stub,
@@ -83,7 +85,7 @@ def test_once_does_one_round_and_reports_conversion_failures(tmp_path, stub):
     deck = deck.replace("*MATERIAL, NAME=M\n", "*INCLUDE, INPUT=m.inp\n")
     (bad / "T-0001.inp").write_text(deck, encoding="utf-8")
     report = follow.follow(
-        sweep, sys.executable, once=True, exporter_args=stub, **_quiet()
+        sweep, ABAQUS, sys.executable, once=True, exporter_args=stub, **_quiet()
     )
     assert report.rounds == 1 and report.exported == ["T-0000", "T-0001"]
     assert report.converted == ["T-0000"]
@@ -97,7 +99,9 @@ def test_an_exporter_failure_is_reported_and_follow_stops_without_a_runner(tmp_p
     _case(sweep, "T-0000", npz=False)
     boom = tmp_path / "boom.py"
     boom.write_text("import sys; sys.exit(3)\n", encoding="utf-8")
-    report = follow.follow(sweep, sys.executable, exporter_args=[str(boom)], **_quiet())
+    report = follow.follow(
+        sweep, ABAQUS, sys.executable, exporter_args=[str(boom)], **_quiet()
+    )
     assert report.exported == [] and report.converted == []
     assert "returned 3" in report.failed["export"]
     assert report.rounds == 1  # no runner, no progress: it does not spin
@@ -109,6 +113,7 @@ def test_split_filter_and_nothing_to_do(tmp_path, stub):
     _case(sweep, "T-0001", npz=False, split="probe")
     first = follow.follow(
         sweep,
+        ABAQUS,
         sys.executable,
         once=True,
         splits=["train"],
@@ -118,6 +123,7 @@ def test_split_filter_and_nothing_to_do(tmp_path, stub):
     assert first.exported == ["T-0000"] and first.converted == ["T-0000"]
     again = follow.follow(
         sweep,
+        ABAQUS,
         sys.executable,
         once=True,
         splits=["train"],

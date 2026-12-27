@@ -19,13 +19,13 @@ import pytest
 
 pytest.importorskip("scipy")
 
-from structbench.core.io.abaqus import abaqus_export_to_case  # noqa: E402
-from structbench.core.io.abaqus_run import (  # noqa: E402
+from structbench.datagen import definition, sampling  # noqa: E402
+from structbench.datagen.abaqus import deck  # noqa: E402
+from structbench.solvers.abaqus._adapter import abaqus_export_to_case  # noqa: E402
+from structbench.solvers.abaqus._run import (  # noqa: E402
     abaqus_point_masses,
     read_abaqus_input_facts,
 )
-from structbench.datagen import definition, sampling  # noqa: E402
-from structbench.datagen.abaqus import deck  # noqa: E402
 
 FIXTURES = Path(__file__).parent / "fixtures"
 EXAMPLE = resources.files("structbench.datagen") / "examples" / "abaqus_drop_mass"

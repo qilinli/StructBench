@@ -5,7 +5,9 @@ from __future__ import annotations
 from dataclasses import dataclass
 from pathlib import Path
 
-from structbench.core import RunEvidence, read_run_evidence
+from structbench.core import RunEvidence
+
+from ._run import read_run_evidence
 
 
 def _text(path: Path) -> str | None:

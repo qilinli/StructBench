@@ -1,80 +1,64 @@
-"""Export a sweep's ODBs to ``abaqus-npz/1`` under Abaqus's own Python.
+"""Export a sweep's results from its solver's own database.
 
     structbench-datagen export --sweep <work-root>/<name>
-        [--cases ID ...] [--abaqus EXE]
+        [--cases ID ...] [--solver ID] [--solver-exe EXE]
 
-The exporter itself is package data (``datagen/abaqus/odb_export.py``: Python
-3.10, ``odbAccess``, no imports from ``structbench``); this module only builds
-and runs ``abaqus python <exporter> --sweep ...``. The ``preflight`` and
-``follow`` stages call :func:`export_cases` directly (ADR-0069, ADR-0071).
+Only for a solver whose results StructBench cannot read as they are: Abaqus's
+``.odb`` opens only under Abaqus's own Python, so its exporter runs there and
+writes ``<id>.npz`` (ADR-0069). A solver without an exporter is read directly,
+and this stage says so and does nothing. ``preflight`` and ``follow`` call the
+solver's exporter themselves.
 """
 
 from __future__ import annotations
 
 import argparse
-import shutil
-import subprocess
 import sys
-from collections.abc import Sequence
-from importlib import resources
 from pathlib import Path
 
-EXPORTER = resources.files("structbench.datagen.abaqus") / "odb_export.py"
+from structbench.core import SolverRegistry
+from structbench.datagen._options import (
+    StageStop,
+    add_executable_options,
+    add_solver_option,
+    solver_executable,
+    sweep_solver,
+)
+from structbench.datagen._wiring import default_registry
 
 
-def export_command(abaqus: str, sweep: Path, cases: Sequence[str] | None) -> list[str]:
-    """The ``abaqus python odb_export.py ...`` command line for a sweep."""
-    with resources.as_file(EXPORTER) as path:
-        command = [abaqus, "python", str(path), "--sweep", str(sweep)]
-    if cases:
-        command += ["--cases", *cases]
-    return command
-
-
-def export_cases(
-    sweep: Path,
-    abaqus: str,
-    *,
-    cases: Sequence[str] | None = None,
-    exporter_args: Sequence[str] | None = None,
+def main(
+    argv: list[str] | None = None, *, registry: SolverRegistry | None = None
 ) -> int:
-    """Run the exporter over ``sweep`` (or ``cases`` of it).
-
-    Returns the exporter's return code, or 3 (stopped by the environment)
-    when ``abaqus`` is not on the path. ``exporter_args`` replaces
-    ``python <exporter>`` on the command line (tests: a stub script in place
-    of the solver's interpreter).
-    """
-    exe = shutil.which(abaqus)
-    if exe is None:
-        print(f"abaqus executable {abaqus!r} not found", file=sys.stderr)
-        return 3
-    command = export_command(exe, sweep, cases)
-    if exporter_args is not None:
-        command = [exe, *exporter_args, "--sweep", str(sweep)]
-        if cases:
-            command += ["--cases", *cases]
-    return subprocess.run(command).returncode
-
-
-def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(
         prog="structbench-datagen export", description=(__doc__ or "").splitlines()[0]
     )
     parser.add_argument("--sweep", type=Path, required=True)
     parser.add_argument("--cases", nargs="+")
-    parser.add_argument("--abaqus", default="abaqus")
+    add_solver_option(parser)
+    add_executable_options(parser)
     parser.add_argument(
         "--exporter-args",
         nargs="*",
         default=None,
-        help="arguments that replace 'python <exporter>' on the exporter's "
-        "command line, so that a stand-in script can take its place (the "
-        "tests, and the guide's walkthrough)",
+        help="arguments that replace the exporter's own on its command line, so "
+        "that a stand-in script can take its place (the tests, and the guide's "
+        "walkthrough)",
     )
     args = parser.parse_args(argv)
-    return export_cases(
-        args.sweep, args.abaqus, cases=args.cases, exporter_args=args.exporter_args
+    try:
+        solver = sweep_solver(
+            args, default_registry() if registry is None else registry, "export"
+        )
+        if solver.exporter is None:
+            print(f"{solver.display_name} results are read directly; nothing to export")
+            return 0
+        exe = solver_executable(args, solver)
+    except StageStop as stop:
+        print(stop, file=sys.stderr)
+        return stop.code
+    return solver.exporter.export_cases(
+        args.sweep, exe, cases=args.cases, exporter_args=args.exporter_args
     )
 
 

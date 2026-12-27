@@ -32,7 +32,7 @@ export (no material cards); NB-B-320-Aa-12 was converted with the sibling Aa8
 deck — the adapter reads the deck only for materials, which are identical across
 the family (2026-07-04).
 
-All extraction is delegated to ``structbench.core.io.lsdyna.lsdyna_to_case``;
+All extraction is delegated to ``structbench.solvers.lsdyna.lsdyna_to_case``;
 this script never touches response data. It is not part of the importable
 package (ADR-0010).
 
@@ -59,7 +59,7 @@ from dataclasses import dataclass
 from pathlib import Path
 
 from structbench.core import write_case
-from structbench.core.io.lsdyna import lsdyna_to_case
+from structbench.solvers.lsdyna import lsdyna_to_case
 
 DATASET_ID = "2D-Notched-Beam"
 SOURCE_UNITS = "kg-mm-ms"  # deck mass unit is kg, not g (ADR-0030); no *CONTROL_UNITS

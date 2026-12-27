@@ -3,24 +3,24 @@ account, the budget and the verification instrument, ending in a stamp
 (ADR-0071, part two (b)).
 
     structbench-datagen preflight --dataset <dir> --work-root <runs>
-        [--abaqus EXE] [--workers N] [--timeout S]
+        [--solver-exe EXE] [--workers N] [--timeout S]
 
 The stage plans a case set from the pilot points -- every pilot at every
 ``[levels].pilot`` level but the finest (the ``fine_cases`` there too), the
-pilots at production with the solver increment scaled, one pilot exported at
-a finer frame interval, one conformance run with every energy term requested
--- and drives ``run``, ``export``, ``convert``, ``verify`` and ``converge``
-over it in ``<work-root>/<name>/preflight/``, a sweep of its own. Ten steps
-turn the records into verdicts; ``report.md`` and ``stamp.json`` are written
-beside the cases, and ``generate`` opens splits that are not probes only
-against a passing stamp for the current definition. Every deck is judged
-against the instrument's input-request requirement before anything is
-written: a deck that could never supply its evidence fails the conformance
-step and launches nothing. Re-running resumes:
-every stage skips what is already done, and a preflight folder holding
-another definition's runs is refused, never cleared. Exit codes: 0 passed,
-1 a step failed or needs review (the stamp says so), 2 refused, 3 stopped by
-the environment.
+pilots at production with the solver increment scaled, one pilot exported at a
+finer frame interval, and for a solver whose conformance check needs a deck of
+its own (Abaqus: every energy term requested) one conformance run -- and drives
+``run``, ``export``, ``convert``, ``verify`` and ``converge`` over it in
+``<work-root>/<name>/preflight/``, a sweep of its own. Ten steps turn the
+records into verdicts; ``report.md`` and ``stamp.json`` are written beside the
+cases, and ``generate`` opens splits that are not probes only against a passing
+stamp for the current definition. Every deck is judged against the instrument's
+input-request requirement before anything is written: a deck that could never
+supply its evidence fails the conformance step and launches nothing. Re-running
+resumes: every stage skips what is already done, and a preflight folder holding
+another definition's runs is refused, never cleared. Exit codes: 0 passed, 1 a
+step failed or needs review (the stamp says so), 2 refused, 3 stopped by the
+environment.
 
 The step functions below are pure: each turns records (a convergence record,
 a verification report, canonical cases, run records) into a ``Step`` with a
@@ -33,7 +33,6 @@ import argparse
 import hashlib
 import json
 import math
-import shutil
 import statistics
 import sys
 from collections import Counter
@@ -46,17 +45,22 @@ from typing import Any
 
 import numpy as np
 
-from structbench.core import Case
-from structbench.core.io import read_case
-from structbench.core.io.abaqus import (
-    LEDGER_CLOSED_TERMS,
-    assembly_history,
-    read_abaqus_export,
+from structbench.core import (
+    AbsenceReason,
+    Case,
+    ConformanceProbeResult,
+    Solver,
+    SolverRegistry,
 )
-from structbench.core.io.abaqus_run import read_abaqus_input_facts
+from structbench.core.io import read_case
 from structbench.datagen import converge as convergence_stage
 from structbench.datagen import sampling
-from structbench.datagen.abaqus.deck import with_all_energy
+from structbench.datagen._options import (
+    StageStop,
+    add_executable_options,
+    refuse_abaqus_option,
+)
+from structbench.datagen._wiring import default_registry
 from structbench.datagen.converge import level_order
 from structbench.datagen.convert import convert_sweep
 from structbench.datagen.definition import (
@@ -65,18 +69,21 @@ from structbench.datagen.definition import (
     load_definition,
     load_problem,
     problem_sha256,
-    require_stage_solver,
+    require_datagen_solver,
     siblings_sha256,
 )
-from structbench.datagen.export import export_cases
 from structbench.datagen.generate import (
     CaseSpec,
     case_id_for,
+    check_case_ids,
     materialise,
     package_state,
     plan_cases,
 )
-from structbench.datagen.provenance import read_provenance_deck_sha256
+from structbench.datagen.provenance import (
+    check_sweep_solver,
+    read_provenance_deck_sha256,
+)
 from structbench.datagen.run import NOT_LAUNCHED, case_state, free_gb, run_sweep
 from structbench.datagen.template import (
     check_definition,
@@ -118,8 +125,6 @@ ENERGY_ROWS = (
     "plastic_dissipation_excess_max",
     "stored_globals_match_ledger",
 )
-#: The terms the ledger identity needs (``abaqus_ledger`` asks for the same).
-REQUIRED_TERMS = frozenset({"ALLKE", "ALLIE", "ALLVD", "ALLWK", "ETOTAL"})
 #: The identity must close to this relative residual: float32 storage of the
 #: history, with margin.
 IDENTITY_TOLERANCE = 1e-5
@@ -192,7 +197,8 @@ def by_role(specs: Sequence[CaseSpec], role: str) -> list[CaseSpec]:
 
 def batch_a(specs: Sequence[CaseSpec], production: str) -> list[str]:
     """The cases run first: the pilots at the production level, and the
-    conformance run. Their steps decide whether the rest is worth launching."""
+    conformance run when there is one. Their steps decide whether the rest is
+    worth launching."""
     levels = [
         s.case_id
         for s in by_role(specs, "level")
@@ -201,8 +207,12 @@ def batch_a(specs: Sequence[CaseSpec], production: str) -> list[str]:
     return levels + [s.case_id for s in by_role(specs, "conformance")]
 
 
-def preflight_cases(defn: Definition) -> list[CaseSpec]:
-    """The preflight's case set, from the pilot points.
+def _own_conformance_deck(solver: Solver) -> bool:
+    return solver.conformance is not None and solver.conformance.needs_separate_deck
+
+
+def preflight_cases(defn: Definition, solver: Solver) -> list[CaseSpec]:
+    """The preflight's case set, from the pilot points, under ids ``solver`` accepts.
 
     Role ``level``: every pilot at every ``[levels].pilot`` level except the
     finest, always at the production level, and at the finest too when its
@@ -212,7 +222,8 @@ def preflight_cases(defn: Definition) -> list[CaseSpec]:
     first pilot) at the production level with the frame interval scaled by
     ``frame_factor`` and the frame count divided by it, when the probe is
     enabled and both keys are constants. Role ``conformance``: the first pilot
-    at the production level (its deck is widened by ``deck_for``).
+    at the production level, with the deck ``deck_for`` prepares; only for a
+    solver whose check needs a deck of its own.
     """
     pilot = defn.pilot
     split = defn.split(pilot.split)
@@ -286,26 +297,22 @@ def preflight_cases(defn: Definition) -> list[CaseSpec]:
         specs.append(
             spec(index, variant, params, "frame", production, pilot.frame_factor, "-F")
         )
-    index, variant, base, plain = pilots[0]
-    specs.append(
-        spec(
-            index,
-            variant,
-            {**base, key: production},
-            "conformance",
-            production,
-            None,
-            "-E",
+    if _own_conformance_deck(solver):
+        index, variant, base, plain = pilots[0]
+        params = {**base, key: production}
+        specs.append(
+            spec(index, variant, params, "conformance", production, None, "-E")
         )
-    )
+    check_case_ids((s.case_id for s in specs), solver)
     return specs
 
 
-def deck_for(spec: CaseSpec, problem: ModuleType) -> str:
-    """The case's deck; the conformance run's with every energy term requested."""
+def deck_for(spec: CaseSpec, problem: ModuleType, solver: Solver) -> str:
+    """The case's deck; the conformance run's as the solver's checker needs it."""
     text: str = problem.input_deck(dict(spec.params), spec.variant)
     if (spec.probe or {}).get("role") == "conformance":
-        return with_all_energy(text)
+        assert solver.conformance is not None  # preflight_cases plans it only then
+        return solver.conformance.prepare_conformance_deck(text)
     return text
 
 
@@ -426,17 +433,23 @@ def step_feasibility(
 
 
 def deck_request_findings(
-    decks: Mapping[str, str], units: str
+    decks: Mapping[str, str], solver: Solver, units: str
 ) -> tuple[list[str], list[str]]:
     """The decks that do not ask the solver for the evidence the instrument
     requires (``input_requests_required_evidence``), and those of which the
     platform cannot tell; one sentence each."""
     misses, unassessed = [], []
     for case_id, text in sorted(decks.items()):
-        facts = read_abaqus_input_facts(text, source_units=units)
+        facts = reason = None
+        if solver.input_reader is None:
+            reason = AbsenceReason.UNSUPPORTED
+        else:
+            facts = solver.input_reader.read_input_facts(text, source_units=units)
         (row,) = [
             m
-            for m in measure_case(None, facts, None, case_id=case_id).measurements
+            for m in measure_case(
+                None, facts, None, case_id=case_id, input_reason=reason
+            ).measurements
             if m.quantity == "input_requests_required_evidence"
         ]
         if row.absence is not None:
@@ -458,7 +471,7 @@ def _listed(items: Sequence[str]) -> str:
 
 
 def step_conformance(
-    npz_path: Path | None,
+    probe: ConformanceProbeResult | None,
     units: str,
     *,
     deck_findings: Sequence[str] = (),
@@ -467,9 +480,10 @@ def step_conformance(
 ) -> Step:
     """The conformance run: the ledger identity closes with the standard terms
     and no term outside it is non-zero; and every preflight deck asks for the
-    evidence the instrument requires. ``deck_findings`` (decks that do not)
-    fails the step on its own; ``deck_unassessed`` (decks the platform cannot
-    tell about) leaves it not assessable."""
+    evidence the instrument requires. ``probe`` is what the solver's checker
+    measured, ``None`` when the solver has none. ``deck_findings`` (decks that do
+    not ask) fails the step on its own; ``deck_unassessed`` (decks the platform
+    cannot tell about) leaves it not assessable."""
     decks = {
         "deck_findings": list(deck_findings),
         "deck_unassessed": list(deck_unassessed),
@@ -490,65 +504,44 @@ def step_conformance(
             f"{len(deck_unassessed)} deck(s): " + _listed(deck_unassessed),
             decks,
         )
-    if npz_path is None or not Path(npz_path).is_file():
+    if probe is None:
         return Step(
-            "conformance", "not_assessable", "the conformance run has no export", {}
+            "conformance", "not_assessable", "the solver has no conformance check", {}
         )
-    path = Path(npz_path)
-    try:
-        history = assembly_history(read_abaqus_export(path))
-    except Exception as exc:  # an unreadable export is a finding about it
-        why = str(exc).replace(str(path), path.name).replace(str(path.parent), "…")
-        return Step(
-            "conformance",
-            "not_assessable",
-            f"the conformance export {path.name} could not be read: "
-            f"{type(exc).__name__}: {why}",
-            {},
-        )
-    missing = sorted(REQUIRED_TERMS - set(history))
-    extra = sorted(
-        term
-        for term, values in history.items()
-        if term not in LEDGER_CLOSED_TERMS and bool(np.any(values != 0.0))
-    )
-    non_finite = sorted(
-        term
-        for term, values in history.items()
-        if not bool(np.all(np.isfinite(values)))
-    )
-    residual: float | None = None
+    # What the checker found wrong fails the step, whether or not it could
+    # measure the ledger too.
+    if probe.status != "assessed" and not probe.extra_failures:
+        return Step("conformance", probe.status, probe.summary, {})
+    residual = probe.identity_residual
     problems: list[str] = []
-    if non_finite:
-        problems.append("non-finite values in " + ", ".join(non_finite))
-    if missing:
-        problems.append("missing " + ", ".join(missing))
-    elif not non_finite:
-        total = history["ETOTAL"] + history["ALLWK"]
-        balance = history["ALLKE"] + history["ALLIE"] + history["ALLVD"]
-        if "ALLFD" in history and "ALLPW" in history:
-            balance = balance + history["ALLFD"] - history["ALLPW"]
-        scale = float(np.max(np.abs(total)))
-        if scale > 0.0:
-            residual = float(np.max(np.abs(balance - total)) / scale)
-            if residual > IDENTITY_TOLERANCE:
-                problems.append(
-                    f"the ledger identity misses by {residual:.3g} "
-                    f"(> {IDENTITY_TOLERANCE:g})"
-                )
-        else:
-            problems.append(
-                "the solver total is zero throughout; the identity cannot be checked"
-            )
-    if extra:
-        problems.append("non-zero outside the identity: " + ", ".join(extra))
+    if probe.non_finite_terms:
+        problems.append("non-finite values in " + ", ".join(probe.non_finite_terms))
+    if probe.missing_terms:
+        problems.append("missing " + ", ".join(probe.missing_terms))
+    if probe.scale_zero:
+        problems.append(
+            "the solver total is zero throughout; the identity cannot be checked"
+        )
+    elif residual is not None and not residual <= IDENTITY_TOLERANCE:
+        problems.append(
+            f"the ledger identity misses by {residual:.3g} (> {IDENTITY_TOLERANCE:g})"
+        )
+    if probe.extra_nonzero_terms:
+        problems.append(
+            "non-zero outside the identity: " + ", ".join(probe.extra_nonzero_terms)
+        )
+    problems += probe.extra_failures
+    if residual is None and not problems:
+        problems.append("the checker measured no ledger identity")
     detail = {
-        "terms": sorted(history),
-        "missing": missing,
-        "extra_nonzero": extra,
+        "terms": list(probe.terms),
+        "missing": list(probe.missing_terms),
+        "extra_nonzero": list(probe.extra_nonzero_terms),
+        "extra_failures": list(probe.extra_failures),
         "identity_residual": residual,
         "tolerance": IDENTITY_TOLERANCE,
         "units": units,
+        **({"probe": dict(probe.detail)} if probe.detail else {}),
         **decks,
     }
     if problems:
@@ -1270,6 +1263,7 @@ def _json_safe(value: Any) -> Any:
 
 def stamp_record(
     defn: Definition,
+    solver: Solver,
     dataset_dir: Path,
     steps: Sequence[Step],
     specs: Sequence[CaseSpec],
@@ -1291,6 +1285,8 @@ def stamp_record(
     record = {
         "format": STAMP_FORMAT,
         "dataset": defn.name,
+        "solver": solver.name,
+        "solver_status": solver.status,
         "definition_sha256": defn.sha256(),
         "problem_sha256": problem_sha256(dataset_dir),
         "siblings_sha256": siblings_sha256,
@@ -1453,9 +1449,10 @@ def _stale_cases(pre: Path, hashes: Mapping[str, str]) -> list[str]:
     return stale
 
 
-def _states(pre: Path, ids: Sequence[str]) -> dict[str, str]:
+def _states(pre: Path, ids: Sequence[str], solver: Solver) -> dict[str, str]:
     return {
-        cid: case_state(pre / cid) if (pre / cid).is_dir() else "missing" for cid in ids
+        cid: case_state(pre / cid, solver) if (pre / cid).is_dir() else "missing"
+        for cid in ids
     }
 
 
@@ -1485,7 +1482,11 @@ def _generated_under(pre: Path, specs: Sequence[CaseSpec]) -> list[dict[str, Any
 
 
 def _rejudge_refusal(
-    pre: Path, specs: Sequence[CaseSpec], decks: Mapping[str, str], defn: Definition
+    pre: Path,
+    specs: Sequence[CaseSpec],
+    decks: Mapping[str, str],
+    defn: Definition,
+    solver: Solver,
 ) -> str | None:
     """Why the runs in ``pre`` are not the same evidence under the current
     definition, or None: the case set must be the planned one, every case must
@@ -1511,7 +1512,7 @@ def _rejudge_refusal(
                 f"{s.case_id} ran in units {prov.get('units')!r}, the definition "
                 f"now says {defn.units!r}"
             )
-        deck = folder / f"{s.case_id}.inp"
+        deck = folder / solver.deck_filename(s.case_id)
         if not deck.is_file() or deck.read_bytes() != decks[s.case_id].encode("utf-8"):
             return f"the deck of {s.case_id} differs from the current definition's"
         if not (folder / "run.json").is_file():
@@ -1536,7 +1537,7 @@ def _completed(sweep: Path) -> dict[str, str | None]:
 
 
 def _sizes(pre: Path, ids: Sequence[str]) -> dict[str, int]:
-    """Bytes per case: the case folder (ODB, export, side files) and its
+    """Bytes per case: the case folder (raw results, export, side files) and its
     canonical file."""
     out = {}
     for cid in ids:
@@ -1555,7 +1556,8 @@ def preflight(
     dataset_dir: Path,
     work_root: Path,
     *,
-    abaqus: str = "abaqus",
+    registry: SolverRegistry,
+    executable: str | None = None,
     workers: int = 2,
     timeout: float | None = None,
     solver_args: Sequence[str] | None = None,
@@ -1565,9 +1567,10 @@ def preflight(
 ) -> int:
     """Run the preflight; see the module docstring for the steps and exit codes.
 
-    ``solver_args`` and ``exporter_args`` are inserted after the executable on
-    the solver's and the exporter's command lines (tests: a fake solver
-    script in place of Abaqus and of ``python <exporter>``). ``rejudge``
+    ``registry`` holds the solvers the definition may name, and ``executable``
+    replaces the solver's usual command. ``solver_args`` are inserted after the
+    executable on the solver's command line, and ``exporter_args`` replace the
+    exporter's own (tests: a fake solver script in place of both). ``rejudge``
     re-evaluates the steps on the runs already in the preflight folder, with
     no solver, when the current definition reproduces every deck byte for byte
     and the units are unchanged (plan 3a); the stamp records the definition
@@ -1575,21 +1578,19 @@ def preflight(
     """
     dataset_dir = Path(dataset_dir).resolve()
     work_root = Path(work_root)
-    findings = check_definition(dataset_dir)
+    findings = check_definition(dataset_dir, registry=registry)
     if findings:
         for finding in findings:
             print(f"{dataset_dir.name}: {finding}", file=sys.stderr)
         return 2
-    defn = load_definition(dataset_dir)
-    try:
-        require_stage_solver(defn.solver, "preflight")
-    except DefinitionError as exc:
-        print(f"{dataset_dir.name}: {exc}", file=sys.stderr)
-        return 2
+    defn = load_definition(dataset_dir, registry=registry)
+    solver = require_datagen_solver(registry.require(defn.solver), "preflight")
+    runner = solver.runner
+    assert runner is not None  # require_datagen_solver
     problem = load_problem(dataset_dir)
-    specs = preflight_cases(defn)
+    specs = preflight_cases(defn, solver)
     try:
-        decks = {s.case_id: deck_for(s, problem) for s in specs}
+        decks = {s.case_id: deck_for(s, problem, solver) for s in specs}
     except ValueError as exc:
         print(
             f"{dataset_dir.name}: the conformance run cannot be built: {exc}",
@@ -1612,10 +1613,15 @@ def preflight(
         )
         return 2
     if rejudge:
-        why = _rejudge_refusal(pre, specs, decks, defn)
+        why = _rejudge_refusal(pre, specs, decks, defn, solver)
         if why:
             print(f"{pre}: cannot re-judge: {why}", file=sys.stderr)
             return 2
+    try:
+        check_sweep_solver(pre, solver)
+    except ValueError as exc:
+        print(exc, file=sys.stderr)
+        return 2
     created = datetime.now(UTC).isoformat(timespec="seconds")
     steps: list[Step] = []
 
@@ -1630,6 +1636,7 @@ def preflight(
         ]
         stamp = stamp_record(
             defn,
+            solver,
             dataset_dir,
             full,
             specs,
@@ -1648,8 +1655,9 @@ def preflight(
         return finish()
     # A deck that does not ask for its evidence could never supply it: judged
     # on the decks alone, so no solver time is spent on one.
-    deck_misses, deck_unassessed = deck_request_findings(decks, defn.units)
-    if deck_misses or deck_unassessed:
+    # Nor on a solver nothing can check the ledger of: the stamp could not pass.
+    deck_misses, deck_unassessed = deck_request_findings(decks, solver, defn.units)
+    if deck_misses or deck_unassessed or solver.conformance is None:
         add(
             step_conformance(
                 None,
@@ -1662,7 +1670,13 @@ def preflight(
         return finish()
     try:
         counts, problems = materialise(
-            pre, specs, defn=defn, problem=problem, dataset_dir=dataset_dir, decks=decks
+            pre,
+            specs,
+            defn=defn,
+            solver=solver,
+            problem=problem,
+            dataset_dir=dataset_dir,
+            decks=decks,
         )
     except RuntimeError as exc:
         print(
@@ -1681,11 +1695,11 @@ def preflight(
         + " ".join(f"{k}={v}" for k, v in sorted(counts.items()))
         + ")"
     )
-    exe = None if rejudge else shutil.which(abaqus)
+    asked = executable or runner.default_executable
+    exe = None if rejudge else runner.resolve_executable(asked)
     if exe is None and not rejudge:
-        print(f"abaqus executable {abaqus!r} not found", file=sys.stderr)
+        print(f"{solver.name} executable {asked!r} not found", file=sys.stderr)
         return 3
-    solver = [exe or abaqus, *(solver_args or [])]
     production = defn.levels.production
     ids = [s.case_id for s in specs]
     first = batch_a(specs, production)
@@ -1693,12 +1707,14 @@ def preflight(
 
     def launch(cases: list[str]) -> int | None:
         """Run and export ``cases``; an exit code when the preflight must stop."""
-        if not cases or rejudge:  # re-judging runs nothing
+        if not cases or exe is None:  # re-judging runs nothing
             return None
         try:
             results = run_sweep(
                 pre,
                 solver,
+                exe,
+                solver_args=solver_args or (),
                 cases=cases,
                 workers=workers,
                 timeout=timeout,
@@ -1715,7 +1731,11 @@ def preflight(
                 file=sys.stderr,
             )
             return 3
-        rc = export_cases(pre, abaqus, cases=cases, exporter_args=exporter_args)
+        if solver.exporter is None:
+            return None
+        rc = solver.exporter.export_cases(
+            pre, exe, cases=cases, exporter_args=exporter_args
+        )
         if rc != 0:
             echo(f"  export returned {rc}; cases without an export are reported")
         return None
@@ -1723,24 +1743,26 @@ def preflight(
     stop = launch(first)
     if stop is not None:
         return stop
-    add(step_feasibility(specs, _states(pre, ids), defn, problem))
-    (conformance,) = by_role(specs, "conformance")
-    npz = pre / conformance.case_id / f"{conformance.case_id}.npz"
-    add(
-        step_conformance(
-            npz if npz.is_file() else None, defn.units, decks_checked=len(decks)
-        )
+    add(step_feasibility(specs, _states(pre, ids, solver), defn, problem))
+    # The check's own run, or, when it needs none, the first production pilot's.
+    prod_specs = [
+        s for s in by_role(specs, "level") if (s.probe or {}).get("level") == production
+    ]
+    checked = (by_role(specs, "conformance") or prod_specs)[0]
+    probe = solver.conformance.check_conformance(
+        pre / checked.case_id, source_units=defn.units
     )
+    add(step_conformance(probe, defn.units, decks_checked=len(decks)))
     if any(s.verdict not in PASSING for s in steps):
         return finish()  # nothing more is launched on a step that did not pass
     stop = launch(rest)
     if stop is not None:
         return stop
 
-    conversion = convert_sweep(pre, dataset_id=defn.name)
+    conversion = convert_sweep(pre, solver, dataset_id=defn.name)
     for cid, reason in sorted(conversion.failed.items()):
         echo(f"  convert {cid}: {reason}")
-    _, report = judge_sweep(pre, dataset_dir)
+    _, report = judge_sweep(pre, dataset_dir, solver)
     level_ids = [s.case_id for s in by_role(specs, "level")]
     conv = convergence_stage.converge(
         defn, problem, [pre], anchor=defn.pilot.split, cases=level_ids
@@ -1766,9 +1788,6 @@ def preflight(
             echo(f"  {cid}: qoi() raised {type(exc).__name__}: {exc}")
             return None
 
-    prod_specs = [
-        s for s in by_role(specs, "level") if (s.probe or {}).get("level") == production
-    ]
     base_id = {_pilot_key(s): s.case_id for s in prod_specs}
     prod_cases: dict[str, Case] = {}
     for s in prod_specs:
@@ -1817,14 +1836,16 @@ def preflight(
     return finish()
 
 
-def main(argv: list[str] | None = None) -> int:
+def main(
+    argv: list[str] | None = None, *, registry: SolverRegistry | None = None
+) -> int:
     parser = argparse.ArgumentParser(
         prog="structbench-datagen preflight",
         description="run the pilot split through the preflight and write its stamp",
     )
     parser.add_argument("--dataset", type=Path, required=True)
     parser.add_argument("--work-root", type=Path, required=True)
-    parser.add_argument("--abaqus", default="abaqus")
+    add_executable_options(parser)
     parser.add_argument("--workers", type=int, default=2)
     parser.add_argument("--timeout", type=float)
     parser.add_argument(
@@ -1839,8 +1860,8 @@ def main(argv: list[str] | None = None) -> int:
         "--exporter-args",
         nargs="*",
         default=None,
-        help="arguments that replace 'python <exporter>' on the exporter's "
-        "command line, for the same stand-in",
+        help="arguments that replace the exporter's own on its command line, for "
+        "the same stand-in",
     )
     parser.add_argument(
         "--rejudge",
@@ -1849,10 +1870,22 @@ def main(argv: list[str] | None = None) -> int:
         "when the current definition reproduces every deck and the units",
     )
     args = parser.parse_args(argv)
+    registry = default_registry() if registry is None else registry
+    if args.abaqus is not None:
+        try:
+            defn = load_definition(args.dataset, registry=registry)
+            refuse_abaqus_option(args, registry.require(defn.solver))
+        except DefinitionError as exc:
+            print(exc, file=sys.stderr)
+            return 2
+        except StageStop as stop:
+            print(stop, file=sys.stderr)
+            return stop.code
     return preflight(
         args.dataset,
         args.work_root,
-        abaqus=args.abaqus,
+        registry=registry,
+        executable=args.solver_exe or args.abaqus,
         workers=args.workers,
         timeout=args.timeout,
         solver_args=args.solver_args,

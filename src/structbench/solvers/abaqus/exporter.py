@@ -40,9 +40,7 @@ class AbaqusResultExporter:
         selection = ["--sweep", str(sweep), *(["--cases", *cases] if cases else [])]
         if exporter_args is not None:
             return subprocess.run([exe, *exporter_args, *selection]).returncode
-        # Looked up here, not at module level: ``resources.files`` imports the
-        # package it names, and importing a solver must not load ``datagen``.
-        exporter = resources.files("structbench.datagen.abaqus") / "odb_export.py"
+        exporter = resources.files("structbench.solvers.abaqus") / "odb_export.py"
         # The run stays inside the block: from a zipped install the path is a
         # temporary file that goes when the block ends.
         with resources.as_file(exporter) as script:

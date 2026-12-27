@@ -21,8 +21,11 @@ before a licence or a cluster is involved.
     pip install -e ".[datagen]"      # from a checkout; adds scipy
 
 The solver is not a dependency. Today the one solver the stages drive is
-Abaqus/Explicit (ADR-0068), found on the path or named with `--abaqus`; only
-`preflight`, `run`, `export` and `follow` need it.
+Abaqus/Explicit (ADR-0068), found on the path or named with `--solver-exe`
+(`--abaqus` is the older name of that option, for Abaqus alone); only
+`preflight`, `run`, `export` and `follow` need it. The definition names the
+solver, and each sweep records it, so no stage asks for it. `--solver ID` says
+it for a sweep whose records do not.
 
 ## The definition
 
@@ -84,14 +87,15 @@ Case ids are `<prefix>-<split>-<index>[-<variant>]`. The refine key (and
 ### `problem.py`
 
 ```python
-def input_deck(params: dict, variant: str | None) -> str   # required
-def mesh(params: dict) -> deck.QuadMesh                    # required
-def qoi(case: structbench.core.Case) -> dict[str, float]   # required
-def feasible(params: dict) -> bool                         # optional
+def input_deck(params: dict, variant: str | None) -> str     # required
+def mesh(params: dict) -> structbench.datagen.mesh.QuadMesh  # required
+def qoi(case: structbench.core.Case) -> dict[str, float]     # required
+def feasible(params: dict) -> bool                           # optional
 ```
 
-- `input_deck` writes the solver input through the writer library
-  (`structbench.datagen.abaqus.deck`) and never edits deck text. It must be a
+- `input_deck` writes the solver input through the solver's writer library
+  (`structbench.solvers.abaqus.deck`; `structbench.datagen.abaqus.deck`, its
+  older path, gives the same functions) and never edits deck text. It must be a
   pure function of its arguments: the same parameters give the same bytes, in
   this interpreter and in the next.
 - `mesh` returns the mesh `input_deck` uses at the level in
@@ -189,7 +193,7 @@ in `$FAKE` the same way):
 key) and run it again to see a contract problem named.
 
     structbench-datagen preflight --dataset rod --work-root runs \
-        --abaqus python --solver-args $FAKE --exporter-args $FAKE
+        --solver-exe python --solver-args $FAKE --exporter-args $FAKE
 
 Twelve cases are planned from the three pilot points: each pilot at levels 1
 and 2 and one at level 4, the three pilots at half the solver increment, one
@@ -209,8 +213,8 @@ passing stamp this is refused with exit 2, naming the split and the reason;
 change a tolerance in `dataset.toml` and try it, then restore the file.
 `provenance.json` of a `train` case names the stamp it was generated against.
 
-    structbench-datagen run --sweep runs/rod --abaqus python --solver-args $FAKE --workers 2
-    structbench-datagen export --sweep runs/rod --abaqus python --exporter-args $FAKE
+    structbench-datagen run --sweep runs/rod --solver-exe python --solver-args $FAKE --workers 2
+    structbench-datagen export --sweep runs/rod --solver-exe python --exporter-args $FAKE
     structbench-datagen convert --sweep runs/rod
 
 `run` prints one line per case and a summary; each case folder gains the
@@ -265,32 +269,38 @@ stand-in options.
 
 ### `new` and `check`
 
-    structbench-datagen new <dir>
+    structbench-datagen new <dir> [--solver ID]
     structbench-datagen check <dir>
 
-`new` refuses a directory that is not empty. `check` runs every contract
-check that needs no solver: the tables and their types; the hooks; everything
+`new` copies the solver's template (Abaqus's unless `--solver` names another)
+and refuses a directory that is not empty. `check` runs every contract check
+that needs no solver: the tables and their types; the hooks; everything
 `generate` would refuse (case ids that break the solver's job-name rule, a
 parameter both fixed and sampled, an unknown region); a deck that is
-byte-stable, in a fresh interpreter with another hash seed too; mesh levels
-that nest; `qoi()` returning the declared names, on a one-frame case too; the
-`[declaration]` as `verify` will read it; and `[pilot]` entries that name
-something that exists (a fine case that is a pilot, an accepted gap that is a
-catalogue row, an accepted increment change on a pilot). `preflight` runs
-`check` first and refuses on any finding.
+byte-stable, in a fresh interpreter with another hash seed too; a mesh of the
+declared dimension, whose levels nest; `qoi()` returning the declared names, on
+a one-frame case too; the `[declaration]` as `verify` will read it; and
+`[pilot]` entries that name something that exists (a fine case that is a pilot,
+an accepted gap that is a catalogue row, an accepted increment change on a
+pilot). `preflight` runs `check` first and refuses on any finding.
 
-A definition names its solver. `check` accepts an admitted solver (Abaqus) or
-an experimental one, and says so for the second; the stages that read a
-definition (`preflight`, `generate`, `converge`, `archive`) run Abaqus only and
-refuse any other with exit code 2. How a further solver is contributed and
-admitted is in `CONTRIBUTING.md`, *Contributing a solver* (ADR-0079).
+A definition names its solver by the id it is registered under (ADR-0082). A
+solver that lacks a runner, a run-evidence reader, a converter or an archiver
+cannot generate data: `check` reports it and every stage refuses it with exit
+code 2 (LS-DYNA today, whose readers serve existing runs). An experimental
+solver runs every stage. `check` says that it is experimental, the sweep's
+provenance keeps that status, and the data card carries it even after the solver
+is admitted. How a further solver is contributed and admitted is in
+`CONTRIBUTING.md`, *Contributing a solver* (ADR-0079).
 
 ### `generate`
 
     structbench-datagen generate --dataset <dir> --work-root <runs>
         [--split NAME ...] [--force] [--dry-run] [--no-preflight]
 
-Writes each planned case's deck and provenance into `<runs>/<name>/`.
+Writes each planned case's deck and provenance into `<runs>/<name>/`, and
+`sweep.json` beside them, which names the solver, its status and the dimension.
+A sweep has one solver: a definition that names another is refused.
 `--dry-run` prints the count per split. A split that is not a probe is
 generated only against a passing stamp for the current definition (the gate,
 [below](#the-preflight)); `--no-preflight` generates anyway and records the
@@ -301,24 +311,29 @@ differs, never one whose case has run.
 
     structbench-datagen run --sweep <runs>/<name>
         [--split NAME ...] [--cases ID ...] [--limit N] [--workers 6]
-        [--timeout S] [--retry-failed] [--abaqus EXE] [--dry-run]
+        [--timeout S] [--retry-failed] [--solver-exe EXE] [--dry-run]
         [--min-free-gb GB] [--solver-args ARG ...]
 
 Runs the decks, `--workers` at a time, each job on one core. A case is done
 once its `run.json` exists; its status comes from the solver's own files, read
 by the reader `verify` uses, so "did it finish" has one answer everywhere. A
-second runner on the same sweep is refused by a lock. The budget is
-[below](#the-runners-budget).
+second runner on the same sweep is refused by a lock. On a timeout or Ctrl+C
+the solver's own terminate command runs first, then the job's processes are
+ended, then whatever the solver says a launch leaves behind is removed. The
+budget is [below](#the-runners-budget).
 
 ### `export` and `convert`
 
-    structbench-datagen export  --sweep <runs>/<name> [--cases ID ...] [--abaqus EXE]
+    structbench-datagen export  --sweep <runs>/<name> [--cases ID ...] [--solver-exe EXE]
     structbench-datagen convert --sweep <runs>/<name> [--split NAME ...] [--out DIR]
 
 An Abaqus database is readable only by Abaqus's own Python, so the path is two
 processes (ADR-0068): `export` hands the packaged exporter to `abaqus python`,
 which writes `<id>.npz` in the solver's units and labels; `convert` reads that
-and the deck and writes the canonical case in SI. A case that fails to convert
+and the deck and writes the canonical case in SI. A solver whose results
+Python reads directly has no `export` step: the command says so and exits 0, and
+`convert` reads the raw files and leaves `convert_receipt.json` in the case
+folder, with their hashes and the canonical file's. A case that fails to convert
 is reported with its reason and is never half-written.
 
 ### `verify`
@@ -344,15 +359,19 @@ the first one's provenance.
 ### `archive`
 
     structbench-datagen archive --sweep <runs>/<name> --dataset <dir> --data-root <tree>
-        [--split NAME ...] [--yes] [--prune-odb] [--blind-tag TAG] [--seed-frames N]
+        [--split NAME ...] [--yes] [--prune-raw] [--allow-experimental-prune]
+        [--blind-tag TAG] [--seed-frames N]
 
 Copies the verified cases into the data tree. Without `--yes` it prints the
 plan and writes nothing. Nothing is ever overwritten: a file already at its
-destination is skipped when identical, and a different one stops that case.
-The solver's printed files are copied with their licence lines removed, and
-`runner.log` is never copied. `[retention]` chooses which solver databases are
-kept; `--prune-odb --yes` then deletes the local ones that are not, only for
-archived cases whose export names that database's hash.
+destination is skipped when identical, and a different one stops that case. The
+solver's printed files are copied with their licence lines removed, and
+Abaqus's `runner.log` is never copied. `[retention]` chooses which solver
+databases are kept; `--prune-raw --yes` (`--prune-odb` is its older name) then
+deletes the local ones that are not, only for archived cases whose export names
+that database's hash. For a solver read directly, the conversion receipt has to
+name the raw files and the archived canonical file. An experimental solver's
+raw files are kept unless `--allow-experimental-prune` is given too.
 
 ### `card`
 
@@ -425,26 +444,28 @@ The design is `docs/plans/2026-09-27-abaqus-datagen-platform-design.md`.
 ## The preflight
 
     structbench-datagen preflight --dataset <dir> --work-root <runs>
-        [--abaqus EXE] [--workers N] [--timeout S] [--rejudge]
+        [--solver-exe EXE] [--workers N] [--timeout S] [--rejudge]
         [--solver-args ARG ...] [--exporter-args ARG ...]
 
 The preparation stage. It plans a case set from the `[pilot].split` points —
-every pilot at every `[levels].pilot` level except the finest (the
-`fine_cases` there too), the pilots at the production level with the solver
-increment scaled by each `increment_factors` entry, one pilot exported at
-`frame_factor` times the stored frame interval, and one conformance run with
-every energy term requested — and drives `run`, `export`, `convert`,
-`verify` and `converge` over it in `<runs>/<name>/preflight/`, a sweep of its
-own (case ids carry `-L<level>`, `-T<value>`, `-F`, `-E`). The pilots at the
-production level and the conformance run go first; if they do not complete
-or the ledger does not close, nothing more is launched. Ten steps turn the
-records into verdicts, in ADR-0066's vocabulary:
+every pilot at every `[levels].pilot` level except the finest (the `fine_cases`
+there too), the pilots at the production level with the solver increment scaled
+by each `increment_factors` entry, one pilot exported at `frame_factor` times
+the stored frame interval, and, for a solver whose conformance check needs a
+deck of its own, one conformance run (Abaqus: every energy term requested) —
+and drives `run`, `export`, `convert`, `verify` and `converge` over it in
+`<runs>/<name>/preflight/`, a sweep of its own (case ids carry `-L<level>`,
+`-T<value>`, `-F`, `-E`). The pilots at the production level and the
+conformance run go first (a solver without one is checked on the first pilot at
+the production level); if they do not complete or the ledger does not close,
+nothing more is launched. Ten steps turn the records into verdicts, in
+ADR-0066's vocabulary:
 
 | Step | Passes when |
 |---|---|
 | `deck_regression` | every preflight deck rebuilds byte for byte in a fresh interpreter, and each probe key (`refine`, `increment_key`, `frame_key`) changes the deck it is meant to change |
 | `feasibility` | every pilot completes at the production level (the `[limits]` and `feasible()` values are listed) |
-| `conformance` | every preflight deck asks for the evidence the instrument requires (`input_requests_required_evidence`, [the Abaqus requirement](datagen/abaqus-conformance.md#what-the-instrument-requires-of-an-abaqus-input)), judged on the decks before anything is written, so a deck that could never supply its evidence launches nothing (`fail`), nor does one the platform cannot tell about (`not_assessable`); and on the run with `*ENERGY OUTPUT, VARIABLE=ALL`, the ledger identity closes with the standard terms to 1e-5 and no other term is non-zero |
+| `conformance` | every preflight deck asks for the evidence the instrument requires (`input_requests_required_evidence`, [the Abaqus requirement](datagen/abaqus-conformance.md#what-the-instrument-requires-of-an-abaqus-input)), judged on the decks before anything is written, so a deck that could never supply its evidence launches nothing (`fail`), nor does one the platform cannot tell about (`not_assessable`); and on the checked run (for Abaqus, the one with `*ENERGY OUTPUT, VARIABLE=ALL`), the ledger identity closes with the standard terms to 1e-5, no other term is non-zero, and the solver's checker found nothing else wrong |
 | `space` | each quantity of interest at the production level is within its `[qoi].tolerance` of the value extrapolated from three levels, whose two refinement ratios may differ (with no observed order: `review` when the quantity moves across the levels by no more than its tolerance, which a person may accept in `[pilot].accepted_reviews` as `space.<name>` with a reason, and `fail` when it moves more; the field errors are reported for the maintainer to weigh) |
 | `increment` | each quantity of interest changes by less than its tolerance between the production increment and the scaled ones, except the changes the dataset accepts for one pilot and one quantity in `[pilot].accepted_increment`, each with its reason; and no energy row of those runs fails, which no acceptance covers (the summary names the rows the instrument could not assess) |
 | `frame` | every `1 / frame_factor`-th frame of the finer export predicts the frames between by linear interpolation to `frame_tolerance`, for every stored field except those `[pilot].frame_reported` names, each reported with its error and the dataset's reason (the common-instant agreement with the stored clock and the shortest rise time among the globals are reported too); at least one node field must be judged, or the step is `not_assessable` |
@@ -454,25 +475,26 @@ records into verdicts, in ADR-0066's vocabulary:
 | `verification` | no row of the instrument fails on any preflight case, except the rows named in `accepted_gaps`, which are listed with their verdicts |
 
 `report.md` and `stamp.json` are written beside the cases. The stamp
-(`preflight-stamp/1`) records the sha256 of both definition files and of the
-sibling modules `problem.py` imported, the StructBench version and commit,
-the date, every verdict with its numbers, the budget and the case ids. It
-passes when every step is `pass` or `not_applicable`, or is a `review` whose
-every key the dataset accepts in `[pilot].accepted_reviews`; an acceptance
-never rescues a `fail` or a `not_assessable`, and the stamp lists the accepted
-reviews with their reasons, the unaccepted ones, and the acceptances that
-never occurred. The increment changes a dataset accepts are listed the same
-way: `accepted_increment` (each entry with its measured change at every scaled
-increment, the tolerance and the reason), `unaccepted_increment` (the changes
-beyond tolerance that no entry names, which fail the step) and
-`unused_accepted_increment` (entries the runs do not exceed). A value that is not finite never passes: it makes the step
-`not_assessable` (or, in the solver's energy history, `fail`). **`generate` refuses a split that is not a probe
-unless a passing stamp exists for the current `dataset.toml`, `problem.py`
-and siblings**; `--no-preflight` generates anyway and writes
-`"preflight": {"skipped": true}` into every such case's provenance, where a
-stamp is otherwise recorded by its hash and date. Probe splits are never
-gated. Because the preflight evaluates `qoi()` on every prefix of a
-trajectory, `qoi()` must accept a one-frame case; `check` exercises that.
+(`preflight-stamp/1`) records the solver and its status, the sha256 of both
+definition files and of the sibling modules `problem.py` imported, the
+StructBench version and commit, the date, every verdict with its numbers, the
+budget and the case ids. It passes when every step is `pass` or
+`not_applicable`, or is a `review` whose every key the dataset accepts in
+`[pilot].accepted_reviews`; an acceptance never rescues a `fail` or a
+`not_assessable`, and the stamp lists the accepted reviews with their reasons,
+the unaccepted ones, and the acceptances that never occurred. The increment
+changes a dataset accepts are listed the same way: `accepted_increment` (each
+entry with its measured change at every scaled increment, the tolerance and the
+reason), `unaccepted_increment` (the changes beyond tolerance that no entry
+names, which fail the step) and `unused_accepted_increment` (entries the runs
+do not exceed). A value that is not finite never passes: it makes the step
+`not_assessable` (or, in the solver's energy history, `fail`). **`generate`
+refuses a split that is not a probe unless a passing stamp exists for the
+current `dataset.toml`, `problem.py` and siblings**; `--no-preflight` generates
+anyway and writes `"preflight": {"skipped": true}` into every such case's
+provenance, where a stamp is otherwise recorded by its hash and date. Probe
+splits are never gated. Because the preflight evaluates `qoi()` on every prefix
+of a trajectory, `qoi()` must accept a one-frame case; `check` exercises that.
 
 When only the judging changed — a tolerance, `frame_reported`,
 `accepted_reviews`, `accepted_increment`, `qoi()`, the declaration, or the

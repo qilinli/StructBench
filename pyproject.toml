@@ -46,9 +46,7 @@ where = ["src"]
 [tool.setuptools.package-data]
 structbench = [
     "py.typed",
-    "datagen/examples/abaqus_conformance/*",
-    "datagen/examples/abaqus_cyclic_element/*",
-    "datagen/examples/abaqus_drop_mass/*",
+    "datagen/examples/*/*",
     "validation/references/*",
 ]
 

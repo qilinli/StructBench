@@ -82,7 +82,8 @@ positive claim, used to fail a contributor.
    package requires Python `>=3.12`; the Abaqus scripting interpreter is
    3.10.5. An `.odb` is readable only through that interpreter, whereas
    `lasso-python` reads a d3plot with no LS-DYNA installed. So an
-   Abaqus-side exporter (`structbench/datagen/abaqus/odb_export.py`, package
+   Abaqus-side exporter (`structbench/solvers/abaqus/odb_export.py`
+   (moved 2026-12-28; was `structbench/datagen/abaqus/odb_export.py`), package
    data handed to `abaqus python`; it was under `data_generation/abaqus/`
    until ADR-0071) writes a neutral intermediate, and the package adapter
    reads only that. `odbAccess` must
@@ -152,7 +153,8 @@ positive claim, used to fail a contributor.
 
 - A second solver can be added without touching `benchmarks/`, `models/` or
   `eval/` — ADR-0010's stated consequence, now exercised rather than assumed.
-- `core/io/lsdyna_run.py` is no longer "the single extractor"; ADR-0066
+- `solvers/lsdyna/_run.py` (moved 2026-12-28; was `core/io/lsdyna_run.py`)
+  is no longer "the single extractor"; ADR-0066
   clause 3 gains a dated note. LS-DYNA vocabulary still stays inside
   `core/io/lsdyna*.py`, and Abaqus vocabulary will stay inside
   `core/io/abaqus*.py`.

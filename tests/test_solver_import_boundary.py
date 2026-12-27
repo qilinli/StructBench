@@ -4,6 +4,9 @@
 import the package itself, and only deck writers for a dataset's ``problem.py``
 are reached by name. Nothing outside ``datagen`` imports ``datagen``.
 
+No solver's parser lives in ``core.io``, where ``core`` would re-export it, and no
+solver finds ``datagen`` by its name in a string, as ``importlib.resources`` would.
+
 The package-level guards beside this file see ``structbench.<package>`` only;
 these rules need the full dotted name, so the module has its own resolver.
 """
@@ -22,6 +25,11 @@ _DECK_SHIM = "datagen/abaqus/deck.py"
 _PROBLEM = re.compile(r"datagen/examples/[^/]+/problem\.py")
 _DECK = re.compile(r"structbench\.solvers\.[a-z0-9]+\.deck")
 _NEVER_IN_SOLVERS = {"torch", "torch_geometric", "scipy"}
+#: Where the parsers were before ``solvers/`` (ADR-0082).
+_OLD_PARSERS = {
+    f"structbench.core.io.{name}"
+    for name in ("abaqus", "abaqus_run", "lsdyna", "lsdyna_run")
+}
 
 
 def _is_module(name: str, src: pathlib.Path) -> bool:
@@ -50,6 +58,8 @@ def _under(name: str, package: str) -> bool:
 
 def _allowed(where: str, target: str) -> bool:
     """Whether ``where``, a path under ``structbench/``, may import ``target``."""
+    if any(_under(target, old) for old in _OLD_PARSERS):
+        return False
     if where.startswith("solvers/"):
         if _under(target, "structbench"):
             return _under(target, "structbench.core") or _under(
@@ -84,12 +94,32 @@ def _offenders(src: pathlib.Path) -> set[tuple[str, str]]:
             for node in tree.body:
                 if "odbAccess" in _imports(node, package, src):
                     found.add((where, "odbAccess"))
+            for node in ast.walk(tree):
+                if isinstance(node, ast.Constant) and "structbench.datagen" in str(
+                    node.value
+                ):
+                    found.add((where, "structbench.datagen"))
     return found
 
 
 def test_the_package_keeps_the_solver_boundary() -> None:
     assert (_SRC / "structbench" / "solvers").is_dir(), "run pytest from the repo root"
     assert _offenders(_SRC) == set()
+
+
+def test_no_solvers_parser_is_left_in_core() -> None:
+    io = _SRC / "structbench" / "core" / "io"
+    assert (io / "hdf5.py").is_file(), "run pytest from the repo root"
+    left = {name for name in _OLD_PARSERS if _is_module(name, _SRC)}
+    assert left == set()
+    import structbench.core as core
+
+    named = {
+        name
+        for name in core.__all__
+        if "structbench.solvers" in str(getattr(getattr(core, name), "__module__", ""))
+    }
+    assert named == set()
 
 
 @pytest.fixture
@@ -138,6 +168,17 @@ def test_an_allowed_import_passes(tree: pathlib.Path, where: str, code: str) -> 
         ("solvers/abaqus/runner.py", "from scipy.stats import qmc", "scipy.stats"),
         ("solvers/abaqus/runner.py", "import odbAccess", "odbAccess"),
         ("solvers/abaqus/runner.py", "from ... import datagen", "structbench.datagen"),
+        (
+            "solvers/abaqus/exporter.py",
+            "from importlib import resources\n"
+            "HERE = resources.files('structbench.datagen.abaqus')",
+            "structbench.datagen",
+        ),
+        (
+            "core/io/evidence.py",
+            "import structbench.core.io.lsdyna_run",
+            "structbench.core.io.lsdyna_run",
+        ),
         (
             "solvers/abaqus/runner.py",
             "from structbench.verification import measures",

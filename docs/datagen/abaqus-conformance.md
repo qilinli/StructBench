@@ -135,7 +135,7 @@ Two consequences for the readers:
   not:** in every run of a 2026-09-24 sweep it differed from frame N's, by up
   to 64 % of frame N's largest magnitude, sign changes included. Why is not
   established. Consumers must expect that frame; the canonical adapter keeps
-  frame N (`core/io/abaqus.py`).
+  frame N (`solvers/abaqus/_adapter.py`).
 - **Field data are float32 under `double=both`** (npz dtypes; manifest
   precision `DOUBLE_PRECISION`). The analysis runs in double precision; the
   stored fields do not.
@@ -167,7 +167,7 @@ Two consequences for the readers:
     exercised.
 
   So a ledger needs `ALLPW` requested (see `abaqus_ledger` in
-  `core/io/abaqus.py`, which maps contact = `ALLFD − ALLPW`). Without it the
+  `solvers/abaqus/_adapter.py`, which maps contact = `ALLFD − ALLPW`). Without it the
   balance rows cannot be measured.
   Since 2026-09-25 the shared deck writer requests it (`deck.ENERGY_TERMS`).
 - **Reaction (E7, partly).** `*Node Output` of `RF2` on the rigid body's
@@ -390,7 +390,7 @@ Established from the conformance exports:
   exporter.
 
 Then the pipeline's `verify` stage reads the three text files of every case
-through `structbench.core.io.abaqus_run.read_abaqus_run_evidence`
+through `structbench.solvers.abaqus.read_abaqus_run_evidence`
 (`structbench.datagen.collect`), measures the canonical cases against the
 dataset's `[declaration]`, judges the record and writes `run_evidence.json`,
 `measurements.json` and `report.md` into `<sweep>/datacheck/` — the same

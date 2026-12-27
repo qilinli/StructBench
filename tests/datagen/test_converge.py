@@ -4,7 +4,7 @@ import json
 
 import numpy as np
 import pytest
-from conftest import MINIMAL_TOML, write_definition
+from _datagen_fixtures import MINIMAL_TOML, write_definition
 
 pytest.importorskip("scipy")
 
@@ -104,6 +104,7 @@ class Sweep:
         **case_kw,
     ):
         prov = {
+            "format": "abaqus-provenance/3",
             "case_id": case_id,
             "split": split,
             "variant": None,

@@ -8,6 +8,7 @@ import sys
 from pathlib import Path
 
 import pytest
+from _datagen_fixtures import ABAQUS, REGISTRY
 
 pytest.importorskip("scipy")
 
@@ -47,7 +48,7 @@ def test_accepted_increment_defaults_to_empty_and_carries_its_reasons(tmp_path):
         "whose timing the increment moves",
         "ACX-pilot-0001.face_radius": "never needed",
     }
-    assert template.check_definition(ds) == []
+    assert template.check_definition(ds, registry=REGISTRY) == []
 
 
 @pytest.mark.parametrize(
@@ -75,7 +76,7 @@ def test_check_refuses_a_case_that_is_not_a_pilot(tmp_path):
         (ds / "dataset.toml").write_bytes(
             toml.replace(_GAPS, f"{_GAPS}\n{line}").encode("utf-8")
         )
-        (finding,) = template.check_definition(ds)
+        (finding,) = template.check_definition(ds, registry=REGISTRY)
         assert "accepted_increment" in finding and "not a pilot case" in finding
         (ds / "dataset.toml").write_bytes(toml.encode("utf-8"))
 
@@ -89,7 +90,7 @@ def _increment(tmp_path, changes, declared=ACCEPTED):
     if declared:
         _edit(ds, _GAPS, f"{_GAPS}\n{declared}", "accepted")
     defn = definition.load_definition(ds)
-    specs = preflight.preflight_cases(defn)
+    specs = preflight.preflight_cases(defn, ABAQUS)
     qois: dict[str, dict[str, float]] = {}
     for s in preflight.by_role(specs, "level") + preflight.by_role(specs, "increment"):
         plain = f"ACX-pilot-{s.index:04d}"
@@ -159,6 +160,7 @@ def test_the_stamp_and_the_report_list_accepted_unaccepted_and_unused(tmp_path):
     ds, defn, specs, step = _increment(tmp_path, changes)
     stamp = preflight.stamp_record(
         defn,
+        ABAQUS,
         ds,
         [step],
         specs,
@@ -191,7 +193,7 @@ def test_an_unequal_ladder_passes_the_space_step_with_the_manufactured_order(
     1, 2, 6 are in ratios 2 and 3."""
     ds, work = _dataset(tmp_path), tmp_path / "work"
     _edit(ds, 'pilot = ["1", "2", "4"]', 'pilot = ["1", "2", "6"]', "ladder")
-    assert template.check_definition(ds) == []
+    assert template.check_definition(ds, registry=REGISTRY) == []
     assert _preflight(ds, work) == 0
     stamp = _stamp(work)
     space = stamp["steps"]["space"]

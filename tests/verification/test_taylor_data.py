@@ -19,7 +19,7 @@ import pytest
 
 from structbench.benchmarks import get_benchmark
 from structbench.cli.datacheck import measure_dataset
-from structbench.core import read_input_facts, read_run_evidence
+from structbench.solvers.lsdyna import read_input_facts, read_run_evidence
 from structbench.verification import Verdict
 from structbench.verification.criteria import judge
 from structbench.verification.measures import measure_case

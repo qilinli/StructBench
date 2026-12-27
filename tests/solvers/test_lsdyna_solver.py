@@ -19,10 +19,9 @@ from structbench.core import (
     Nodes,
     Provenance,
 )
-from structbench.core.io import lsdyna_run
 from structbench.solvers import default_registry
+from structbench.solvers.lsdyna import _run, lsdyna_solver
 from structbench.solvers.lsdyna import converter as converter_module
-from structbench.solvers.lsdyna import lsdyna_solver
 
 # --- the registry -------------------------------------------------------------
 
@@ -143,10 +142,10 @@ def test_an_under_integrated_part_must_compute_its_modes_energy() -> None:
     """No deck reaches this rule yet: the reader leaves ``under_integrated`` unset."""
     solid = _facts(_BOTH, _NO_TERMS, part=_SOLID_PART)
     assert [p.under_integrated for p in solid.parts] == [None]
-    audit = lsdyna_run._request_audit(
+    audit = _run._request_audit(
         frozenset({"under_integrated"}),
-        solid.databases_requested,
-        solid.energy_terms_computed,
+        frozenset({"DATABASE_GLSTAT", "DATABASE_MATSUM"}),
+        frozenset(),
     )
     assert audit == EvidenceRequestAudit.checked(
         missing={"control_energy:zero_energy_mode"}, n_required=3

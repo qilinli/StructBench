@@ -18,7 +18,7 @@ from pathlib import Path
 from types import ModuleType
 from typing import Any
 
-from structbench.core import Solver, SolverRegistry
+from structbench.core import Solver, SolverRegistry, is_canonical_solver_id
 from structbench.core.definition_module import (
     DefinitionModuleError,
     file_sha256,
@@ -29,14 +29,6 @@ from structbench.datagen import sampling
 
 DEFINITION_FILE = "dataset.toml"
 PROBLEM_FILE = "problem.py"
-#: The admitted solvers (ADR-0068, ADR-0079).
-SOLVERS = ("abaqus",)
-#: Solvers whose code is merged and whose admission is pending (ADR-0079): a
-#: definition may name one, and its data is not a benchmark's reference data.
-EXPERIMENTAL_SOLVERS: tuple[str, ...] = ()
-#: The solvers the stages after ``check`` have code for. How those stages come
-#: to choose a solver's code is not decided (ADR-0079 clause 7).
-STAGE_SOLVERS = ("abaqus",)
 #: What a mesh is: a 2D model, whose element fields the convergence engine
 #: restricts with the volume weights of that name, or a 3D one.
 SYMMETRIES = ("axisymmetric", "planar", "3d")
@@ -427,7 +419,7 @@ def load_definition(
     """Parse and validate ``<dataset_dir>/dataset.toml``.
 
     ``[dataset].solver`` must be the canonical id of a solver in ``registry``;
-    without one, it must be in ``SOLVERS`` or ``EXPERIMENTAL_SOLVERS``.
+    without one, only the form of the id is checked.
     """
     path = dataset_dir / DEFINITION_FILE
     if not path.is_file():
@@ -446,9 +438,15 @@ def load_definition(
     except ValueError as exc:
         raise DefinitionError(f"dataset.units: {exc}") from exc
     solver = _field(dataset, "dataset", "solver", str)
-    known = SOLVERS + EXPERIMENTAL_SOLVERS if registry is None else registry.names()
-    if solver not in known:
-        raise DefinitionError(f"dataset.solver: {solver!r} is not one of {known}")
+    if registry is not None and registry.get_exact(solver) is None:
+        raise DefinitionError(
+            f"dataset.solver: {solver!r} is not one of {registry.names()}"
+        )
+    if not is_canonical_solver_id(solver):
+        raise DefinitionError(
+            f"dataset.solver: {solver!r} is not a solver id (lower-case letters and "
+            "digits)"
+        )
     _table(raw, "declaration")  # its contents are validated by declared_from_toml
 
     fixed = dict(_table(raw, "fixed")) if "fixed" in raw else {}
@@ -619,35 +617,39 @@ def siblings_sha256(dataset_dir: Path, problem: ModuleType) -> str:
     return digest.hexdigest()
 
 
-def experimental_notice(solver: str | Solver) -> str | None:
-    """One line saying a solver is experimental, or None when it is admitted.
+def weights_text(symmetry: str) -> str:
+    """How the convergence engine weighs element fields on a mesh of ``symmetry``."""
+    if symmetry == "3d":
+        return "3D mesh, element fields not compared across levels"
+    return f"{symmetry} volume weights"
 
-    A ``Solver`` states its own status; a bare id is looked up in
-    ``EXPERIMENTAL_SOLVERS``.
-    """
-    if isinstance(solver, Solver):
-        name, experimental = solver.name, solver.status == "experimental"
-    else:
-        name, experimental = solver, solver in EXPERIMENTAL_SOLVERS
-    if not experimental:
+
+def experimental_notice(solver: Solver) -> str | None:
+    """One line saying a solver is experimental, or None when it is admitted."""
+    if solver.status != "experimental":
         return None
     return (
-        f"solver {name!r} is experimental (ADR-0079): data generated with it "
+        f"solver {solver.name!r} is experimental (ADR-0079): data generated with it "
         "is not a benchmark's reference data until the solver is admitted"
     )
 
 
-def require_stage_solver(solver: str, stage: str) -> None:
-    """Refuse a definition whose solver the stages after ``check`` cannot run.
+def require_datagen_solver(solver: Solver, stage: str) -> Solver:
+    """``solver``, when it has every capability the stages run on.
+
+    An experimental solver passes: its data is marked, not refused (ADR-0082).
 
     Raises
     ------
     DefinitionError
-        When ``stage`` has no code for ``solver``.
+        When ``solver`` cannot be run, read back, converted or archived.
     """
-    if solver not in STAGE_SOLVERS:
-        raise DefinitionError(
-            f"dataset.solver: {stage} has no code for {solver!r} (it runs "
-            f"{', '.join(STAGE_SOLVERS)}); a run of another solver is launched "
-            "outside the stages and converted by its reader (ADR-0079)"
-        )
+    if solver.supports_datagen:
+        return solver
+    slots = ("runner", "evidence_reader", "converter", "archiver")
+    lacking = ", ".join(slot for slot in slots if getattr(solver, slot) is None)
+    raise DefinitionError(
+        f"solver {solver.name!r}: {stage} has no code for it (it has no {lacking}); "
+        "a run of this solver is launched outside the stages and converted by its "
+        "reader (ADR-0079)"
+    )

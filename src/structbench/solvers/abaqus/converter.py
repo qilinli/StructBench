@@ -6,7 +6,8 @@ from dataclasses import dataclass
 from pathlib import Path
 
 from structbench.core import Case
-from structbench.core.io.abaqus import abaqus_export_to_case
+
+from ._adapter import abaqus_export_to_case
 
 
 @dataclass(frozen=True)

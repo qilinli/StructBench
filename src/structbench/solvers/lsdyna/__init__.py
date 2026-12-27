@@ -4,11 +4,18 @@ from __future__ import annotations
 
 from structbench.core import Solver
 
+from ._adapter import lsdyna_to_case
+from ._run import read_input_facts, read_run_evidence
 from .converter import LsDynaCaseConverter
 from .evidence import LsDynaRunEvidenceReader
 from .input import LsDynaInputReader
 
-__all__ = ["lsdyna_solver"]
+__all__ = [
+    "lsdyna_solver",
+    "lsdyna_to_case",
+    "read_input_facts",
+    "read_run_evidence",
+]
 
 
 def lsdyna_solver() -> Solver:

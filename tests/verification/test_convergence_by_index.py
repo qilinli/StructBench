@@ -19,12 +19,12 @@ from structbench.core import (  # noqa: E402
     Nodes,
     Response,
 )
-from structbench.datagen.abaqus import deck  # noqa: E402
+from structbench.datagen.mesh import structured_quad_mesh  # noqa: E402
 from structbench.verification import convergence as cv  # noqa: E402
 
 
 def grid(nx, ny):
-    g = deck.structured_quad_mesh(nx, ny, 0.0, 2.0, 0.0, 3.0)
+    g = structured_quad_mesh(nx, ny, 0.0, 2.0, 0.0, 3.0)
     return g.coords.copy(), g.connectivity - 1
 
 
