@@ -18,7 +18,7 @@ strict-SI canonical case. It decides four things the export leaves open:
    uniform. What remains is the solver's single-precision record of
    ``t0 + i * interval``; the case and the ledger carry that clock itself,
    the interval read as the shortest decimal number the record is
-   consistent with (``_uniform_clock``), so the canonical time axis is
+   consistent with (``reconstruct_uniform_clock``), so the canonical time axis is
    strictly uniform (ADR-0012, amended 2026-10-01; ADR-0073 D13).
 2. **A rigid body's reference node.** It carries no field output, so it is
    left out of ``Nodes``. Each ``RF<k>`` it writes to the history becomes the
@@ -54,7 +54,14 @@ from numpy.typing import NDArray
 
 from ..evidence import EnergyLedger
 from ..schema import Case, ElementBlock, Material, Metadata, Nodes, Provenance, Response
+from ..units import unit_factors
 from ..validation import validate
+from ._common import (
+    map_label_positions,
+    pad_voigt_2d,
+    reconstruct_uniform_clock,
+    trim_off_interval_end_frame,
+)
 from .abaqus_run import (
     CONTACT_OUTPUTS,
     ENERGY_LEDGER_TERMS,
@@ -62,7 +69,6 @@ from .abaqus_run import (
     POINT_ELEMENTS,
     read_abaqus_input_facts,
 )
-from .lsdyna import unit_factors
 
 __all__ = [
     "ABAQUS_NPZ_FORMAT",
@@ -208,8 +214,12 @@ def read_abaqus_export(npz_path: str | Path) -> AbaqusExport:
                 )
             arrays[key] = data[:-1]
         time = time[:-1]
-    time = _drop_off_interval_end_frame(npz_path, time, arrays, series)
-    clock = _uniform_clock(time)
+    n_keep = trim_off_interval_end_frame(time, str(npz_path))
+    if n_keep < len(time):
+        for key in series:
+            arrays[key] = arrays[key][:n_keep]
+        time = time[:n_keep]
+    clock = reconstruct_uniform_clock(time)
     for key in series:
         if key.startswith(f"history/{step}/"):
             if not np.array_equal(arrays[key][:, 0], time):
@@ -221,98 +231,6 @@ def read_abaqus_export(npz_path: str | Path) -> AbaqusExport:
             clocked[:, 0] = clock
             arrays[key] = clocked
     return AbaqusExport(manifest, step, clock, arrays)
-
-
-#: Tolerance on a frame interval, relative to the interval itself. Abaqus
-#: writes a frame's time in single precision, whatever the export stores it
-#: as, so four single-precision ulps at the largest time are added on top.
-_INTERVAL_RTOL = 1e-5
-
-
-def _drop_off_interval_end_frame(
-    npz_path: str | Path,
-    time: NDArray[Any],
-    arrays: dict[str, Any],
-    series: list[str],
-) -> NDArray[Any]:
-    """Drop a terminal frame written off the sampling interval; refuse the rest.
-
-    The canonical time axis of pipeline-generated data is strictly uniform
-    (ADR-0012, amended 2026-10-01). Abaqus writes a field frame at the step's
-    end time, which lands off the interval when the step time is not a
-    multiple of it; with at least three frames and interior intervals that
-    agree, a final interval that differs drops the final frame from every
-    series. Interior intervals that disagree are refused by name. The frame
-    times come from the ODB in single precision, so multiples of the interval
-    carry rounding of a few single-precision ulps (3e-11 s at 0.4 ms on a 1 us
-    clock); the tolerance allows for it.
-    """
-    if len(time) < 3:
-        return time
-    dt = np.diff(time.astype(np.float64))
-    step = float(np.median(dt[:-1]))
-    tol = _INTERVAL_RTOL * abs(step) + 4.0 * float(
-        np.spacing(np.float32(np.abs(time).max()))
-    )
-    if np.any(np.abs(dt[:-1] - step) > tol):
-        raise ValueError(
-            f"{npz_path}: frame times are not uniform (intervals "
-            f"{dt[:-1].min():.6g} to {dt[:-1].max():.6g}); the canonical time "
-            "axis must be (ADR-0012)"
-        )
-    if abs(dt[-1] - step) <= tol:
-        return time
-    for key in series:
-        arrays[key] = arrays[key][:-1]
-    return time[:-1]
-
-
-#: Significant decimal digits tried for the frame interval, fewest first.
-_INTERVAL_DIGITS = range(1, 10)
-
-
-def _uniform_clock(time: NDArray[Any]) -> NDArray[np.float64]:
-    """The strictly uniform clock the frames record (ADR-0073 D13).
-
-    Abaqus writes frame times in single precision, so an export's times are
-    the rounded record of ``t0 + i * interval``. The interval is estimated
-    from the span and taken as the shortest decimal number consistent with
-    that record (the estimate is off by at most one single-precision ulp of
-    the largest time over the span); the axis is its exact multiples from
-    the first frame's time. The history series are put on the same clock by
-    the caller, since the solver samples them at the frames.
-    """
-    t = time.astype(np.float64)
-    if len(t) < 2:
-        return t
-    n = len(t) - 1
-    estimate = (float(t[-1]) - float(t[0])) / n
-    slack = float(np.spacing(np.float32(np.abs(t).max()))) / n
-    interval = estimate
-    for digits in _INTERVAL_DIGITS:
-        candidate = float(f"{estimate:.{digits}g}")
-        if abs(candidate - estimate) <= slack:
-            interval = candidate
-            break
-    return float(t[0]) + np.arange(len(t), dtype=np.float64) * interval
-
-
-def _positions(
-    labels: NDArray[Any], among: NDArray[Any], what: str
-) -> NDArray[np.int64]:
-    """0-based positions of ``labels`` in ``among``; raises on a missing label.
-
-    A label ``among`` holds twice is refused: keeping either copy would pick
-    one value for an entity that has two.
-    """
-    lookup = {int(label): i for i, label in enumerate(among)}
-    if len(lookup) != len(among):
-        raise ValueError(f"{what} labels repeat; one value per {what} is expected")
-    try:
-        flat = [lookup[int(label)] for label in labels.ravel()]
-    except KeyError as exc:
-        raise ValueError(f"{what} label {exc.args[0]} is not in the kept set") from None
-    return np.asarray(flat, dtype=np.int64).reshape(labels.shape)
 
 
 def _clocked(export: AbaqusExport, key: str) -> NDArray[np.float64]:
@@ -384,7 +302,8 @@ def abaqus_export_to_case(
     # reference node (decision 2).
     field_nodes = a[f"field/{step}/U/{inst}/node_labels"]
     mesh_nodes, xyz = a[f"mesh/{inst}/node_labels"], a[f"mesh/{inst}/node_coords"]
-    _positions(field_nodes, mesh_nodes, "field node")  # every field node is meshed
+    # Raises unless every field node is meshed.
+    map_label_positions(field_nodes, mesh_nodes, "field node")
     keep = np.isin(mesh_nodes, field_nodes)
     node_id, xyz = mesh_nodes[keep].astype(np.int64), xyz[keep]
     if np.any(xyz[:, dimension:] != 0):
@@ -399,7 +318,7 @@ def abaqus_export_to_case(
             f"{len(facts.parts)} parts in the deck; one is supported"
         )
     element_id = a[f"mesh/{inst}/elements/{etype}/labels"].astype(np.int64)
-    connectivity = _positions(
+    connectivity = map_label_positions(
         a[f"mesh/{inst}/elements/{etype}/connectivity"], node_id, "node"
     )
     part_id = np.full(element_id.shape, facts.parts[0].part_id, dtype=np.int64)
@@ -409,7 +328,9 @@ def abaqus_export_to_case(
     for name, (canonical, unit) in _NODE_FIELDS.items():
         key = f"field/{step}/{name}/{inst}"
         if f"{key}/data" in a:
-            order = _positions(node_id, a[f"{key}/node_labels"], f"{name} node")
+            order = map_label_positions(
+                node_id, a[f"{key}/node_labels"], f"{name} node"
+            )
             node[canonical] = (a[f"{key}/data"][:, order, :] * f[unit]).astype(
                 np.float32
             )
@@ -430,7 +351,9 @@ def abaqus_export_to_case(
             raise NotImplementedError(
                 f"{name}: not one integration point per element ({position})"
             )
-        order = _positions(element_id, a[f"{key}/element_labels"], f"{name} element")
+        order = map_label_positions(
+            element_id, a[f"{key}/element_labels"], f"{name} element"
+        )
         data = a[f"{key}/data"][:, order, :]
         if name == "PEEQ":
             element["effective_plastic_strain"] = data[..., 0].astype(np.float32)
@@ -439,11 +362,7 @@ def abaqus_export_to_case(
         labels = fields.get(key, {}).get("component_labels") or layout
         if labels != layout or data.shape[-1] != 4:
             raise NotImplementedError(f"{canonical} components {labels}")
-        zero = np.zeros(data.shape[:-1], dtype=data.dtype)
-        voigt = np.stack(
-            [data[..., 0], data[..., 1], data[..., 2], data[..., 3], zero, zero], -1
-        )
-        element[canonical] = (voigt * f["stress"]).astype(np.float32)
+        element[canonical] = (pad_voigt_2d(data) * f["stress"]).astype(np.float32)
 
     globals_: dict[str, NDArray[np.float32]] = {}
     meshed = {int(n) for n in node_id}

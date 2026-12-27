@@ -15,7 +15,7 @@ from __future__ import annotations
 
 import math
 import re
-from collections.abc import Mapping
+from collections.abc import Iterable, Mapping
 from dataclasses import dataclass
 from enum import StrEnum
 from types import MappingProxyType
@@ -31,6 +31,8 @@ __all__ = [
     "CardDiscretisation",
     "Discretisation",
     "EvidenceItem",
+    "EvidenceRequestAudit",
+    "InitialStateFacts",
     "InputFacts",
     "MaterialInput",
     "PartTraits",
@@ -45,6 +47,9 @@ __all__ = [
 #: followed by ``:``-separated identifiers (a keyword name, a material id).
 _TOKEN = re.compile(r"^[a-z][a-z0-9_]*(:[A-Za-z0-9_.+-]+)*$")
 _UNIT_SYSTEM = re.compile(r"^[a-z]+-[a-z]+-[a-z]+$")
+#: What ``verification.results.Measurement.detail`` accepts, so a missing-request
+#: token can be reported there as it stands.
+_DETAIL_TOKEN = re.compile(r"^[a-z0-9_:.+-]{1,64}$")
 
 
 class EvidenceItem(StrEnum):
@@ -195,6 +200,94 @@ class RigidPlane:
 
 
 @dataclass(frozen=True)
+class EvidenceRequestAudit:
+    """Whether the input asks for the output the run evidence needs (E1).
+
+    The solver's own reader makes the audit, so ``structbench.verification``
+    needs no solver's output vocabulary to report it.
+
+    Parameters
+    ----------
+    status : {"checked", "unassessed_input", "unsupported"}
+        ``"unassessed_input"``: part of the input is hidden from the reader or
+        could not be parsed. ``"unsupported"``: the reader has no audit for
+        this kind of analysis. Neither carries tokens or counts.
+    missing : frozenset of str
+        Required requests the input does not make, as lower-case tokens.
+    n_required : int
+        How many requests were looked for.
+    n_unconfirmed : int
+        Requests present whose effect the reader could not establish.
+    """
+
+    status: Literal["checked", "unassessed_input", "unsupported"]
+    missing: frozenset[str] = frozenset()
+    n_required: int = 0
+    n_unconfirmed: int = 0
+
+    def __post_init__(self) -> None:
+        if self.status != "checked":
+            if self.missing or self.n_required != 0 or self.n_unconfirmed != 0:
+                raise ValueError(
+                    f"status={self.status!r} must not carry missing tokens or counts"
+                )
+            return
+        if self.n_required < 0 or self.n_unconfirmed < 0:
+            raise ValueError("n_required and n_unconfirmed must be >= 0")
+        if len(self.missing) + self.n_unconfirmed > self.n_required:
+            raise ValueError("len(missing) + n_unconfirmed cannot exceed n_required")
+        for token in self.missing:
+            if not _DETAIL_TOKEN.fullmatch(token):
+                raise ValueError(
+                    f"missing request token must be a detail token, got {token!r}"
+                )
+
+    @classmethod
+    def unsupported(cls) -> EvidenceRequestAudit:
+        return cls(status="unsupported")
+
+    @classmethod
+    def unassessed_input(cls) -> EvidenceRequestAudit:
+        return cls(status="unassessed_input")
+
+    @classmethod
+    def checked(
+        cls,
+        *,
+        missing: Iterable[str] = (),
+        n_required: int,
+        n_unconfirmed: int = 0,
+    ) -> EvidenceRequestAudit:
+        return cls(
+            status="checked",
+            missing=frozenset(missing),
+            n_required=n_required,
+            n_unconfirmed=n_unconfirmed,
+        )
+
+
+@dataclass(frozen=True)
+class InitialStateFacts:
+    """The initial conditions the input states (E1), in SI.
+
+    For either field ``()`` means the input states none of that kind, and
+    ``None`` means the reader looks for them but this input hid or broke them,
+    which is the contributor's gap. A reader that does not look at all leaves
+    ``InputFacts.initial_state`` itself ``None``, which is the platform's.
+
+    Parameters
+    ----------
+    velocity : tuple of (frozenset of int, int, float), or None
+        (node ids, 1-based degree of freedom, velocity [m/s]).
+    hardening : tuple of (int, float), or None
+        (element id, equivalent plastic strain [-]).
+    """
+
+    velocity: tuple[tuple[frozenset[int], int, float], ...] | None = ()
+    hardening: tuple[tuple[int, float], ...] | None = ()
+
+
+@dataclass(frozen=True)
 class InputFacts:
     """What the solver input establishes about a run (evidence item E1).
 
@@ -255,6 +348,11 @@ class InputFacts:
     initial_hardening : tuple of (int, float), or None
         ``*INITIAL CONDITIONS, TYPE=HARDENING`` rows as (element id,
         equivalent plastic strain [-]); ``()`` and ``None`` as above.
+    evidence_request_audit : EvidenceRequestAudit or None
+        The reader's audit of the output requests; ``None`` when the reader
+        makes none.
+    initial_state : InitialStateFacts or None
+        ``None`` when the reader does not read initial conditions.
     """
 
     parts: tuple[PartTraits, ...]
@@ -280,6 +378,8 @@ class InputFacts:
     initial_velocity: tuple[tuple[frozenset[int], int, float], ...] | None = None
     #: E1: `*INITIAL CONDITIONS, TYPE=HARDENING` as (element id, plastic strain).
     initial_hardening: tuple[tuple[int, float], ...] | None = None
+    evidence_request_audit: EvidenceRequestAudit | None = None
+    initial_state: InitialStateFacts | None = None
 
     def __post_init__(self) -> None:
         for token in self.unparsable | self.other_termination_criteria:
