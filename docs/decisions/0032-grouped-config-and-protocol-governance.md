@@ -197,7 +197,7 @@ entering the repository (CORRECTIONS 2026-08-12). The protocol checks of
 §3 run for it as for a registered benchmark. Design:
 `docs/plans/2026-11-06-benchmark-by-path-design.md`.
 
-**Note (2026-12-28; proposed) — `benchmarks/` may depend on `eval/`.**
+**Note (2026-12-28; accepted by the maintainer in session, 2026-12-28) — `benchmarks/` may depend on `eval/`.**
 
 *Your call:* the dependency this record introduced is accepted as the
 package's layering, instead of moving the types it uses down into `core/`.
