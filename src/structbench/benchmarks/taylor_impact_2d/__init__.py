@@ -224,7 +224,7 @@ RESULTS: tuple[BaselineResult, ...] = (
             "https://arxiv.org/abs/2402.02366"
         ),
         provisional=True,
-        run_commit="7ef3bf2",
+        run_commit="6d65193",
         run_date="2026-08-13",
         metrics={
             "test_interp": {
@@ -508,7 +508,7 @@ RESULTS: tuple[BaselineResult, ...] = (
             "backend (attention_type GALE_FA; ADR-0045)."
         ),
         provisional=True,
-        run_commit="7ef3bf2",
+        run_commit="6d65193",
         run_date="2026-08-13",
         metrics={
             "test_interp": {

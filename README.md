@@ -365,7 +365,10 @@ than one case scalar yet, so no registered number has moved.*
       predicted windows.
 - [ ] One registered row reports no properties: the DeformingPlate
       GeoFLARE time-conditioned run was not found, so that row is marked
-      unverified (2026-11-10). The Taylor MGN and notch-impact MGN rows,
+      unverified (2026-11-10). Looked for again on 2026-12-28 in the run
+      archive and the cluster's wrap-up archive, and not there; the cluster
+      account has expired, so the row gets its properties only from a
+      re-training. The Taylor MGN and notch-impact MGN rows,
       which had not reproduced their registered relative L2 within 2%,
       carry their properties since 2026-12-27, from a `--deterministic`
       re-evaluation of the registered checkpoints (ADR-0033, note of
@@ -401,7 +404,9 @@ than one case scalar yet, so no registered number has moved.*
       0.922 mm on the CPU against 1.187, 0.722 and 0.995 mm on the GPU, 5
       to 9% apart), and on the CPU the evaluation is the same with the
       option and without it: the fixed result belongs to the kind of
-      device, which is why a re-scored row names its hardware. Owed:
+      device, which is why a re-scored row names its hardware (the whole
+      evaluation: pooled displacement relative L2 0.1153 and 0.5307 on the
+      CPU against 0.1308 and 0.5546 on the GPU). Owed:
       whether a different GPU model gives the same result under the option.
 - [x] ~~Two rows carried no per-case values, notch-impact CGN and
       GeoFLARE. Both carry them since 2026-12-27, from a `--deterministic`
@@ -427,11 +432,17 @@ than one case scalar yet, so no registered number has moved.*
       affected: the nine time-conditioned rows sit on the four shipped
       benchmarks, each of which declares one frame count for every case
       (notch-impact also a fixed scored bound).~~ (2026-11-23)
-- [ ] Registry upkeep: `run_commit` of the Taylor Transolver and GeoFLARE
-      autoregressive rows (registered `7ef3bf2`, run records `6d65193`); the
-      five-decimal table format on property values of very different
-      magnitude; the private archive bundles of the notch-impact CGN and
-      DeformingPlate MGN, never assembled (ADR-0037).
+- [ ] Registry upkeep: the five-decimal table format on property values
+      of very different magnitude; the `models/` bundles of the notch-impact
+      CGN and DeformingPlate MGN (ADR-0037), not assembled: the DeformingPlate
+      one holds its checkpoint and checksum only, the notch-impact one does
+      not exist. Both full runs are in the run archive, and their manifests
+      carry the registered checkpoints' checksums (checked 2026-12-28), so
+      nothing is lost; assembling copies them a second time. The
+      `run_commit` of the Taylor Transolver and GeoFLARE autoregressive rows
+      now reads `6d65193`, the commit their run records carry (registered
+      as `7ef3bf2`, its parent; the two differ in two decision records
+      only).
 
 ### Later (each becomes an ADR/spec when picked up)
 

@@ -123,9 +123,10 @@ A single top-level module (not a package) holding the grouped run configuration:
 
 ## Interface discipline
 
-Cross-module imports follow a moderate-coupling rule: each module exposes a public API through its `__init__.py`, and other modules import only from that public surface.
+Cross-module imports follow a moderate-coupling rule: one module imports another's public names and none of its private ones.
 
-- Anything a module wants to expose to the rest of the package is re-exported in its `__init__.py`.
+- A public name is one without a leading `_`, in the module's `__init__.py` or in one of its files. Importing it from the file that defines it (`from ..eval.coverage import coverage`) is as good as importing it from the package (reworded 2026-12-28: about half of the cross-module imports already did, and the rule had said `__init__.py` only).
+- A module's `__init__.py` re-exports the names most callers need, and is where its responsibility is stated.
 - Symbols whose names start with `_` are private and cannot be imported across module boundaries, even if Python permits it.
 - Within a module, internal files may import from each other freely; the discipline applies only at module boundaries.
 
@@ -167,7 +168,7 @@ Rules:
 - `validation/` depends only on `core/` (ADR-0072), so a predicted case and a reference case go through the same comparison. An import-boundary test enforces it.
 - `datagen/` may depend on `core/`, `datasets/`, `verification/` and `validation/` (ADR-0071), and nothing depends on it. An import-boundary test enforces it.
 - `eval/` may depend on `core/` and `datasets/`; it does not depend on `models/` (evaluation is a property of the benchmark, not the model).
-- **`benchmarks/` depends on `eval/`** in the current code: each benchmark references the QoI protocol type and QoI implementations that live in `eval/`. This coupling arrived with the QoI-owned-by-benchmark design (ADR-0032) and the original "peer modules do not depend on each other" rule was never amended for it. It is a live architectural question — either bless the dependency with an amending ADR, or move the QoI protocol/type down into `core/` so `benchmarks/` and `eval/` both depend on it rather than on each other. *(Flagged 2026-07-06; pending a decision.)*
+- `benchmarks/` may depend on `eval/` (ADR-0032, note of 2026-12-28): a benchmark declares its quantities of interest, its coverage, its gradient family and its restart kinds with the types and functions `eval/` implements. `eval/` does not import `benchmarks/`, so the two form no cycle; it takes what a benchmark declares as arguments. An import-boundary test enforces that side.
 - `config.py` (top-level module) may depend on `benchmarks/` and `datasets/`, which do not depend on it, and sits below `cli/` and `viz/`.
 - `cli/` may depend on any other module. It is the assembly point. `viz/`'s `__main__` entry likewise reaches up into `benchmarks/` and `config.py` for run-record resolution, so as an entry point it behaves like `cli/` rather than like the `viz/` plotting core.
 
