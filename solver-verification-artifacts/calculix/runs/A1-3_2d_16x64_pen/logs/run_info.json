@@ -1,0 +1,16 @@
+{
+  "returncode": 0,
+  "elapsed_s": 1806.7084670066833,
+  "cmd": [
+    "docker",
+    "run",
+    "--rm",
+    "-v",
+    "scratch/solver-eval/calculix/2026-12-22/A1-3_2d_16x64_pen:/work",
+    "-w",
+    "/work",
+    "structbench-ccx:2.24-arm64",
+    "-i",
+    "job"
+  ]
+}

@@ -1,0 +1,309 @@
+ ROD_0001.out
+************************************************************************
+**                                                                    **
+**                                                                    **
+**                         OpenCourant Engine                         **
+**                                                                    **
+**            Non-linear Finite Element Analysis Software             **
+**                                                                    **
+**                                                                    **
+**                                                                    **
+**               Linux 64 bits, ARM, GFortran compiler                **
+**                      Double Precision Version                      **
+**                                                                    **
+**                                                                    **
+** CommitID: cb760c206e346eff12161a2268b134ef9d48a4ef                 **
+************************************************************************
+** OpenCourant Software                                               **
+** COPYRIGHT (C) 2026 Siemens                                         **
+** Licensed under GNU Affero General Public License.                  **
+** See License file.                                                  **
+************************************************************************
+ 
+ NUMBER OF SPMD DOMAINS           1
+ NUMBER OF THREADS PER DOMAIN     1
+ NUMBER OF HMPP PROCESSES         1
+  
+ COMPUTATION HARDWARE DESCRIPTION
+  
+ HOSTNAME     CPU TYPE, FREQUENCY AND MEMORY
+ <host line removed>
+  
+ STACKSIZE  . . . . . . . . . . . . . . . . . . . . 8 MB
+ THREAD STACKSIZE . . . . . . . . . . . . . . . . . 400 mB
+ 
+************************************************************************
+
+
+ RODD01                                                                          
+
+
+ FINAL TIME . . . . . . . . . . . . . . . . . . .  0.8000000    
+
+ TIME INTERVAL FOR TIME HISTORY PLOTS . . . . . .  0.5000000E-03
+
+ TIME STEP SCALE FACTOR . . . . . . . . . . . . .  0.9000000    
+
+ MINIMUM TIME STEP  . . . . . . . . . . . . . . .  0.1000000E-06
+
+
+ BRICK TIME STEP SCALE FACTOR . . . . . . . . . .  0.9000000    
+ BRICK MINIMUM TIME STEP. . . . . . . . . . . . .  0.1000000E-06
+ MIN. TIME STEP FLAG (1:STOP RUN, 2:DELETE BRICK)     1
+
+ QUAD TIME STEP SCALE FACTOR. . . . . . . . . . .  0.9000000    
+ QUAD MINIMUM TIME STEP . . . . . . . . . . . . .  0.1000000E-06
+ MIN. TIME STEP FLAG (1:STOP RUN, 2:DELETE QUAD).     1
+
+ SHELL TIME STEP SCALE FACTOR . . . . . . . . . .  0.9000000    
+ SHELL MINIMUM TIME STEP. . . . . . . . . . . . .  0.1000000E-06
+ MIN. TIME FLAG (1:STOP, 2:DELETE, 3:SMALL STRAIN)    2
+
+ TRUSS TIME STEP SCALE FACTOR . . . . . . . . . .  0.9000000    
+ TRUSS MINIMUM TIME STEP. . . . . . . . . . . . .  0.1000000E-06
+ MIN. TIME FLAG (1:STOP, 2:DELETE). . . . . . . .     0
+
+ BEAM TIME STEP SCALE FACTOR. . . . . . . . . . .  0.9000000    
+ BEAM MINIMUM TIME STEP . . . . . . . . . . . . .  0.1000000E-06
+ MIN. TIME FLAG (1:STOP, 2:DELETE). . . . . . . .     0
+
+ SPRING TIME STEP SCALE FACTOR. . . . . . . . . .  0.9000000    
+ SPRING MINIMUM TIME STEP . . . . . . . . . . . .  0.1000000E-06
+ MIN. TIME FLAG (1:STOP, 2:DELETE). . . . . . . .     0
+
+ AIRBAG TIME STEP SCALE FACTOR. . . . . . . . . .  0.9000000    
+ AIRBAG MINIMUM TIME STEP . . . . . . . . . . . .  0.1000000E-06
+ MIN. TIME FLAG (1:STOP). . . . . . . . . . . . .     0
+
+ CONTACT TIME STEP SCALE FACTOR . . . . . . . . .  0.9000000    
+ CONTACT MINIMUM TIME STEP. . . . . . . . . . . .  0.1000000E-06
+ MIN. TIME FLAG(1:STOP, 2:REMOVE NODE FROM INTERF)    0
+
+ PRINTOUT CYCLE FREQUENCY . . . . . . . . . . . .  -100
+
+ RESTART CYCLE FREQUENCY. . . . . . . . . . . . .   10000000
+
+ MAXIMUM RESTART WRITE BEFORE OVERWRITE . . . . .     0
+
+ INVERS: INPUT DECK VERSION . . . . . . . . . . .  2022
+ ITTYP : FLAG FOR TYPE OF T-FILE. . . . . . . . .     4
+
+ INITIAL TIME STEP. . . . . . . . . . . . . . . .   0.000000    
+ MAXIMUM TIME STEP. . . . . . . . . . . . . . . .  0.1000000E+21
+
+ PARALLEL ARITHMETIC ON
+ NUMBER OF INTERFACES TO BE ELIMINATED. . . . . .        0
+
+ NUMBER OF PARTS TO BE ELIMINATED . . . . . . . .        0
+
+ NUMBER OF SOLID  ELEMENT BLOCKS TO BE ELIMINATED        0
+
+ NUMBER OF QUAD   ELEMENT BLOCKS TO BE ELIMINATED        0
+
+ NUMBER OF SHELL  ELEMENT BLOCKS TO BE ELIMINATED        0
+
+ NUMBER OF TRUSS  ELEMENT BLOCKS TO BE ELIMINATED        0
+
+ NUMBER OF BEAM   ELEMENT BLOCKS TO BE ELIMINATED        0
+
+ NUMBER OF SPRING ELEMENT BLOCKS TO BE ELIMINATED        0
+
+ NUMBER OF SH_3N  ELEMENT BLOCKS TO BE ELIMINATED        0
+
+ NUMBER OF  SPH PARTICLES BLOCKS TO BE ELIMINATED        0
+
+ NUMBER OF RIGID LINKS. . . . . . . . . . . . . .        0
+
+ NUMBER OF NEW BOUNDARY CONDITIONS. . . . . . . .        0
+
+ REMOVE INTER.7 SEGMENT AFTER SHELL FAILURE(1 YES)   -1
+
+
+ TIME FOR FIRST ANIMATION-FILE PLOT . . . . . . .   0.000000    
+ TIME INTERVAL FOR ANIMATION-FILE PLOTS . . . . .  0.2000000    
+ TIME TO STOP ANIMATION-FILE PLOTS. . . . . . . .  0.1000000E+21
+ SENSOR FOR ANIMATION-FILE PLOTS. . . . . . . . .          0
+ TIME INTERVAL FOR SENSOR ANIMATION-FILE PLOTS. .   0.000000    
+
+ VARIABLE SAVED ON ANIMATION FILES (1: YES) :
+      PLASTIC STRAIN. . . . . .     0
+      DENSITY     (SOLID ONLY).     0
+      SPECIFIC ENERGY . . . . .     0
+      HOURGLASS ENERGY. . . . .     0
+      TEMPERATURE (SOLID ONLY).     0
+      THICKNESS   (SHELL ONLY).     0
+      PRESSURE    (SOLID ONLY).     0
+      VON MISES . . . . . . . .     0
+      TURBULENT ENERGY (FLUID).     0
+      TURBULENT VISCOSITY(FLUID)    0
+      VORTICITY (FLUID) . . . .     0
+ NODAL VALUES SAVED ON ANIMATION FILES (1: YES) :
+      PRESSURE. . . . . . . . .     0
+      DENSITY . . . . . . . . .     0
+      TEMPERATURE . . . . . . .     0
+ VECTOR SAVED ON ANIMATION FILES (1: YES) :
+      VELOCITY VECTOR . . . . .     0
+      DISPLACEMENT VECTOR . . .     0
+      ACCELERATION VECTOR . . .     0
+      CONTACT FORCES. . . . . .     0
+      INTERNAL FORCES . . . . .     0
+      EXTERNAL FORCES . . . . .     0
+      SECTION RBY RWALL FORCES.     0
+      ROTATIONAL VELOCITY VECTOR    0
+      CONTACT PRESSURE (VECTORS)    0
+ SHELL TENSOR SAVED ON ANIMATION FILES (1: YES) :
+      MEMBRANE STRESS . . . . .     0
+      BENDING STRESS(MOMENT/T^2)    0
+      UPPER LAYER STRESS. . . .     0
+      LOWER LAYER STRESS. . . .     0
+      MEMBRANE STRAIN . . . . .     0
+      CURVATURE . . . . . . . .     0
+      UPPER LAYER STRAIN. . . .     0
+      LOWER LAYER STRAIN. . . .     0
+ NODAL MASS SAVED ON ANIMATION FILES (1: YES) :    0
+ KEEP DELETED ELEMENT (1: YES) :    0
+
+
+ 22/12/2026
+   CYCLE    TIME      TIME-STEP  ELEMENT          ERROR  I-ENERGY    K-ENERGY T  K-ENERGY R  EXT-WORK     MAS.ERR     TOTAL MASS  MASS ADDED
+       0   0.000      0.1631E-03 QUAD        1024   0.0%   0.000       12.50       0.000       0.000       0.000      0.2500       0.000    
+     ANIMATION FILE: RODA001 WRITTEN
+     100  0.1631E-01  0.1631E-03 QUAD         977  -0.0%  0.4006E-22   12.50       0.000       0.000       0.000      0.2500       0.000    
+     200  0.3261E-01  0.1631E-03 QUAD         561   0.0%  0.9468E-22   12.50       0.000       0.000       0.000      0.2500       0.000    
+     300  0.4892E-01  0.1631E-03 QUAD        1011   0.0%  0.1542E-21   12.50       0.000       0.000       0.000      0.2500       0.000    
+     400  0.6522E-01  0.1631E-03 QUAD         978  -0.0%  0.3960E-21   12.50       0.000       0.000       0.000      0.2500       0.000    
+     500  0.8153E-01  0.1631E-03 QUAD         610   0.0%  0.6102E-20   12.50       0.000       0.000       0.000      0.2500       0.000    
+     600  0.9784E-01  0.1631E-03 QUAD         578   0.0%  0.1929E-18   12.50       0.000       0.000       0.000      0.2500       0.000    
+     700  0.1140      0.1615E-03 QUAD         386  -0.1%   8.823       3.624       0.000     -0.3906E-01   0.000      0.2500       0.000    
+     800  0.1302      0.1619E-03 QUAD         193  -0.1%   5.827       6.625       0.000     -0.3906E-01   0.000      0.2500       0.000    
+     900  0.1464      0.1621E-03 QUAD         979  -0.0%   2.714       9.743       0.000     -0.4195E-01   0.000      0.2500       0.000    
+    1000  0.1626      0.1619E-03 QUAD          17   0.2%   1.290       11.19       0.000     -0.4195E-01   0.000      0.2500       0.000    
+    1100  0.1788      0.1616E-03 QUAD         369   1.4%   2.051       10.58       0.000     -0.4195E-01   0.000      0.2500       0.000    
+    1200  0.1949      0.1590E-03 QUAD         385  30.8%   3.361       12.94       0.000     -0.4195E-01   0.000      0.2500       0.000    
+     ANIMATION FILE: RODA002 WRITTEN
+    1300  0.2096      0.1276E-03 QUAD         338  99.9%   64.59       51.70       0.000     -0.4195E-01   0.000      0.2500       0.000    
+    1400  0.2202      0.8264E-04 QUAD          17  99.9%   374.9       230.9       0.000     -0.4195E-01   0.000      0.2500       0.000    
+    1500  0.2257      0.3673E-04 QUAD          81  99.9%   750.1       349.0       0.000     -0.4195E-01   0.000      0.2500       0.000    
+    1600  0.2295      0.2182E-04 QUAD         209  99.9%   1047.       453.2       0.000     -0.4195E-01   0.000      0.2500       0.000    
+    1700  0.2304      0.1324E-04 QUAD         209  99.9%   1035.       551.3       0.000     -0.4195E-01   0.000      0.2500       0.000    
+    1800  0.2323      0.7708E-05 QUAD         305  99.9%   1190.       512.2       0.000     -0.4195E-01   0.000      0.2500       0.000    
+    1900  0.2327      0.2845E-05 QUAD         305  99.9%   1275.       497.7       0.000     -0.4195E-01   0.000      0.2500       0.000    
+    2000  0.2331      0.2364E-05 QUAD         305  99.9%   1327.       479.8       0.000     -0.4195E-01   0.000      0.2500       0.000    
+    2100  0.2334      0.3817E-05 QUAD         305  99.9%   1320.       517.0       0.000     -0.4195E-01   0.000      0.2500       0.000    
+    2200  0.2341      0.4496E-05 QUAD         337  99.9%   1400.       486.0       0.000     -0.4195E-01   0.000      0.2500       0.000    
+    2300  0.2345      0.3482E-05 QUAD         305  99.9%   1416.       535.1       0.000     -0.4195E-01   0.000      0.2500       0.000    
+    2400  0.2347      0.1523E-05 QUAD         305  99.9%   1469.       542.1       0.000     -0.4195E-01   0.000      0.2500       0.000    
+    2500  0.2349      0.1520E-05 QUAD         305  99.9%   1509.       524.4       0.000     -0.4195E-01   0.000      0.2500       0.000    
+    2600  0.2351      0.2364E-05 QUAD         305  99.9%   1528.       521.7       0.000     -0.4195E-01   0.000      0.2500       0.000    
+    2700  0.2354      0.2743E-05 QUAD         305  99.9%   1540.       547.4       0.000     -0.4195E-01   0.000      0.2500       0.000    
+    2800  0.2356      0.1533E-05 QUAD         337  99.9%   1578.       549.6       0.000     -0.4195E-01   0.000      0.2500       0.000    
+    2900  0.2358      0.2220E-05 QUAD         305  99.9%   1589.       548.4       0.000     -0.4195E-01   0.000      0.2500       0.000    
+    3000  0.2360      0.1309E-05 QUAD         305  99.9%   1608.       541.9       0.000     -0.4195E-01   0.000      0.2500       0.000    
+    3100  0.2361      0.8060E-06 QUAD         305  99.9%   1628.       535.5       0.000     -0.4195E-01   0.000      0.2500       0.000    
+    3200  0.2362      0.6567E-06 QUAD         305  99.9%   1639.       536.8       0.000     -0.4195E-01   0.000      0.2500       0.000    
+    3300  0.2362      0.6294E-06 QUAD         305  99.9%   1642.       543.5       0.000     -0.4195E-01   0.000      0.2500       0.000    
+    3400  0.2363      0.6635E-06 QUAD         305  99.9%   1641.       554.3       0.000     -0.4195E-01   0.000      0.2500       0.000    
+    3500  0.2364      0.7600E-06 QUAD         305  99.9%   1639.       569.0       0.000     -0.4195E-01   0.000      0.2500       0.000    
+    3600  0.2364      0.9153E-06 QUAD         305  99.9%   1637.       587.0       0.000     -0.4195E-01   0.000      0.2500       0.000    
+    3700  0.2365      0.1086E-05 QUAD         305  99.9%   1635.       606.6       0.000     -0.4195E-01   0.000      0.2500       0.000    
+    3800  0.2367      0.1260E-05 QUAD         305  99.9%   1630.       622.8       0.000     -0.4195E-01   0.000      0.2500       0.000    
+    3900  0.2368      0.8562E-06 QUAD         305  99.9%   1636.       629.0       0.000     -0.4195E-01   0.000      0.2500       0.000    
+    4000  0.2368      0.3915E-06 QUAD         305  99.9%   1652.       628.8       0.000     -0.4195E-01   0.000      0.2500       0.000    
+    4100  0.2369      0.2457E-06 QUAD         305  99.9%   1664.       628.2       0.000     -0.4195E-01   0.000      0.2500       0.000    
+    4200  0.2369      0.1927E-06 QUAD         305  99.9%   1676.       627.6       0.000     -0.4195E-01   0.000      0.2500       0.000    
+    4300  0.2369      0.1668E-06 QUAD         305  99.9%   1683.       627.2       0.000     -0.4195E-01   0.000      0.2500       0.000    
+    4400  0.2369      0.1604E-06 QUAD         305  99.9%   1690.       626.7       0.000     -0.4195E-01   0.000      0.2500       0.000    
+    4500  0.2369      0.1766E-06 QUAD         305  99.9%   1693.       626.2       0.000     -0.4195E-01   0.000      0.2500       0.000    
+    4600  0.2370      0.2049E-06 QUAD         305  99.9%   1692.       625.7       0.000     -0.4195E-01   0.000      0.2500       0.000    
+    4700  0.2370      0.2830E-06 QUAD         305  99.9%   1688.       624.9       0.000     -0.4195E-01   0.000      0.2500       0.000    
+    4800  0.2370      0.4553E-06 QUAD         305  99.9%   1682.       623.5       0.000     -0.4195E-01   0.000      0.2500       0.000    
+    4900  0.2371      0.8666E-06 QUAD         305  99.9%   1679.       620.0       0.000     -0.4195E-01   0.000      0.2500       0.000    
+    5000  0.2372      0.2367E-05 QUAD         305  99.9%   1691.       610.0       0.000     -0.4195E-01   0.000      0.2500       0.000    
+    5100  0.2376      0.5412E-05 QUAD         305  99.9%   1736.       633.6       0.000     -0.4195E-01   0.000      0.2500       0.000    
+    5200  0.2381      0.3932E-05 QUAD         305  99.9%   1821.       636.0       0.000     -0.4195E-01   0.000      0.2500       0.000    
+    5300  0.2386      0.2835E-05 QUAD         433  99.9%   1945.       663.6       0.000     -0.4195E-01   0.000      0.2500       0.000    
+    5400  0.2388      0.7861E-06 QUAD         433  99.9%   2052.       647.4       0.000     -0.4195E-01   0.000      0.2500       0.000    
+   CYCLE    TIME      TIME-STEP  ELEMENT          ERROR  I-ENERGY    K-ENERGY T  K-ENERGY R  EXT-WORK     MAS.ERR     TOTAL MASS  MASS ADDED
+    5500  0.2388      0.8816E-06 QUAD         433  99.9%   2070.       648.5       0.000     -0.4195E-01   0.000      0.2500       0.000    
+    5600  0.2390      0.8000E-06 QUAD         465  99.9%   2080.       663.6       0.000     -0.4195E-01   0.000      0.2500       0.000    
+    5700  0.2391      0.4708E-06 QUAD         465  99.9%   2084.       675.7       0.000     -0.4195E-01   0.000      0.2500       0.000    
+    5800  0.2391      0.2892E-06 QUAD         465  99.9%   2092.       683.5       0.000     -0.4195E-01   0.000      0.2500       0.000    
+    5900  0.2391      0.3032E-06 QUAD         465  99.9%   2091.       688.9       0.000     -0.4195E-01   0.000      0.2500       0.000    
+    6000  0.2391      0.1564E-06 QUAD         465  99.9%   2105.       693.1       0.000     -0.4195E-01   0.000      0.2500       0.000    
+  **ERROR : TIME STEP LESS OR EQUAL DTMIN FOR SOLID ELEMENT         465
+  **ERROR : TIME STEP LESS OR EQUAL DTMIN FOR ALE/EULER CELL         465
+
+     RESTART FILES: ROD_0001_[0001-0001].rst WRITTEN
+     -------------
+
+  **ERROR : TIME STEP LESS OR EQUAL DTMIN FOR SOLID ELEMENT         465
+  **ERROR : TIME STEP LESS OR EQUAL DTMIN FOR ALE/EULER CELL         465
+     ANIMATION FILE: RODA003 WRITTEN
+  
+                           ** CPU USER TIME **
+  
+  
+                        ** SUMMARY **
+  
+ #PROC  ELEMENT   KINCOND   INTEG     IO        T0        ASM       RESOL    
+   1   .3753E+00 .1978E-01 .2646E-01 .2079E-01 .1016E-01 .4097E-01 .5394E+00
+  
+ 
+                   ** CUMULATIVE CPU TIME SUMMARY **
+  
+ CONTACT SORTING.............: .0000E+00     0.00 % 
+ CONTACT FORCES..............: .9471E-03     0.18 % 
+ ELEMENT FORCES..............: .3753E+00    69.57 % 
+ KINEMATIC COND..............: .1978E-01     3.67 % 
+ INTEGRATION.................: .2646E-01     4.91 % 
+ ASSEMBLING..................: .4097E-01     7.59 % 
+ OTHERS (including I/O)......: .7596E-01    14.08 % 
+ TOTAL.......................: .5394E+00   100.00 % 
+  
+  
+                           ** ELAPSED TIME **
+  
+  
+                        ** SUMMARY **
+  
+ #PROC  ELEMENT   KINCOND   INTEG     IO        T0        ASM       RESOL    
+   1   .4008E+00 .2125E-01 .2856E-01 .2496E-01 .1093E-01 .4392E-01 .5782E+00
+  
+                   ** MEMORY USAGE STATISTICS **
+  
+ TOTAL MEMORY USED .........................:       37 MB
+ MAXIMUM MEMORY PER PROCESSOR...............:       37 MB
+ MINIMUM MEMORY PER PROCESSOR...............:       37 MB
+ AVERAGE MEMORY PER PROCESSOR...............:       37 MB
+  
+                   ** DISK USAGE STATISTICS **
+  
+ TOTAL DISK SPACE USED .....................:          0 MB
+ ANIMATION/H3D/TH/OUTP SIZE ................:          0 MB
+ RESTART FILE SIZE .........................:          0 MB
+  
+                   ** COMPUTE TIME INFORMATION **
+                        ** CURRENT ENGINE **
+  
+ EXECUTION STARTED .........................:      2026/12/22  07:16:52
+ EXECUTION COMPLETED .......................:      2026/12/22  07:16:52
+  
+ ELAPSED TIME     =          0.58 s
+                          0:00:00
+
+
+
+     NORMAL TERMINATION      
+
+
+
+     TOTAL NUMBER OF CYCLES  :    6080
+
+  
+                   ** COMPUTE RUNTIME INFORMATION SUMMARY **
+  
+        STARTER RUNTIME =          0.19s (00:00:00)
+ # 001   ENGINE RUNTIME =          0.58s (00:00:00)
+ ------------------------------ 
+ STARTER+ENGINE RUNTIME =          0.78s (00:00:00)
+  

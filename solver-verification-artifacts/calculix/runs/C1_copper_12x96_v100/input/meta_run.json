@@ -1,0 +1,15 @@
+{
+  "run_id": "C1_copper_12x96_v100",
+  "track": "C1",
+  "parity_class": "production",
+  "dim_formulation": "2d_axi",
+  "mesh": "12x96",
+  "element_type": "CAX4->C3D8A",
+  "integration_rule": "2x2x2_full",
+  "contact_type": "penalty_s2s_fixed_wall",
+  "dt_scale": 0.5,
+  "sector_convention": "cax_forced_2deg_chord",
+  "mass_analytic": 0.15634974522720432,
+  "t_end_req": 0.4,
+  "notes": "C1_copper_12x96_v100 copper CAX; v0=100.0; DIRECT dt=6.795649e-07 (dt_scale=0.5 x unscaled CFL); freq=1471"
+}

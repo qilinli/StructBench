@@ -1,0 +1,161 @@
+************************************************************************
+**                                                                    **
+**                                                                    **
+**                         OpenCourant Engine                         **
+**                                                                    **
+**            Non-linear Finite Element Analysis Software             **
+**                                                                    **
+**                                                                    **
+**                                                                    **
+**               Linux 64 bits, ARM, GFortran compiler                **
+**                      Double Precision Version                      **
+**                                                                    **
+**                                                                    **
+** CommitID: cb760c206e346eff12161a2268b134ef9d48a4ef                 **
+************************************************************************
+** OpenCourant Software                                               **
+** COPYRIGHT (C) 2026 Siemens                                         **
+** Licensed under GNU Affero General Public License.                  **
+** See License file.                                                  **
+************************************************************************
+ 
+ ROOT: ROD  RESTART: 0001
+ NUMBER OF HMPP PROCESSES     1
+ 22/12/2026
+ NC=       0 T= 0.0000E+00 DT= 1.7142E-04 ERR=  0.0% DM/M= 0.0000E+00
+     ANIMATION FILE: RODA001 WRITTEN
+ NC=     100 T= 1.7142E-02 DT= 1.7142E-04 ERR= -0.0% DM/M= 0.0000E+00
+ ELAPSED TIME=          0.02 s  REMAINING TIME=          0.84 s
+ NC=     200 T= 3.4283E-02 DT= 1.7142E-04 ERR= -0.0% DM/M= 0.0000E+00
+ ELAPSED TIME=          0.03 s  REMAINING TIME=          0.66 s
+ NC=     300 T= 5.1425E-02 DT= 1.7142E-04 ERR= -0.0% DM/M= 0.0000E+00
+ ELAPSED TIME=          0.04 s  REMAINING TIME=          0.58 s
+ NC=     400 T= 6.8566E-02 DT= 1.7142E-04 ERR= -0.0% DM/M= 0.0000E+00
+ ELAPSED TIME=          0.05 s  REMAINING TIME=          0.54 s
+ NC=     500 T= 8.5708E-02 DT= 1.7142E-04 ERR= -0.0% DM/M= 0.0000E+00
+ ELAPSED TIME=          0.06 s  REMAINING TIME=          0.51 s
+ NC=     600 T= 1.0284E-01 DT= 1.7046E-04 ERR= -0.4% DM/M= 0.0000E+00
+ ELAPSED TIME=          0.07 s  REMAINING TIME=          0.48 s
+ NC=     700 T= 1.1985E-01 DT= 1.6988E-04 ERR= -0.7% DM/M= 0.0000E+00
+ ELAPSED TIME=          0.08 s  REMAINING TIME=          0.46 s
+ NC=     800 T= 1.3689E-01 DT= 1.7078E-04 ERR= -1.4% DM/M= 0.0000E+00
+ ELAPSED TIME=          0.09 s  REMAINING TIME=          0.44 s
+ NC=     900 T= 1.5398E-01 DT= 1.7079E-04 ERR= -1.7% DM/M= 0.0000E+00
+ ELAPSED TIME=          0.10 s  REMAINING TIME=          0.43 s
+ NC=    1000 T= 1.7104E-01 DT= 1.7081E-04 ERR= -2.0% DM/M= 0.0000E+00
+ ELAPSED TIME=          0.11 s  REMAINING TIME=          0.42 s
+ NC=    1100 T= 1.8813E-01 DT= 1.7090E-04 ERR= -2.2% DM/M= 0.0000E+00
+ ELAPSED TIME=          0.12 s  REMAINING TIME=          0.40 s
+     ANIMATION FILE: RODA002 WRITTEN
+ NC=    1200 T= 2.0522E-01 DT= 1.7086E-04 ERR= -2.6% DM/M= 0.0000E+00
+ ELAPSED TIME=          0.13 s  REMAINING TIME=          0.39 s
+ NC=    1300 T= 2.2229E-01 DT= 1.7089E-04 ERR= -2.6% DM/M= 0.0000E+00
+ ELAPSED TIME=          0.15 s  REMAINING TIME=          0.39 s
+ NC=    1400 T= 2.3939E-01 DT= 1.7104E-04 ERR= -2.8% DM/M= 0.0000E+00
+ ELAPSED TIME=          0.16 s  REMAINING TIME=          0.37 s
+ NC=    1500 T= 2.5647E-01 DT= 1.7087E-04 ERR= -2.9% DM/M= 0.0000E+00
+ ELAPSED TIME=          0.17 s  REMAINING TIME=          0.36 s
+ NC=    1600 T= 2.7357E-01 DT= 1.7070E-04 ERR= -3.1% DM/M= 0.0000E+00
+ ELAPSED TIME=          0.18 s  REMAINING TIME=          0.35 s
+ NC=    1700 T= 2.9064E-01 DT= 1.7089E-04 ERR= -3.1% DM/M= 0.0000E+00
+ ELAPSED TIME=          0.19 s  REMAINING TIME=          0.33 s
+ NC=    1800 T= 3.0773E-01 DT= 1.7094E-04 ERR= -3.2% DM/M= 0.0000E+00
+ ELAPSED TIME=          0.20 s  REMAINING TIME=          0.32 s
+ NC=    1900 T= 3.2483E-01 DT= 1.7104E-04 ERR= -3.3% DM/M= 0.0000E+00
+ ELAPSED TIME=          0.21 s  REMAINING TIME=          0.31 s
+ NC=    2000 T= 3.4190E-01 DT= 1.7078E-04 ERR= -3.4% DM/M= 0.0000E+00
+ ELAPSED TIME=          0.22 s  REMAINING TIME=          0.30 s
+ NC=    2100 T= 3.5899E-01 DT= 1.7072E-04 ERR= -3.4% DM/M= 0.0000E+00
+ ELAPSED TIME=          0.24 s  REMAINING TIME=          0.29 s
+ NC=    2200 T= 3.7607E-01 DT= 1.7085E-04 ERR= -3.5% DM/M= 0.0000E+00
+ ELAPSED TIME=          0.25 s  REMAINING TIME=          0.28 s
+ NC=    2300 T= 3.9317E-01 DT= 1.7089E-04 ERR= -3.7% DM/M= 0.0000E+00
+ ELAPSED TIME=          0.26 s  REMAINING TIME=          0.27 s
+     ANIMATION FILE: RODA003 WRITTEN
+ NC=    2400 T= 4.1026E-01 DT= 1.7080E-04 ERR= -3.7% DM/M= 0.0000E+00
+ ELAPSED TIME=          0.27 s  REMAINING TIME=          0.25 s
+ NC=    2500 T= 4.2734E-01 DT= 1.7072E-04 ERR= -3.7% DM/M= 0.0000E+00
+ ELAPSED TIME=          0.28 s  REMAINING TIME=          0.24 s
+ NC=    2600 T= 4.4443E-01 DT= 1.7090E-04 ERR= -3.7% DM/M= 0.0000E+00
+ ELAPSED TIME=          0.29 s  REMAINING TIME=          0.23 s
+ NC=    2700 T= 4.6151E-01 DT= 1.7080E-04 ERR= -3.9% DM/M= 0.0000E+00
+ ELAPSED TIME=          0.30 s  REMAINING TIME=          0.22 s
+ NC=    2800 T= 4.7861E-01 DT= 1.7101E-04 ERR= -4.0% DM/M= 0.0000E+00
+ ELAPSED TIME=          0.31 s  REMAINING TIME=          0.21 s
+ NC=    2900 T= 4.9569E-01 DT= 1.7072E-04 ERR= -3.9% DM/M= 0.0000E+00
+ ELAPSED TIME=          0.32 s  REMAINING TIME=          0.20 s
+ NC=    3000 T= 5.1279E-01 DT= 1.7101E-04 ERR= -3.9% DM/M= 0.0000E+00
+ ELAPSED TIME=          0.33 s  REMAINING TIME=          0.18 s
+ NC=    3100 T= 5.2987E-01 DT= 1.7079E-04 ERR= -4.1% DM/M= 0.0000E+00
+ ELAPSED TIME=          0.34 s  REMAINING TIME=          0.17 s
+ NC=    3200 T= 5.4696E-01 DT= 1.7091E-04 ERR= -4.1% DM/M= 0.0000E+00
+ ELAPSED TIME=          0.35 s  REMAINING TIME=          0.16 s
+ NC=    3300 T= 5.6406E-01 DT= 1.7094E-04 ERR= -4.2% DM/M= 0.0000E+00
+ ELAPSED TIME=          0.36 s  REMAINING TIME=          0.15 s
+ NC=    3400 T= 5.8115E-01 DT= 1.7077E-04 ERR= -4.0% DM/M= 0.0000E+00
+ ELAPSED TIME=          0.37 s  REMAINING TIME=          0.14 s
+ NC=    3500 T= 5.9824E-01 DT= 1.7094E-04 ERR= -4.3% DM/M= 0.0000E+00
+ ELAPSED TIME=          0.38 s  REMAINING TIME=          0.13 s
+     ANIMATION FILE: RODA004 WRITTEN
+ NC=    3600 T= 6.1533E-01 DT= 1.7066E-04 ERR= -4.2% DM/M= 0.0000E+00
+ ELAPSED TIME=          0.39 s  REMAINING TIME=          0.12 s
+ NC=    3700 T= 6.3242E-01 DT= 1.7113E-04 ERR= -4.3% DM/M= 0.0000E+00
+ ELAPSED TIME=          0.40 s  REMAINING TIME=          0.11 s
+ NC=    3800 T= 6.4953E-01 DT= 1.7088E-04 ERR= -4.2% DM/M= 0.0000E+00
+ ELAPSED TIME=          0.42 s  REMAINING TIME=          0.10 s
+ NC=    3900 T= 6.6661E-01 DT= 1.7072E-04 ERR= -4.4% DM/M= 0.0000E+00
+ ELAPSED TIME=          0.43 s  REMAINING TIME=          0.09 s
+ NC=    4000 T= 6.8371E-01 DT= 1.7116E-04 ERR= -4.2% DM/M= 0.0000E+00
+ ELAPSED TIME=          0.44 s  REMAINING TIME=          0.07 s
+ NC=    4100 T= 7.0080E-01 DT= 1.7064E-04 ERR= -4.2% DM/M= 0.0000E+00
+ ELAPSED TIME=          0.45 s  REMAINING TIME=          0.06 s
+ NC=    4200 T= 7.1789E-01 DT= 1.7114E-04 ERR= -4.4% DM/M= 0.0000E+00
+ ELAPSED TIME=          0.46 s  REMAINING TIME=          0.05 s
+ NC=    4300 T= 7.3500E-01 DT= 1.7070E-04 ERR= -4.4% DM/M= 0.0000E+00
+ ELAPSED TIME=          0.47 s  REMAINING TIME=          0.04 s
+ NC=    4400 T= 7.5207E-01 DT= 1.7118E-04 ERR= -4.4% DM/M= 0.0000E+00
+ ELAPSED TIME=          0.48 s  REMAINING TIME=          0.03 s
+ NC=    4500 T= 7.6917E-01 DT= 1.7095E-04 ERR= -4.3% DM/M= 0.0000E+00
+ ELAPSED TIME=          0.49 s  REMAINING TIME=          0.02 s
+ NC=    4600 T= 7.8626E-01 DT= 1.7101E-04 ERR= -4.5% DM/M= 0.0000E+00
+ ELAPSED TIME=          0.50 s  REMAINING TIME=          0.01 s
+     RESTART FILES: ROD_0001_[0001-0001].rst WRITTEN
+     ANIMATION FILE: RODA005 WRITTEN
+  
+                           ** CPU USER TIME **
+  
+  
+                        ** SUMMARY **
+  
+ #PROC  ELEMENT   KINCOND   INTEG     IO        T0        ASM       RESOL    
+   1   .3006E+00 .1536E-01 .2040E-01 .3025E-01 .8901E-02 .3154E-01 .4440E+00
+ 
+                   ** CUMULATIVE CPU TIME SUMMARY **
+  
+ CONTACT SORTING.............: .0000E+00     0.00 % 
+ CONTACT FORCES..............: .7431E-03     0.17 % 
+ ELEMENT FORCES..............: .3006E+00    67.71 % 
+ KINEMATIC COND..............: .1536E-01     3.46 % 
+ INTEGRATION.................: .2040E-01     4.59 % 
+ ASSEMBLING..................: .3154E-01     7.10 % 
+ OTHERS (including I/O)......: .7534E-01    16.97 % 
+ TOTAL.......................: .4440E+00   100.00 % 
+  
+                   ** MEMORY USAGE STATISTICS **
+  
+ TOTAL MEMORY USED .........................:       37 MB
+ MAXIMUM MEMORY PER PROCESSOR...............:       37 MB
+ MINIMUM MEMORY PER PROCESSOR...............:       37 MB
+ AVERAGE MEMORY PER PROCESSOR...............:       37 MB
+  
+                   ** DISK USAGE STATISTICS **
+  
+ TOTAL DISK SPACE USED .....................:          1 MB
+ ANIMATION/H3D/TH/OUTP SIZE ................:          0 MB
+ RESTART FILE SIZE .........................:          0 MB
+  
+ ELAPSED TIME     =          0.51 s
+                          0:00:00
+  
+     NORMAL TERMINATION      
+     TOTAL NUMBER OF CYCLES  :    4682

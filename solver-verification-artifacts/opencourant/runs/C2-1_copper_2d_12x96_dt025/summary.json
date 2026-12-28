@@ -1,0 +1,319 @@
+{
+  "run_id": "C2-1_copper_2d_12x96_dt025",
+  "track": "C",
+  "case_type": "plastic",
+  "dim_formulation": "2d_axi",
+  "mesh": "12x96",
+  "dt_scale": 0.25,
+  "solver": "opencourant",
+  "solver_version": "commit:cb760c206e34 (Linux 64 bits, ARM, GFortran compiler)",
+  "item1_run_health": {
+    "terminated_normally": true,
+    "solver_error_count": 0,
+    "reached_end_time_t01": 0.99751275,
+    "reached_end_time_anim": 1.0000140219926834,
+    "reached_end_time_min": 0.99751275,
+    "reached_end_time_pass": false,
+    "solver_warning_count": 1,
+    "warning_ids": [
+      312
+    ],
+    "kinematic_conflict_warnings": 13,
+    "warning_explanation": "WARNING ID 312: 13 incompatible kinematic conditions between /BCS (u_x=0 on all 13 face nodes, u_r=0 on axis node 1) and /RWALL/PLANE/1 (z=0). Expected when enforcing Audit 4 axis symmetry all the way to the impact face.",
+    "total_cycles": 56457,
+    "starter_runtime_s": 0.26,
+    "engine_runtime_s": 6.56,
+    "resolved_knobs": {
+      "isolid": -1,
+      "qa": 1.1,
+      "qb": 0.05,
+      "hg_coeff": NaN
+    }
+  },
+  "item2_time_axis_and_clock": {
+    "n_t01_samples": 400,
+    "n_anim_frames": 401,
+    "n_h3d_frames": 401,
+    "n_valid_frames": 401,
+    "terminal_artifact_frames": 0,
+    "expected_frames": 401,
+    "t_his_first_ms": 0.0,
+    "t_his_last_ms": 0.3990051,
+    "t_anim_first_ms": 0.0,
+    "t_anim_last_ms": 0.40000560879707336,
+    "t_h3d_last_ms": 0.4,
+    "nonfinite_count": 0,
+    "time_axis_monotone_anim_violations": 0,
+    "time_axis_monotone_his_violations": 0,
+    "sampling_clock_consistent_missing": 1,
+    "align_tolerance_ms": 1e-05,
+    "max_shared_field_vs_t01_diff_ms": 4.9989318851029196e-08,
+    "max_all_field_vs_t01_diff_ms": 0.0010005087970733628,
+    "max_uniform_grid_dev_anim_ms": 9.214203804731348e-06,
+    "max_uniform_grid_dev_his_ms": 9.21400000000001e-06,
+    "anim_dt_min_ms": 0.0009920564480125904,
+    "anim_dt_max_ms": 0.0010092142038047314,
+    "anim_dt_jitter_pct": 1.715775579214096
+  },
+  "item3_field_and_tensor_export": {
+    "files_on_disk": {
+      "anim_count": 401,
+      "anim_total_mb": 53.95,
+      "h3d_exists": true,
+      "h3d_size_mb": 35.81,
+      "vtk_verification_samples": [
+        "RODA001.vtk",
+        "RODA050.vtk",
+        "RODA100.vtk",
+        "RODA200.vtk",
+        "RODA400.vtk",
+        "RODA401.vtk"
+      ],
+      "total_fields_mb": 90.87
+    },
+    "rod_nodes": 1261,
+    "rod_elements": 1152,
+    "rwall_dummy_nodes_appended": 5,
+    "rwall_dummy_cells_appended": 2,
+    "anim_nodal_vectors_present": [
+      "Displacement",
+      "Velocity",
+      "Acceleration"
+    ],
+    "anim_element_scalars_present": [
+      "Plastic Strain",
+      "Pressure",
+      "Von Mises",
+      "Stress X (hoop sigma_tt)",
+      "Stress Y (radial sigma_rr)",
+      "Stress Z (axial sigma_zz)",
+      "Stress XY (DUPLICATE sigma_rz!)",
+      "Stress YZ (shear sigma_rz)",
+      "Stress ZX (0.0)"
+    ],
+    "hoop_stress_present_in_anim": true,
+    "hoop_stress_max_abs_mpa": 5211.16064453125,
+    "h3d_quad_tensor_stress_bug": "CONFIRMED IN SOURCE (h3d_quad_tensor.F:179-231): /H3D/QUAD/TENS/STRESS zero-fills EVAR(3) (hoop stress sigma_tt), whereas /H3D/QUAD/SIGX,SIGY,SIGZ,SIGXY export (rr,zz,tt,rz) in permuted order and /ANIM/ELEM/SIGX,SIGY,SIGZ,SIGYZ export (tt,rr,zz,rz) in global axes.",
+    "anim_sigxy_duplicate_quirk": {
+      "max_abs_sigxy_minus_sigyz": 0.0,
+      "max_abs_raw_sigxy": 236.80859375,
+      "max_abs_raw_sigzx": 0.0
+    },
+    "out_of_plane_shear_mapped_max_mpa": 0.0,
+    "pressure_trace_residual": 6.025924122579815e-08,
+    "von_mises_reconstruction_residual": 4.250090405377186e-07,
+    "pure_python_anim_vs_vtk_cross_check": {
+      "RODA001.vtk": {
+        "coords_max_abs_diff": 3.3969116209675576e-05,
+        "vel_max_abs_diff": 0.0,
+        "disp_max_abs_diff": 0.0,
+        "acc_max_abs_diff": 0.0,
+        "epsp_max_abs_diff": 0.0,
+        "sigx_hoop_max_abs_diff": 0.0,
+        "sigy_rr_max_abs_diff": 0.0,
+        "sigz_zz_max_abs_diff": 0.0,
+        "sigyz_rz_max_abs_diff": 0.0
+      },
+      "RODA050.vtk": {
+        "coords_max_abs_diff": 4.995727539025552e-05,
+        "vel_max_abs_diff": 0.0004984130859355673,
+        "disp_max_abs_diff": 4.998931884436786e-06,
+        "acc_max_abs_diff": 0.0345703125003638,
+        "epsp_max_abs_diff": 4.682846069359314e-06,
+        "sigx_hoop_max_abs_diff": 0.0004982910156172693,
+        "sigy_rr_max_abs_diff": 0.00048730468749624833,
+        "sigz_zz_max_abs_diff": 0.0004995117187434062,
+        "sigyz_rz_max_abs_diff": 0.0004997558593800022
+      },
+      "RODA100.vtk": {
+        "coords_max_abs_diff": 4.989929199084031e-05,
+        "vel_max_abs_diff": 4.999389648485675e-06,
+        "disp_max_abs_diff": 4.995040893351899e-06,
+        "acc_max_abs_diff": 0.004990234374872671,
+        "epsp_max_abs_diff": 4.682846069359314e-06,
+        "sigx_hoop_max_abs_diff": 0.0004992675781352318,
+        "sigy_rr_max_abs_diff": 0.0004960937500015916,
+        "sigz_zz_max_abs_diff": 0.000499389648439319,
+        "sigyz_rz_max_abs_diff": 0.00045227050782159495
+      },
+      "RODA200.vtk": {
+        "coords_max_abs_diff": 4.990844726648902e-05,
+        "vel_max_abs_diff": 4.9931335448505365e-06,
+        "disp_max_abs_diff": 4.995307922417425e-06,
+        "acc_max_abs_diff": 0.004990234374872671,
+        "epsp_max_abs_diff": 4.682846069359314e-06,
+        "sigx_hoop_max_abs_diff": 0.000499633789075915,
+        "sigy_rr_max_abs_diff": 0.0004992675781352318,
+        "sigz_zz_max_abs_diff": 0.000498046875009095,
+        "sigyz_rz_max_abs_diff": 0.0004926757812455662
+      },
+      "RODA400.vtk": {
+        "coords_max_abs_diff": 4.994964599625007e-05,
+        "vel_max_abs_diff": 4.997863769951039e-06,
+        "disp_max_abs_diff": 4.9974060054580605e-06,
+        "acc_max_abs_diff": 0.004975585937472715,
+        "epsp_max_abs_diff": 4.682846069359314e-06,
+        "sigx_hoop_max_abs_diff": 0.0004990234374986358,
+        "sigy_rr_max_abs_diff": 0.0004944458007827279,
+        "sigz_zz_max_abs_diff": 0.0004991455078027229,
+        "sigyz_rz_max_abs_diff": 0.0004805908203167064
+      },
+      "RODA401.vtk": {
+        "coords_max_abs_diff": 4.985961913916981e-05,
+        "vel_max_abs_diff": 4.999694824370238e-06,
+        "disp_max_abs_diff": 4.994049072060136e-06,
+        "acc_max_abs_diff": 0.005000000000109139,
+        "epsp_max_abs_diff": 4.682846069359314e-06,
+        "sigx_hoop_max_abs_diff": 0.000499389648439319,
+        "sigy_rr_max_abs_diff": 0.0004975585937359028,
+        "sigz_zz_max_abs_diff": 0.000499633789075915,
+        "sigyz_rz_max_abs_diff": 0.0004949951171937528
+      }
+    },
+    "rwall_reaction": {
+      "signal_type": "cum_impulse",
+      "t01_header": "wall reaction                            1 wall                                     var 29",
+      "j_wall_end_n_ms": -171.6509,
+      "delta_pz_total_n_ms": 697.9106099999999,
+      "delta_pz_post_cycle0_n_ms": 694.41061,
+      "impulse_err_pct": 75.40503073882198,
+      "dpz_over_neg_jwall": 4.065872127673084,
+      "peak_force_from_diff_n": 18547.176317411373,
+      "t_sep_ms": 0.1090043,
+      "post_sep_force_ratio_max": 5.1195137261033947e-05,
+      "raw_plateau_ratio_if_misread_as_force": 1.0,
+      "root_cause": "rgwall.F (infinite /RWALL/PLANE) omits IF(N2D==1) AX=X(N2) (present in rgwalp.F:138,305), multiplying velocity jump by planar mass MS(N) instead of 1-rad mass MS(N)*r; under-reports impulse by r_eff(t) (2.50x at t=0 -> 4.05x at t=0.12 ms). Also th_to_csv writes raw cumulative impulse without differentiating and labels column 'var 29'."
+    },
+    "declared_fields_audit": {
+      "present_globals": [
+        "global/kinetic_energy",
+        "global/internal_energy",
+        "global/total_energy",
+        "global/hourglass_energy",
+        "global/plastic_dissipation",
+        "global/external_work",
+        "global/frictional_dissipation",
+        "global/reaction_force_2_reference_node"
+      ],
+      "missing_globals_no_zero_fill": [
+        "global/viscous_dissipation",
+        "global/strain_energy",
+        "global/creep_dissipation"
+      ],
+      "fields_match_decl_diff": 3,
+      "t01_header_defects": [
+        "col 23 (total energy) printed as 'NO NAME' by th_to_csv_linuxa64",
+        "cols 27-30 (/TH/RWALL) printed as 'var 27'..'var 30'",
+        "cols 31-54 (/TH/NODE) printed as 'var 31'..'var 54' AND reordered relative to deck card"
+      ]
+    }
+  },
+  "item4_ledger_and_globals": {
+    "mass_analytic_g": 4.4799999999999995,
+    "mass_printed_g": 4.48,
+    "mass_t01_g": 4.48,
+    "added_mass_t01_max_g": 2.688,
+    "added_mass_t01_pct": 60.0,
+    "added_mass_out_g": 0.0,
+    "ie_end_mj": 49921.33,
+    "ke_start_mj": 50137.5,
+    "ke_end_mj": 77.39505,
+    "hg_end_mj": 49.15978,
+    "hg_max_over_e0_pct": 0.09753924603174605,
+    "w_ext_end_mj": -26.22052,
+    "w_plast_end_mj": 49563.78,
+    "tot_e_col23_end_mj": 50074.11,
+    "ledger_identity_residual": 2.612814760161599e-07,
+    "ledger_identity_pass": true,
+    "global_vs_part_ie_gap": 0.0,
+    "global_vs_part_ke_gap": 0.005235602094240838,
+    "global_vs_part_mass_gap": 0.0,
+    "t01_vs_out_ie_gap": 3.280289977632859e-05,
+    "t01_vs_out_ke_gap": 2.9084018947893393e-06,
+    "stored_globals_gap_max": 0.005235602094240838,
+    "plastic_dissipation_excess_max": 0.0,
+    "plastic_dissipation_excess_frame": 0,
+    "plastic_dissipation_excess_pass": true,
+    "plastic_dissipation_late_growth": 0.0
+  },
+  "item5_constitutive_plasticity": {
+    "state_variable_min": 0.0,
+    "state_variable_min_pass": true,
+    "state_variable_decrease_max": 0.0,
+    "state_variable_decrease_count": 0,
+    "state_variable_decrease_pass": true,
+    "yield_saturation_min_structbench": 1.0000000843500174,
+    "yield_saturation_pass": true,
+    "yield_loading_samples": 48390,
+    "yield_loading_ratio_true_min": 0.033630451864693274,
+    "yield_loading_ratio_p05": 0.9823699717740033,
+    "yield_loading_ratio_median": 0.9999999974345504,
+    "yield_ratio_max": 1.0000000843500174,
+    "yield_ratio_max_frame": 28,
+    "yield_ratio_max_elem_id": 27,
+    "yield_ratio_fraction_above_one": 0.04895313798836243
+  },
+  "item6_adr0079_reader_audit": {
+    "h3d_format": {
+      "readable_by_stdlib": false,
+      "license": "Closed-source Siemens binary (libh3dreader.so); h3d_license.txt restricts use 'solely in connection with OpenRadioss software'",
+      "adr0079_clause5_verdict": "UNAPPROVABLE as a StructBench runtime dependency"
+    },
+    "anim_format": {
+      "readable_by_stdlib": true,
+      "third_party_deps_needed": [],
+      "proven_on_disk": true,
+      "alternative_exporter": "anim_to_vtk_linuxa64 (AGPLv3 bundled tool -> plain ASCII VTK)",
+      "adr0079_clause5_verdict": "CLEAN (0 new Python dependencies; pure stdlib struct + numpy reader verified to <1e-3 against anim_to_vtk)"
+    },
+    "t01_format": {
+      "readable_by_stdlib": "via bundled AGPLv3 th_to_csv_linuxa64 -> CSV (or pure-Python binary T01 parser)",
+      "caveat": "th_to_csv omits col 23 header ('NO NAME'), omits /TH/RWALL & /TH/NODE var names ('var 27..54'), and engine reorders /TH/NODE vars"
+    }
+  },
+  "qois": {
+    "final_time_ms": 0.40000560879707336,
+    "final_length_mm": 30.34748339653015,
+    "final_length_extrema_mm": 30.398911356925964,
+    "face_radius_mm": 7.444310188293457,
+    "face_radius_max_mm": 7.444310188293457,
+    "zmin_end_mm": 1.6849967241287231,
+    "max_peeq": 1.2479625940322876,
+    "max_peeq_elem_id": 1,
+    "at_common_t_0399_ms": {
+      "time_ms": 0.39900505542755127,
+      "final_length_axis_mm": 30.34860098361969,
+      "final_length_extrema_mm": 30.398346066474915,
+      "face_radius_rim_mm": 7.444963455200195,
+      "face_radius_max_mm": 7.444963455200195,
+      "zmin_mm": 1.679061770439148,
+      "max_peeq": 1.2479625940322876
+    }
+  },
+  "verdict": {
+    "gate2_pass": "fail",
+    "blockers": [
+      "reached_end_time=0.997513<1-1e-6 (T01 ends 0.399005 ms, ANIM ends 0.400006 ms)",
+      "sampling_clock_consistent=1 missing frame(s)",
+      "missing_declared_globals=['global/viscous_dissipation', 'global/strain_energy', 'global/creep_dissipation']",
+      "2d_rwall_fnz_missing_radius_bug: J_wall=-171.651 vs dPz=697.911 (75.41% err, 4.05x too small)",
+      "2d_t01_spurious_added_mass_bug: ADDED_MASS=2.688 g (60.0%)"
+    ]
+  },
+  "c1_vs_c21_temporal_convergence": {
+    "final_frame_comparison": {
+      "final_length_pct": 0.00426203640916684,
+      "face_radius_pct": 0.010427976184757092,
+      "max_peeq_pct": 0.12859323377212517,
+      "j_wall_pct": 0.0034954666710167136,
+      "peak_force_pct": 0.4039041376694462,
+      "ie_end_pct": 0.004707406633594387,
+      "w_plast_pct": 0.01573729848692515
+    },
+    "common_t0399_comparison": {
+      "final_length_pct": 0.0005793799265485305,
+      "face_radius_pct": 0.0016524458119465428,
+      "max_peeq_pct": 0.12859323377212517
+    }
+  }
+}

@@ -1,0 +1,96 @@
+{
+  "run_id": "C3_copper_3d2deg_12x96x1_dt05",
+  "track": "C",
+  "case_type": "plastic",
+  "dim_formulation": "3d_wedge_2deg",
+  "mesh": "12x96x1",
+  "dt_scale": 0.5,
+  "solver": "opencourant",
+  "solver_version": "commit:cb760c206e34 (Linux 64 bits, ARM, GFortran compiler)",
+  "item1_run_health": {
+    "terminated_normally": true,
+    "solver_error_count": 0,
+    "reached_end_time_t01": 0.9975005,
+    "reached_end_time_anim": 1.0000007599592209,
+    "solver_warning_count": 1,
+    "warning_ids": [
+      312
+    ],
+    "kinematic_conflict_warnings": 25,
+    "total_cycles": 534327,
+    "starter_runtime_s": 0.4,
+    "engine_runtime_s": 135.82
+  },
+  "item2_time_axis_and_clock": {
+    "n_t01_samples": 400,
+    "n_anim_frames": 41,
+    "n_h3d_frames": 41,
+    "dt_field_ms": 0.01,
+    "t_his_last_ms": 0.3990002,
+    "t_anim_last_ms": 0.40000030398368835,
+    "sampling_clock_consistent_missing": 1,
+    "max_uniform_grid_dev_his_ms": 7.500000000007501e-07
+  },
+  "item3_field_and_tensor_export": {
+    "theta_bounds_deg_r_gt_0p1": [
+      0.0,
+      2.000011309912588
+    ],
+    "hoop_stress_present": true,
+    "hoop_stress_max_abs_mpa": 306.83564666163244,
+    "raw_vtk_oop_shear_max_mpa": 96.3552774225206,
+    "swapped_sxz_syz_brick_oop_max_mpa": 2.415197720386149,
+    "swapped_sxz_syz_penta6_oop_max_mpa": 30.366222834390513,
+    "tensor_note": "anim_to_vtk_linuxa64 swaps SXZ and SYZ on 3D BRICK tensors (BRICK max|stz| drops from 96.36 to 2.04 MPa and max|srz| rises from 3.47 to 96.41 MPa when swapped). Inner /PENTA6 ring retains ~30 MPa asymmetric shear.",
+    "rwall_reaction": {
+      "signal_type": "cum_impulse",
+      "j_wall_end_n_ms": -24.335,
+      "delta_pz_total_n_ms": 24.334993,
+      "impulse_err_pct": 2.8765161346421046e-05,
+      "peak_force_1rad_scaled_n": 37421.603370347955,
+      "t_sep_ms": 0.1090004,
+      "post_sep_force_ratio_max": 2.7855998802701077e-15,
+      "confirms_2d_rgwall_bug": true
+    }
+  },
+  "item4_ledger_and_globals": {
+    "mass_analytic_chord_g": 0.15634974522720432,
+    "mass_printed_g": 0.1563497452386,
+    "mass_t01_g": 0.1563497,
+    "added_mass_t01_max_g": 6.661338e-16,
+    "confirms_2d_added_mass_bug": true,
+    "ie_end_1rad_mj": 50027.2115648447,
+    "ke_end_1rad_mj": 76.43570892684795,
+    "hg_end_1rad_mj": 0.0,
+    "w_ext_end_1rad_mj": -35.23352689515874,
+    "w_plast_end_1rad_mj": 49108.68802434542,
+    "ledger_identity_residual": 5.166814205971265e-07,
+    "global_vs_part_ie_gap": 0.0,
+    "global_vs_part_ke_gap": 0.005235533274582923,
+    "plastic_dissipation_excess_max": 0.0
+  },
+  "item5_constitutive_plasticity": {
+    "state_variable_min_end": 0.0,
+    "yield_ratio_max_t005": 1.0000023812868952,
+    "yield_ratio_max_t040": 0.5387960573984043,
+    "yield_saturation_active_t005": 1.0000023812868952
+  },
+  "qois": {
+    "final_time_ms": 0.40000030398368835,
+    "final_length_mm": 30.27665,
+    "final_length_extrema_mm": 30.31642,
+    "face_radius_mm": 7.213257069144788,
+    "zmin_end_mm": 1.65458,
+    "max_peeq": 1.1351,
+    "max_peeq_elem_id": 1
+  },
+  "verdict": {
+    "gate2_pass": "fail",
+    "blockers": [
+      "t01_reached_end_time=0.997501<1-1e-6 (T01 ends 0.399000 ms, missing t=0.400 ms)",
+      "sampling_clock_consistent=1 missing frame (RODA041 at 0.400 ms lacks T01 sample)",
+      "missing_declared_globals=['global/viscous_dissipation', 'global/strain_energy', 'global/creep_dissipation']",
+      "3d_vtk_tensor_sxz_syz_swap_and_penta6_oop_shear: raw_oop=96.36 MPa (brick swapped=2.42 MPa, penta6 swapped=30.37 MPa)"
+    ]
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "kind": "elastic",
+  "gate1": "fail",
+  "gate2": null,
+  "failed": [
+    "terminated_normally",
+    "2_imp_step_work_disc",
+    "5b_checkerboard",
+    "6a_rebound_cor",
+    "6b_ie_floor_and_mom",
+    "7a_impulse_balance"
+  ],
+  "error": null
+}

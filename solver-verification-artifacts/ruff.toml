@@ -1,0 +1,9 @@
+# The runner and scoring scripts are kept as they were run, so they are not linted.
+extend = "../pyproject.toml"
+extend-exclude = [
+    "opencourant/scripts",
+    "calculix/scripts/assemble_runs.py",
+    "calculix/scripts/ccx_suite.py",
+    "calculix/scripts/run_one.py",
+    "calculix/scripts/wait_and_score.py",
+]

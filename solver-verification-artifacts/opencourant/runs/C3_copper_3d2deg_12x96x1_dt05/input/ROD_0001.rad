@@ -1,0 +1,33 @@
+#RADIOSS ENGINE
+# Track C C3 3D 2-deg wedge parity check: t_end=0.4, dt_his=0.001, dt_field=0.01, dt_scale=0.5
+#---1----|----2----|----3----|----4----|----5----|----6----|----7----|----8----|----9----|---10----|
+/RUN/ROD/1
+            0.400000
+/TFILE
+#            dT_HIS
+            0.001000
+/ANIM/DT
+#   TSTART     TFREQ
+    0.0000  0.010000
+/ANIM/VECT/DISP
+/ANIM/VECT/VEL
+/ANIM/VECT/ACC
+/ANIM/ELEM/EPSP
+/ANIM/ELEM/VONM
+/ANIM/ELEM/P
+/ANIM/BRICK/TENS/STRESS
+/H3D/DT
+#   TSTART     TFREQ
+    0.0000  0.010000
+/H3D/NODA/DIS
+/H3D/NODA/VEL
+/H3D/NODA/ACC
+/H3D/SOLID/EPSP
+/H3D/SOLID/VONM
+/H3D/SOLID/P
+/H3D/SOLID/TENS/STRESS
+/DT
+#   SCALE      TMIN
+    0.5000    0.0000
+/PRINT/-5000
+/VERS/2022
