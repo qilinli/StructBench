@@ -196,3 +196,20 @@ unadmitted — no registry row, no landing page, no results registry (ADR-0033)
 entering the repository (CORRECTIONS 2026-08-12). The protocol checks of
 §3 run for it as for a registered benchmark. Design:
 `docs/plans/2026-11-06-benchmark-by-path-design.md`.
+
+**Note (2026-12-28; proposed) — `benchmarks/` may depend on `eval/`.**
+
+*Your call:* the dependency this record introduced is accepted as the
+package's layering, instead of moving the types it uses down into `core/`.
+
+This record made each benchmark the owner of its quantities of interest,
+whose type and implementations live in `eval/`, and `benchmarks/` has
+imported `eval/` since; `docs/ARCHITECTURE.md` carried the edge as an open
+question from 2026-07-06. It is allowed. Since then a benchmark also
+declares its coverage (ADR-0074), its gradient family (ADR-0076) and its
+restart kinds (ADR-0075) with what `eval/` implements, so moving one type
+into `core/` would no longer remove the edge. The other direction stays
+closed: `eval/` does not import `benchmarks/` and takes what a benchmark
+declares as arguments, which a test enforces
+(`tests/test_eval_import_boundary.py`). Reversing means moving those types
+and functions below both modules.
