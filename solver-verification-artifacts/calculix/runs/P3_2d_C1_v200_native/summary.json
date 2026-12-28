@@ -1,0 +1,25 @@
+{
+  "id": "P3_2d_C1_v200_native",
+  "mesh": "12x96",
+  "v0": 200.0,
+  "t_end_requested_ms": 0.03,
+  "job_finished": true,
+  "solver_error_count": 2,
+  "n_frames": 31,
+  "n_finite_frames": 15,
+  "first_non_finite_ms": 0.01599424,
+  "last_finite_frame": {
+    "t": 0.0149946,
+    "ke": 2426.796,
+    "ie": 700.6857,
+    "con": 0.01061681,
+    "wext": 0.0,
+    "fwall": 216.8589,
+    "length_all_nodes_mm": 38.656036,
+    "length_axis_mm": 38.653303,
+    "face_radius_mm": 6.994434,
+    "max_peeq": 1.716704,
+    "hoop_abs_max_mpa": 8978.315,
+    "oop_shear_abs_max_mpa": 3.048599
+  }
+}

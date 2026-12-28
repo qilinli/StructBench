@@ -1,0 +1,6649 @@
+
+************************************************************
+
+CalculiX Version 2.24, Copyright(C) 1998-2026 Guido Dhondt
+CalculiX comes with ABSOLUTELY NO WARRANTY. This is free
+software, and you are welcome to redistribute it under
+certain conditions, see gpl.htm
+
+************************************************************
+
+You are using an executable made on Sun Nov 22 23:55:18 2026
+ Decascading the MPC's
+
+ Determining the structure of the matrix:
+ Using up to 1 cpu(s) for setting up the structure of the matrix.
+
+ Using up to 1 cpu(s) for the stress calculation.
+
+ Explicit time integration: Volumetric COURANT initial stable time increment:5.545113e-06
+
+ SELECTED time increment (not considering penalty contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ SELECTED time increment (based on contact):5.545113e-06
+
+ the increment size exceeds the remainder of the step and is decreased to 5.545113e-06
+
+ pressure ratio (smallest/largest pressure over all contact areas) =0.000000e+00
+
+ the increment size exceeds the remainder of the step and is decreased to 9.493061e-07
+
+ pressure ratio (smallest/largest pressure over all contact areas) =nan
+
+
+  The numbers below are estimated upper bounds
+
+  number of:
+
+   nodes:         2177
+   elements:         1033
+   one-dimensional elements:            0
+   two-dimensional elements:            0
+   integration points per element:            8
+   degrees of freedom per node:            3
+   layers per element:            1
+
+   distributed facial loads:            0
+   distributed volumetric loads:            0
+   concentrated loads:            0
+   single point constraints:          226
+   multiple point constraints:         2081
+   terms in all multiple point constraints:         4161
+   tie constraints:            1
+   dependent nodes tied by cyclic constraints:            0
+   dependent nodes in pre-tension constraints:            0
+
+   sets:           12
+   terms in all sets:         7594
+
+   materials:            3
+   constants per material and temperature:            4
+   temperature points per material:            1
+   plastic data points per material:            0
+
+   orientations:            0
+   amplitudes:            1
+   data points in all amplitudes:            1
+   print requests:            1
+   transformations:            0
+   property cards:            0
+
+ *INFO reading *SURFACE BEHAVIOR: the tension
+       value at large clearances
+       (only relevant for node-to-surface contact)
+       must be strictly positive
+       the following default will be used:   1.4285714285714285E-002
+       the user is advised to analyze the results
+       carefully
+
+ STEP            1
+
+ *INFO reading *STEP: nonlinear geometric
+       effects are turned on
+
+ *WARNING reading *DYNAMIC: the initial time
+          increment defined by the user will not
+          be used since the time increment is
+          determined automatically by the dynamic
+          procedure based on stability
+          considerations
+
+ Dynamic analysis was selected
+
+ Newton-Raphson iterative procedure is active
+
+ Nonlinear geometric effects are taken into account
+
+ Calculating Material Wave Speeds...
+
+ Wave Speed for mat.            1   1160.2387022306427     
+ Wave Speed for mat.            2   1160.2387022306427     
+ Wave Speed for mat.            3  -1.0000000000000000     
+
+
+ Job finished
+

@@ -1,0 +1,2 @@
+docker run --rm --cpus 1 -e OMP_NUM_THREADS=1 -v $PWD/$d:/work -w /work  -i    0.02s user 0.04s system 0% cpu 3:27.44 total
+exit 0

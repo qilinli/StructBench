@@ -1,0 +1,10 @@
+{
+  "mass_printed": 0.0087248748224,
+  "n_dat_times": 1604,
+  "n_energy_samples": 1604,
+  "n_stress_frames": 0,
+  "n_peeq_frames": 0,
+  "vel_source": "dat_node_print",
+  "dat_velocity_frozen": false,
+  "frd_path": "scratch/solver-eval/calculix/2026-12-28/P2_16x64x1_C3D8I_tied/job.frd"
+}

@@ -1,0 +1,11 @@
+{
+  "run_id": "diag-icpre1_copper_3d2deg_12x96x1_dt05",
+  "nthread": 2,
+  "nr": 12,
+  "nz": 96,
+  "v0": 150.0,
+  "icpre": 1,
+  "angle_deg": 2.0,
+  "dt_scale": 0.5,
+  "t_end": 0.4
+}

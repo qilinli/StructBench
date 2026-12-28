@@ -1,0 +1,25 @@
+{
+  "id": "P3_3d_C3_v200_docker",
+  "mesh": "12x96x1",
+  "v0": 200.0,
+  "t_end_requested_ms": 0.03,
+  "job_finished": true,
+  "solver_error_count": 0,
+  "n_frames": 31,
+  "n_finite_frames": 31,
+  "first_non_finite_ms": null,
+  "last_finite_frame": {
+    "t": 0.03,
+    "ke": 1736.851,
+    "ie": 1389.876,
+    "con": 0.01119826,
+    "wext": 0.0,
+    "fwall": 372.9432,
+    "length_all_nodes_mm": 34.208057,
+    "length_axis_mm": 34.0270357,
+    "face_radius_mm": 7.91150944,
+    "max_peeq": 2.732459,
+    "hoop_abs_max_mpa": 4683.256,
+    "oop_shear_abs_max_mpa": 2.126422
+  }
+}

@@ -7,7 +7,7 @@ same formulas as ccx_suite.score_gate2.
 
 Usage: SOLVER_RUNS_DIR=<dir with run folders> copper_history.py <run_id> [...]
 
-A cell is blank when the solver output does not hold a complete value for it.
+A cell is blank when the solver output does not hold a complete, finite value for it.
 """
 
 from __future__ import annotations
@@ -103,7 +103,8 @@ def reduce_run(run_dir: Path) -> Path:
                 for r in frame.get("displacements", [])
                 if len(r) == 4
             }
-            if len(disp) == len(meta["rod_nodes"]):
+            finite = all(np.isfinite(u).all() for u in disp.values())
+            if finite and len(disp) == len(meta["rod_nodes"]):
                 z = [xyz[n][axial] + disp[n][axial] for n in meta["rod_nodes"]]
                 row["length_all_nodes_mm"] = max(z) - min(z)
                 lo, hi = (xyz[n][axial] + disp[n][axial] for n in (axis[0], axis[-1]))
@@ -129,7 +130,13 @@ def reduce_run(run_dir: Path) -> Path:
                 _, hoop, oop = s.project_wedge_stress_cyl(ips, meta, disp)
                 row["hoop_abs_max_mpa"] = hoop
                 row["oop_shear_abs_max_mpa"] = oop
-            writer.writerow({k: v if k == "t" else f"{v:.9g}" for k, v in row.items()})
+            writer.writerow(
+                {
+                    k: v if k == "t" else f"{v:.9g}"
+                    for k, v in row.items()
+                    if math.isfinite(v)
+                }
+            )
     return out
 
 
