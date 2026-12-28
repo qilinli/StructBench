@@ -13,6 +13,10 @@ runs/
 # The legacy root-level logs/ dir was removed 2026-08-17 (see CORRECTIONS).
 logs/
 
+# PR-only solver evidence keeps its run folders and logs (deleted before merge).
+!solver-verification-artifacts/**/runs/
+!solver-verification-artifacts/**/logs/
+
 # Python
 __pycache__/
 *.py[cod]

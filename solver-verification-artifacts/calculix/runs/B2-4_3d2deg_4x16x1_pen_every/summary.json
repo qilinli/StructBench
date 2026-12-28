@@ -1,0 +1,39 @@
+{
+  "run_id": "B2-4_3d2deg_4x16x1_pen",
+  "returncode": 0,
+  "elapsed_s": 143.77549576759338,
+  "threads": 1,
+  "binary": "/tmp/ccx_rod/ccxenv/bin/ccx",
+  "n_increments": 36379,
+  "dt_selected_ms": 2.218045e-05,
+  "dt_mean_in_contact_ms": 1.9288666976312128e-05,
+  "max_print_gap_over_dt": 1.0017831017851069,
+  "min_print_gap_over_dt": 0.16681356780637385,
+  "contact_start_ms": 0.1000273,
+  "contact_end_ms": 0.1415558,
+  "contact_increments": 2154,
+  "zero_force_fraction_in_contact": 0.21727019498607242,
+  "force_peak": 32.71735,
+  "force_mean_in_contact": 3.970499307514856,
+  "delta_pz": 0.163736,
+  "j_every": 0.16306863988816878,
+  "impulse_err_every_pct": 0.40758300668833775,
+  "pr6_interval_increments": 22,
+  "impulse_err_pr6_phase_pct": 8.733975487135776,
+  "thinned_pct": {
+    "min": 0.2912842101093105,
+    "median": 6.539448113753222,
+    "p95": 10.646506888763353,
+    "max": 11.060753481336022,
+    "fraction_over_1pct": 0.9545454545454546
+  },
+  "pr6_csv_impulse_err_pct": 8.73376,
+  "identity_vs_pr6": {
+    "samples": 1653,
+    "max_time_gap_ms": 9.999999994736442e-08,
+    "max_abs_force_diff": 6.310000000002425e-06,
+    "max_diff_over_peak": 2.1151577703228364e-07,
+    "nonzero_pattern_mismatches": 0,
+    "first_differing_time_ms": null
+  }
+}

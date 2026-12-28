@@ -1,0 +1,193 @@
+************************************************************************
+**                                                                    **
+**                                                                    **
+**                         OpenCourant Engine                         **
+**                                                                    **
+**            Non-linear Finite Element Analysis Software             **
+**                                                                    **
+**                                                                    **
+**                                                                    **
+**               Linux 64 bits, ARM, GFortran compiler                **
+**                      Double Precision Version                      **
+**                                                                    **
+**                                                                    **
+** CommitID: cb760c206e346eff12161a2268b134ef9d48a4ef                 **
+************************************************************************
+** OpenCourant Software                                               **
+** COPYRIGHT (C) 2026 Siemens                                         **
+** Licensed under GNU Affero General Public License.                  **
+** See License file.                                                  **
+************************************************************************
+ 
+ ROOT: ROD  RESTART: 0001
+ NUMBER OF HMPP PROCESSES     1
+ 22/12/2026
+ NC=       0 T= 0.0000E+00 DT= 1.6306E-04 ERR=  0.0% DM/M= 0.0000E+00
+     ANIMATION FILE: RODA001 WRITTEN
+ NC=     100 T= 1.6306E-02 DT= 1.6306E-04 ERR= -0.0% DM/M= 0.0000E+00
+ ELAPSED TIME=          0.02 s  REMAINING TIME=          0.83 s
+ NC=     200 T= 3.2612E-02 DT= 1.6306E-04 ERR=  0.0% DM/M= 0.0000E+00
+ ELAPSED TIME=          0.03 s  REMAINING TIME=          0.64 s
+ NC=     300 T= 4.8918E-02 DT= 1.6306E-04 ERR=  0.0% DM/M= 0.0000E+00
+ ELAPSED TIME=          0.04 s  REMAINING TIME=          0.56 s
+ NC=     400 T= 6.5224E-02 DT= 1.6306E-04 ERR= -0.0% DM/M= 0.0000E+00
+ ELAPSED TIME=          0.05 s  REMAINING TIME=          0.52 s
+ NC=     500 T= 8.1530E-02 DT= 1.6306E-04 ERR=  0.0% DM/M= 0.0000E+00
+ ELAPSED TIME=          0.06 s  REMAINING TIME=          0.50 s
+ NC=     600 T= 9.7835E-02 DT= 1.6306E-04 ERR=  0.0% DM/M= 0.0000E+00
+ ELAPSED TIME=          0.07 s  REMAINING TIME=          0.47 s
+ NC=     700 T= 1.1403E-01 DT= 1.6148E-04 ERR= -0.1% DM/M= 0.0000E+00
+ ELAPSED TIME=          0.08 s  REMAINING TIME=          0.46 s
+ NC=     800 T= 1.3020E-01 DT= 1.6185E-04 ERR= -0.1% DM/M= 0.0000E+00
+ ELAPSED TIME=          0.09 s  REMAINING TIME=          0.44 s
+ NC=     900 T= 1.4642E-01 DT= 1.6206E-04 ERR= -0.0% DM/M= 0.0000E+00
+ ELAPSED TIME=          0.10 s  REMAINING TIME=          0.43 s
+ NC=    1000 T= 1.6264E-01 DT= 1.6192E-04 ERR=  0.2% DM/M= 0.0000E+00
+ ELAPSED TIME=          0.11 s  REMAINING TIME=          0.41 s
+ NC=    1100 T= 1.7884E-01 DT= 1.6162E-04 ERR=  1.4% DM/M= 0.0000E+00
+ ELAPSED TIME=          0.11 s  REMAINING TIME=          0.40 s
+ NC=    1200 T= 1.9493E-01 DT= 1.5900E-04 ERR= 30.8% DM/M= 0.0000E+00
+ ELAPSED TIME=          0.12 s  REMAINING TIME=          0.39 s
+     ANIMATION FILE: RODA002 WRITTEN
+ NC=    1300 T= 2.0956E-01 DT= 1.2763E-04 ERR= 99.9% DM/M= 0.0000E+00
+ ELAPSED TIME=          0.14 s  REMAINING TIME=          0.38 s
+ NC=    1400 T= 2.2024E-01 DT= 8.2644E-05 ERR= 99.9% DM/M= 0.0000E+00
+ ELAPSED TIME=          0.14 s  REMAINING TIME=          0.38 s
+ NC=    1500 T= 2.2566E-01 DT= 3.6732E-05 ERR= 99.9% DM/M= 0.0000E+00
+ ELAPSED TIME=          0.15 s  REMAINING TIME=          0.39 s
+ NC=    1600 T= 2.2946E-01 DT= 2.1821E-05 ERR= 99.9% DM/M= 0.0000E+00
+ ELAPSED TIME=          0.16 s  REMAINING TIME=          0.41 s
+ NC=    1700 T= 2.3040E-01 DT= 1.3237E-05 ERR= 99.9% DM/M= 0.0000E+00
+ ELAPSED TIME=          0.17 s  REMAINING TIME=          0.43 s
+ NC=    1800 T= 2.3228E-01 DT= 7.7079E-06 ERR= 99.9% DM/M= 0.0000E+00
+ ELAPSED TIME=          0.18 s  REMAINING TIME=          0.45 s
+ NC=    1900 T= 2.3272E-01 DT= 2.8450E-06 ERR= 99.9% DM/M= 0.0000E+00
+ ELAPSED TIME=          0.19 s  REMAINING TIME=          0.47 s
+ NC=    2000 T= 2.3310E-01 DT= 2.3643E-06 ERR= 99.9% DM/M= 0.0000E+00
+ ELAPSED TIME=          0.20 s  REMAINING TIME=          0.49 s
+ NC=    2100 T= 2.3337E-01 DT= 3.8166E-06 ERR= 99.9% DM/M= 0.0000E+00
+ ELAPSED TIME=          0.21 s  REMAINING TIME=          0.51 s
+ NC=    2200 T= 2.3411E-01 DT= 4.4960E-06 ERR= 99.9% DM/M= 0.0000E+00
+ ELAPSED TIME=          0.22 s  REMAINING TIME=          0.53 s
+ NC=    2300 T= 2.3451E-01 DT= 3.4815E-06 ERR= 99.9% DM/M= 0.0000E+00
+ ELAPSED TIME=          0.23 s  REMAINING TIME=          0.55 s
+ NC=    2400 T= 2.3474E-01 DT= 1.5234E-06 ERR= 99.9% DM/M= 0.0000E+00
+ ELAPSED TIME=          0.24 s  REMAINING TIME=          0.57 s
+ NC=    2500 T= 2.3489E-01 DT= 1.5197E-06 ERR= 99.9% DM/M= 0.0000E+00
+ ELAPSED TIME=          0.25 s  REMAINING TIME=          0.59 s
+ NC=    2600 T= 2.3509E-01 DT= 2.3639E-06 ERR= 99.9% DM/M= 0.0000E+00
+ ELAPSED TIME=          0.26 s  REMAINING TIME=          0.62 s
+ NC=    2700 T= 2.3542E-01 DT= 2.7429E-06 ERR= 99.9% DM/M= 0.0000E+00
+ ELAPSED TIME=          0.27 s  REMAINING TIME=          0.64 s
+ NC=    2800 T= 2.3562E-01 DT= 1.5331E-06 ERR= 99.9% DM/M= 0.0000E+00
+ ELAPSED TIME=          0.28 s  REMAINING TIME=          0.66 s
+ NC=    2900 T= 2.3581E-01 DT= 2.2197E-06 ERR= 99.9% DM/M= 0.0000E+00
+ ELAPSED TIME=          0.28 s  REMAINING TIME=          0.68 s
+ NC=    3000 T= 2.3599E-01 DT= 1.3093E-06 ERR= 99.9% DM/M= 0.0000E+00
+ ELAPSED TIME=          0.29 s  REMAINING TIME=          0.70 s
+ NC=    3100 T= 2.3609E-01 DT= 8.0600E-07 ERR= 99.9% DM/M= 0.0000E+00
+ ELAPSED TIME=          0.30 s  REMAINING TIME=          0.72 s
+ NC=    3200 T= 2.3616E-01 DT= 6.5674E-07 ERR= 99.9% DM/M= 0.0000E+00
+ ELAPSED TIME=          0.31 s  REMAINING TIME=          0.75 s
+ NC=    3300 T= 2.3623E-01 DT= 6.2937E-07 ERR= 99.9% DM/M= 0.0000E+00
+ ELAPSED TIME=          0.32 s  REMAINING TIME=          0.77 s
+ NC=    3400 T= 2.3629E-01 DT= 6.6349E-07 ERR= 99.9% DM/M= 0.0000E+00
+ ELAPSED TIME=          0.33 s  REMAINING TIME=          0.79 s
+ NC=    3500 T= 2.3636E-01 DT= 7.6005E-07 ERR= 99.9% DM/M= 0.0000E+00
+ ELAPSED TIME=          0.34 s  REMAINING TIME=          0.81 s
+ NC=    3600 T= 2.3644E-01 DT= 9.1534E-07 ERR= 99.9% DM/M= 0.0000E+00
+ ELAPSED TIME=          0.35 s  REMAINING TIME=          0.83 s
+ NC=    3700 T= 2.3654E-01 DT= 1.0859E-06 ERR= 99.9% DM/M= 0.0000E+00
+ ELAPSED TIME=          0.36 s  REMAINING TIME=          0.85 s
+ NC=    3800 T= 2.3666E-01 DT= 1.2603E-06 ERR= 99.9% DM/M= 0.0000E+00
+ ELAPSED TIME=          0.37 s  REMAINING TIME=          0.88 s
+ NC=    3900 T= 2.3677E-01 DT= 8.5616E-07 ERR= 99.9% DM/M= 0.0000E+00
+ ELAPSED TIME=          0.38 s  REMAINING TIME=          0.90 s
+ NC=    4000 T= 2.3683E-01 DT= 3.9147E-07 ERR= 99.9% DM/M= 0.0000E+00
+ ELAPSED TIME=          0.39 s  REMAINING TIME=          0.92 s
+ NC=    4100 T= 2.3686E-01 DT= 2.4570E-07 ERR= 99.9% DM/M= 0.0000E+00
+ ELAPSED TIME=          0.40 s  REMAINING TIME=          0.94 s
+ NC=    4200 T= 2.3689E-01 DT= 1.9274E-07 ERR= 99.9% DM/M= 0.0000E+00
+ ELAPSED TIME=          0.41 s  REMAINING TIME=          0.96 s
+ NC=    4300 T= 2.3690E-01 DT= 1.6681E-07 ERR= 99.9% DM/M= 0.0000E+00
+ ELAPSED TIME=          0.41 s  REMAINING TIME=          0.98 s
+ NC=    4400 T= 2.3692E-01 DT= 1.6044E-07 ERR= 99.9% DM/M= 0.0000E+00
+ ELAPSED TIME=          0.42 s  REMAINING TIME=          1.01 s
+ NC=    4500 T= 2.3694E-01 DT= 1.7664E-07 ERR= 99.9% DM/M= 0.0000E+00
+ ELAPSED TIME=          0.43 s  REMAINING TIME=          1.03 s
+ NC=    4600 T= 2.3696E-01 DT= 2.0485E-07 ERR= 99.9% DM/M= 0.0000E+00
+ ELAPSED TIME=          0.44 s  REMAINING TIME=          1.05 s
+ NC=    4700 T= 2.3698E-01 DT= 2.8297E-07 ERR= 99.9% DM/M= 0.0000E+00
+ ELAPSED TIME=          0.45 s  REMAINING TIME=          1.07 s
+ NC=    4800 T= 2.3701E-01 DT= 4.5530E-07 ERR= 99.9% DM/M= 0.0000E+00
+ ELAPSED TIME=          0.46 s  REMAINING TIME=          1.09 s
+ NC=    4900 T= 2.3708E-01 DT= 8.6659E-07 ERR= 99.9% DM/M= 0.0000E+00
+ ELAPSED TIME=          0.47 s  REMAINING TIME=          1.12 s
+ NC=    5000 T= 2.3721E-01 DT= 2.3672E-06 ERR= 99.9% DM/M= 0.0000E+00
+ ELAPSED TIME=          0.48 s  REMAINING TIME=          1.14 s
+ NC=    5100 T= 2.3762E-01 DT= 5.4122E-06 ERR= 99.9% DM/M= 0.0000E+00
+ ELAPSED TIME=          0.49 s  REMAINING TIME=          1.16 s
+ NC=    5200 T= 2.3810E-01 DT= 3.9322E-06 ERR= 99.9% DM/M= 0.0000E+00
+ ELAPSED TIME=          0.50 s  REMAINING TIME=          1.17 s
+ NC=    5300 T= 2.3861E-01 DT= 2.8354E-06 ERR= 99.9% DM/M= 0.0000E+00
+ ELAPSED TIME=          0.51 s  REMAINING TIME=          1.19 s
+ NC=    5400 T= 2.3878E-01 DT= 7.8610E-07 ERR= 99.9% DM/M= 0.0000E+00
+ ELAPSED TIME=          0.52 s  REMAINING TIME=          1.22 s
+ NC=    5500 T= 2.3885E-01 DT= 8.8161E-07 ERR= 99.9% DM/M= 0.0000E+00
+ ELAPSED TIME=          0.53 s  REMAINING TIME=          1.24 s
+ NC=    5600 T= 2.3899E-01 DT= 8.0003E-07 ERR= 99.9% DM/M= 0.0000E+00
+ ELAPSED TIME=          0.54 s  REMAINING TIME=          1.26 s
+ NC=    5700 T= 2.3905E-01 DT= 4.7076E-07 ERR= 99.9% DM/M= 0.0000E+00
+ ELAPSED TIME=          0.55 s  REMAINING TIME=          1.28 s
+ NC=    5800 T= 2.3909E-01 DT= 2.8924E-07 ERR= 99.9% DM/M= 0.0000E+00
+ ELAPSED TIME=          0.55 s  REMAINING TIME=          1.30 s
+ NC=    5900 T= 2.3912E-01 DT= 3.0320E-07 ERR= 99.9% DM/M= 0.0000E+00
+ ELAPSED TIME=          0.56 s  REMAINING TIME=          1.32 s
+ NC=    6000 T= 2.3914E-01 DT= 1.5645E-07 ERR= 99.9% DM/M= 0.0000E+00
+ ELAPSED TIME=          0.57 s  REMAINING TIME=          1.34 s
+  **ERROR : TIME STEP LESS OR EQUAL DTMIN FOR SOLID ELEMENTS
+ DT=   9.9654736319697984E-008   9.9999999999999995E-008
+  **ERROR : TIME STEP LESS OR EQUAL DTMIN FOR ALE/EULER CELL         465
+     RESTART FILES: ROD_0001_[0001-0001].rst WRITTEN
+  **ERROR : TIME STEP LESS OR EQUAL DTMIN FOR SOLID ELEMENTS
+ DT=   9.9261284346355083E-008   9.9999999999999995E-008
+  **ERROR : TIME STEP LESS OR EQUAL DTMIN FOR ALE/EULER CELL         465
+     ANIMATION FILE: RODA003 WRITTEN
+  
+                           ** CPU USER TIME **
+  
+  
+                        ** SUMMARY **
+  
+ #PROC  ELEMENT   KINCOND   INTEG     IO        T0        ASM       RESOL    
+   1   .3753E+00 .1978E-01 .2646E-01 .2079E-01 .1016E-01 .4097E-01 .5394E+00
+ 
+                   ** CUMULATIVE CPU TIME SUMMARY **
+  
+ CONTACT SORTING.............: .0000E+00     0.00 % 
+ CONTACT FORCES..............: .9471E-03     0.18 % 
+ ELEMENT FORCES..............: .3753E+00    69.57 % 
+ KINEMATIC COND..............: .1978E-01     3.67 % 
+ INTEGRATION.................: .2646E-01     4.91 % 
+ ASSEMBLING..................: .4097E-01     7.59 % 
+ OTHERS (including I/O)......: .7596E-01    14.08 % 
+ TOTAL.......................: .5394E+00   100.00 % 
+  
+                   ** MEMORY USAGE STATISTICS **
+  
+ TOTAL MEMORY USED .........................:       37 MB
+ MAXIMUM MEMORY PER PROCESSOR...............:       37 MB
+ MINIMUM MEMORY PER PROCESSOR...............:       37 MB
+ AVERAGE MEMORY PER PROCESSOR...............:       37 MB
+  
+                   ** DISK USAGE STATISTICS **
+  
+ TOTAL DISK SPACE USED .....................:          0 MB
+ ANIMATION/H3D/TH/OUTP SIZE ................:          0 MB
+ RESTART FILE SIZE .........................:          0 MB
+  
+ ELAPSED TIME     =          0.58 s
+                          0:00:00
+  
+     NORMAL TERMINATION      
+     TOTAL NUMBER OF CYCLES  :    6080

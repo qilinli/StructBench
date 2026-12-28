@@ -1,0 +1,12 @@
+{
+  "run_id": "C1_copper_12x96_v200",
+  "status": "crashed",
+  "scored_gate2": "fail",
+  "returncode": 139,
+  "t_last_ms": 0.01599424,
+  "n_frames": 16,
+  "t_end_req": 0.4,
+  "reproduced": 3,
+  "end_of_horizon_qois": null,
+  "notes": "Idle retry reproduced the same segfault. Crash-frame parsed values are not 0.40 ms QoIs."
+}

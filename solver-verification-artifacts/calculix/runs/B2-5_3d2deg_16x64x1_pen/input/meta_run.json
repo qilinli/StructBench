@@ -1,0 +1,15 @@
+{
+  "run_id": "B2-5_3d2deg_16x64x1_pen",
+  "track": "B2",
+  "parity_class": "production",
+  "dim_formulation": "3d_wedge_2deg",
+  "mesh": "16x64x1",
+  "element_type": "C3D6+C3D8",
+  "integration_rule": "full",
+  "contact_type": "penalty_s2s_fixed_wall",
+  "dt_scale": 0.6153846153846154,
+  "sector_convention": "3d_wedge_2deg_chord",
+  "mass_analytic": 0.008724874175625242,
+  "t_end_req": 0.8,
+  "notes": "B2 escalate 2deg 16x64x1 because 8x32x1 still missed Table 4.3 COR/IE/checkerboard"
+}

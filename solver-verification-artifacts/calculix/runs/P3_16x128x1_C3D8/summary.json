@@ -1,0 +1,22 @@
+{
+  "id": "P3_16x128x1_C3D8",
+  "mesh": "16x128x1",
+  "v0": 150.0,
+  "element": "C3D8",
+  "dt_ms": 1.1326081425e-06,
+  "e0": 1758.9346338060486,
+  "last": {
+    "t_ms": 0.3999998,
+    "length_all_nodes_mm": 30.327994,
+    "length_axis_mm": 30.273692999999998,
+    "face_radius_mm": 7.118072592649509,
+    "peak_peeq": 2.026454,
+    "min_z_mm": 1.637667
+  },
+  "run_info": {
+    "returncode": 0,
+    "elapsed_s": 3106.4986050128937,
+    "threads": 3,
+    "binary": "/tmp/ccx_rod/ccxenv/bin/ccx"
+  }
+}

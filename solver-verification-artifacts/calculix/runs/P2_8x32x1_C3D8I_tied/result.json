@@ -1,0 +1,66 @@
+{
+  "run_id": "P2_8x32x1_C3D8I_tied",
+  "base": "B2-3_3d2deg_8x32x1_pen",
+  "element": "C3D6+C3D8I tied",
+  "elapsed_s": [
+    826.4389021396637,
+    862.9424357414246
+  ],
+  "gate1": {
+    "checkerboard_rms": 0.143959,
+    "checkerboard_max": 0.609711,
+    "rebound": "yes",
+    "t_sep_ms": 0.142173,
+    "cor": 0.870177,
+    "ie_floor_post_pct": 3.830357,
+    "post_mean_err_pct": 1.26785,
+    "post_ripple_pct": 0.509219,
+    "post_momentum_osc_pct": 0.184354,
+    "impulse_err_pct": 9.019036,
+    "delta_pz": 0.163171
+  },
+  "pr6_c3d8": {
+    "checkerboard_rms": 0.182791,
+    "checkerboard_max": 0.70597,
+    "rebound": "yes",
+    "t_sep_ms": 0.142693,
+    "cor": 0.87089,
+    "ie_floor_post_pct": 3.734154,
+    "post_mean_err_pct": 0.989097,
+    "impulse_err_pct": 0.543418
+  },
+  "failed_checks": [
+    "2_imp_step_work_disc",
+    "3_sep_transit_err",
+    "4a_post_mean_err",
+    "4b_post_ripple",
+    "5b_checkerboard",
+    "6a_rebound_cor",
+    "6b_ie_floor_and_mom",
+    "7a_impulse_balance"
+  ],
+  "same_trajectory_max_force_diff": 0.0,
+  "n_increments": 72141,
+  "dt_selected_ms": 1.109023e-05,
+  "dt_mean_in_contact_ms": 1.1074941390987234e-05,
+  "max_print_gap_over_dt": 1.0026843446880247,
+  "min_print_gap_over_dt": 0.8836606634902758,
+  "contact_start_ms": 0.1000116,
+  "contact_end_ms": 0.1425283,
+  "contact_increments": 3840,
+  "zero_force_fraction_in_contact": 0.04348958333333333,
+  "force_peak": 23.55346,
+  "force_mean_in_contact": 3.828233469357265,
+  "delta_pz": 0.163171,
+  "j_every": 0.16276462151469423,
+  "impulse_err_every_pct": 0.2490506801489116,
+  "pr6_interval_increments": 45,
+  "impulse_err_pr6_phase_pct": 9.018788265610889,
+  "thinned_pct": {
+    "min": 0.10161400173095199,
+    "median": 7.650699399458186,
+    "p95": 11.789610278474935,
+    "max": 12.541646857596094,
+    "fraction_over_1pct": 0.9555555555555556
+  }
+}

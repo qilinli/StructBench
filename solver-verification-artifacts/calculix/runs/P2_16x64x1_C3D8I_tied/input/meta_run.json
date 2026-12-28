@@ -1,0 +1,15 @@
+{
+  "run_id": "P2_16x64x1_C3D8I_tied",
+  "track": "B2",
+  "parity_class": "production",
+  "dim_formulation": "3d_wedge_2deg",
+  "mesh": "16x64x1",
+  "element_type": "C3D6+C3D8I tied",
+  "integration_rule": "full",
+  "contact_type": "penalty_s2s_fixed_wall",
+  "dt_scale": 0.6153846153846154,
+  "sector_convention": "3d_wedge_2deg_chord",
+  "mass_analytic": 0.008724874175625242,
+  "t_end_req": 0.8,
+  "notes": "P2_16x64x1_C3D8I_tied: B2-5_3d2deg_16x64x1_pen deck, rod C3D8->C3D8I, wedge faces tied"
+}

@@ -1,0 +1,42 @@
+#RADIOSS ENGINE
+# Track C canonical contract cadence: t_end=0.4 ms, dt_out=0.001 ms, dt_scale=0.5
+#---1----|----2----|----3----|----4----|----5----|----6----|----7----|----8----|----9----|---10----|
+/RUN/ROD/1
+            0.400000
+/TFILE
+#            dT_HIS
+            0.001000
+/ANIM/DT
+#   TSTART     TFREQ
+    0.0000  0.001000
+/ANIM/VECT/DISP
+/ANIM/VECT/VEL
+/ANIM/VECT/ACC
+/ANIM/ELEM/EPSP
+/ANIM/ELEM/VONM
+/ANIM/ELEM/P
+/ANIM/ELEM/SIGX
+/ANIM/ELEM/SIGY
+/ANIM/ELEM/SIGZ
+/ANIM/ELEM/SIGXY
+/ANIM/ELEM/SIGYZ
+/ANIM/ELEM/SIGZX
+/H3D/DT
+#   TSTART     TFREQ
+    0.0000  0.001000
+/H3D/NODA/DIS
+/H3D/NODA/VEL
+/H3D/NODA/ACC
+/H3D/QUAD/EPSP
+/H3D/QUAD/VONM
+/H3D/QUAD/P
+/H3D/QUAD/SIGX
+/H3D/QUAD/SIGY
+/H3D/QUAD/SIGZ
+/H3D/QUAD/SIGXY
+/H3D/QUAD/TENS/STRESS
+/DT
+#   SCALE      TMIN
+    0.5000    0.0000
+/PRINT/-500
+/VERS/2022

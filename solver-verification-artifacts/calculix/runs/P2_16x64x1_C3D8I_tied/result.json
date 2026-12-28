@@ -1,0 +1,38 @@
+{
+  "run_id": "P2_16x64x1_C3D8I_tied",
+  "base": "B2-5_3d2deg_16x64x1_pen",
+  "element": "C3D6+C3D8I tied",
+  "elapsed_s": [
+    1810.1457221508026
+  ],
+  "gate1": {
+    "checkerboard_rms": 0.152844,
+    "checkerboard_max": 0.551531,
+    "rebound": "yes",
+    "t_sep_ms": 0.142731,
+    "cor": 0.869483,
+    "ie_floor_post_pct": 4.005729,
+    "post_mean_err_pct": 0.582183,
+    "post_ripple_pct": 0.188836,
+    "post_momentum_osc_pct": 0.052193,
+    "impulse_err_pct": 1.563161,
+    "delta_pz": 0.16311
+  },
+  "pr6_c3d8": {
+    "checkerboard_rms": 0.169143,
+    "checkerboard_max": 0.449933,
+    "rebound": "yes",
+    "t_sep_ms": 0.141733,
+    "cor": 0.869855,
+    "ie_floor_post_pct": 3.99335,
+    "post_mean_err_pct": 0.429186,
+    "impulse_err_pct": 3.699975
+  },
+  "failed_checks": [
+    "2_imp_step_work_disc",
+    "5b_checkerboard",
+    "6a_rebound_cor",
+    "6b_ie_floor_and_mom",
+    "7a_impulse_balance"
+  ]
+}
