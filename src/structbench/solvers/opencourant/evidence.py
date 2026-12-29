@@ -24,29 +24,33 @@ from ._files import (
     job_root,
     starter_out_path,
 )
-from ._records import History
+from ._records import Deck, History
 from .input import read_deck
 from .t01 import read_history, scaled_energy_terms
 
-_ENGINE = re.compile(r"^ *\*+ +OpenCourant Engine\b", re.MULTILINE | re.IGNORECASE)
+_ENGINE = re.compile(r"^ *\*\* +OpenCourant Engine +\*\* *$", re.M | re.I)
 _COMMIT = re.compile(r"\bCommitID: *([0-9a-f]{12})[0-9a-f]{0,28}\b", re.IGNORECASE)
 _PRECISION = re.compile(r"\b(Double|Single) Precision\b", re.IGNORECASE)
+_DOMAINS = re.compile(r"NUMBER OF SPMD DOMAINS[ .:]+([1-9][0-9]{0,8})\b")
 _THREADS = re.compile(
-    r"(?:NUMBER OF THREADS PER DOMAIN|STARTER RUNNING ON)[ .]+([1-9][0-9]{0,8})\b"
+    r"(?:NUMBER OF THREADS PER DOMAIN|STARTER RUNNING ON)[ .:]+([1-9][0-9]{0,8})\b"
 )
-_CYCLES = re.compile(r"^ *TOTAL NUMBER OF CYCLES *: *([0-9]{1,18}) *$", re.MULTILINE)
-_FINAL_TIME = re.compile(
-    r"^ *FINAL TIME(?: *\.)* +([0-9]+(?:\.[0-9]*)?(?:E[+-]?[0-9]+)?) *$", re.M
+# A cut-off last line can report an abort, but cannot establish a completed run.
+_CYCLES = r"^ *TOTAL NUMBER OF CYCLES *: *([0-9]{1,18}) *\n"
+_NORMAL_END = re.compile(r"^ *NORMAL TERMINATION *\n(?: *\n)*" + _CYCLES, re.M)
+_REAL = r"[+-]?(?:[0-9]+(?:\.[0-9]*)?|\.[0-9]+)(?:[EeDd][+-]?[0-9]+)?"
+# ecrit.F prints a cycle table in the listing and NC=, T=, DT= on stdout.
+_CYCLE_TIME = re.compile(
+    rf"^ *(?:NC= *)?([0-9]{{1,18}}) +(?:T= *)?({_REAL}) +(?:DT=|{_REAL} +[A-Z])",
+    re.M,
 )
 
 
 def _log(path: Path) -> str:
-    """Discard a last line cut off mid-write."""
     try:
-        text = path.read_text(encoding="utf-8", errors="replace")
+        return path.read_text(encoding="utf-8", errors="replace")
     except OSError:
         return ""
-    return text.rpartition("\n")[0]
 
 
 def _identity(text: str) -> SolverIdentity | None:
@@ -57,11 +61,15 @@ def _identity(text: str) -> SolverIdentity | None:
     if match := _PRECISION.search(text):
         precision = "double" if match[1].lower() == "double" else "single"
     threads = _THREADS.search(text)
+    layout = f"omp:{threads[1]}" if threads else None
+    domains = max(map(int, _DOMAINS.findall(text)), default=1)
+    if domains > 1:
+        layout = f"spmd:{domains}"
     return SolverIdentity(
         "opencourant",
         revision=commit[1] if commit else None,
         precision=precision,
-        parallel_layout=f"omp:{threads[1]}" if threads else None,
+        parallel_layout=layout,
     )
 
 
@@ -77,14 +85,27 @@ def _count(kind: str, *phases: tuple[str, str]) -> int | None:
         messages = max(
             len(re.findall(pattern, text, re.M))
             for text in phase
-            for pattern in (rf"^ *{kind} ID *:", rf"^ *\*\* +{kind}\b")
+            for pattern in (rf"^ *{kind} ID *:", rf"^ *\*\* *{kind}\b")
         )
         if totals or messages:
             counts.append(max([messages, *totals]))
     return sum(counts) if counts else None
 
 
-def _run_log(case_dir: Path, root: str, seconds: float) -> RunEvidence:
+def _last_cycle_time(engine: tuple[str, str], seconds: float) -> float | None:
+    """Use the latest cycle, preferring stdout's extra digit on a tie."""
+    latest = -1
+    observed = None
+    for stream in engine:
+        for match in _CYCLE_TIME.finditer(stream):
+            cycle = int(match[1])
+            time = float(match[2].upper().replace("D", "E")) * seconds
+            if cycle >= latest and math.isfinite(time):
+                latest, observed = cycle, time
+    return observed
+
+
+def _run_log(case_dir: Path, root: str, seconds: float | None = None) -> RunEvidence:
     # The starter may finish normally even if the engine never runs.
     log = _log(case_dir / LOG_NAME)
     banner = _ENGINE.search(log)
@@ -97,20 +118,14 @@ def _run_log(case_dir: Path, root: str, seconds: float) -> RunEvidence:
 
     errors = _count("ERROR", starter, engine)
     status: Literal["normal", "error", "none"] = "none"
-    final_time = None
-    engine_text = "\n".join(engine)
-    if errors or re.search(r"^ *ERROR TERMINATION *$", text, re.M):
+    if errors or "ERROR TERMINATION" in text or "USER BREAK" in text:
         status = "error"
-    elif re.search(r"^ *NORMAL TERMINATION *$", engine_text, re.M):
+    elif any(engine) and all(_NORMAL_END.search(s) for s in engine if s):
         status = "normal"
-        if match := _FINAL_TIME.search(engine_text):
-            end = float(match[1]) * seconds
-            if math.isfinite(end):
-                final_time = end
-    cycles = _CYCLES.search(engine_text)
+    cycles = re.search(_CYCLES, engine[0] or engine[1], re.M)
     end_record = TerminationRecord(
         status,
-        final_time=final_time,
+        final_time=_last_cycle_time(engine, seconds) if seconds is not None else None,
         n_steps=int(cycles[1]) if cycles else None,
         criterion="end_time" if status == "normal" else None,
     )
@@ -122,10 +137,31 @@ def _run_log(case_dir: Path, root: str, seconds: float) -> RunEvidence:
     )
 
 
+def engine_ended_normally(case_dir: Path, root: str) -> tuple[bool, str]:
+    """Return the log verdict and the solver's 12-character revision or 'unknown'."""
+    run = _run_log(case_dir, root)
+    normal = bool(run.termination and run.termination[0].status == "normal")
+    revision = run.identity.revision if run.identity else None
+    return normal, revision or "unknown"
+
+
 def _ledger(
-    history: History, time: tuple[float, ...], revolution: float, joules: float
+    history: History, time: tuple[float, ...], deck: Deck, factors: dict[str, float]
 ) -> EnergyLedger:
-    energy = scaled_energy_terms(history, factor=revolution)
+    if deck.wedge is None or deck.facts.unparsable:
+        raise ValueError("Cannot scale T01 without a supported wedge deck")
+    if deck.history_interval is not None and deck.facts.end_time is not None:
+        interval = deck.history_interval * factors["time"]
+        # /RUN can stop between samples. T01 stores scheduled times as float32.
+        periods = deck.facts.end_time / interval
+        expected = 1 + math.floor(periods + 2 * math.ulp(periods))
+        if len(time) != expected or not all(
+            math.isclose(t, i * interval, rel_tol=1e-7) for i, t in enumerate(time)
+        ):
+            raise ValueError("T01 does not cover /RUN at the /TFILE interval")
+
+    energy = scaled_energy_terms(history, factor=deck.wedge.revolution_factor)
+    joules = factors["energy"]
     # Plastic work is already in internal energy. T01 has no rigid-wall energy.
     terms = {
         "internal": energy["internal"],
@@ -138,7 +174,8 @@ def _ledger(
     return EnergyLedger(
         time=time,
         terms={name: tuple((v * joules).tolist()) for name, v in terms.items()},
-        identity={name: 1 for name in terms if name != "external_work"},
+        # hist2.F reports spring energy but does not add it to the total.
+        identity={"internal": 1, "kinetic": 1, "contact": 1, "zero_energy_mode": 1},
         solver_total=tuple((energy["solver_total"] * joules).tolist()),
     )
 
@@ -176,9 +213,19 @@ class OpenCourantRunEvidenceReader:
             step = tuple((history.globals["time_step"] * factors["time"]).tolist())
             timestep = (time, step)
             text = (case_dir / f"{root}{STARTER_SUFFIX}").read_text(encoding="utf-8")
-            wedge = read_deck(text, source_units=source_units).wedge
-            revolution = wedge.revolution_factor if wedge is not None else 1.0
-            ledger = _ledger(history, time, revolution, factors["energy"])
+            deck = read_deck(text, source_units=source_units)
+            ledger = _ledger(history, time, deck, factors)
         except (OSError, ValueError, KeyError, ArithmeticError):
             gaps = frozenset({"energy_ledger"})
-        return replace(run, timestep=timestep, ledger=ledger, unparsable=gaps)
+        termination = run.termination
+        if ledger and termination:
+            end = termination[0]
+            if end.final_time is None or ledger.time[-1] > end.final_time:
+                termination = (replace(end, final_time=ledger.time[-1]),)
+        return replace(
+            run,
+            termination=termination,
+            timestep=timestep,
+            ledger=ledger,
+            unparsable=gaps,
+        )
