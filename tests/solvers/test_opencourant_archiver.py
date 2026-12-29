@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+from collections import Counter
 from pathlib import Path
 
 import numpy as np
@@ -17,8 +18,11 @@ from structbench.core import (
     Metadata,
     Nodes,
     Response,
+    Solver,
     write_case,
 )
+from structbench.datagen.archive import plan as archive_plan
+from structbench.solvers.opencourant import OpenCourantRunner
 from structbench.solvers.opencourant.archiver import OpenCourantArchiver
 
 CASE = "tied_wedge"
@@ -42,11 +46,9 @@ def test_the_animation_files_are_the_heavy_ones(tmp_path: Path) -> None:
     (case_dir / f"{CASE}_0001_0001.rst").touch()
     plan = ARCHIVER.archive_artifacts(case_dir, CASE)
     assert [p.name for p in plan.run_files] == [
-        "run.json",
         "runner.log",
         "tied_wedgeT01",
         "tied_wedge_0000.out",
-        "tied_wedge_0000.rad",
         "tied_wedge_0001.out",
         "tied_wedge_0001.rad",
     ]
@@ -64,9 +66,45 @@ def test_animation_files_that_are_gone_are_still_expected(tmp_path: Path) -> Non
     assert [p.name for p in plan.run_files] == [
         "runner.log",
         "truncated_crashT01",
-        "truncated_crash_0000.rad",
     ]
     assert plan.retained_files and not any(p.exists() for p in plan.retained_files)
+
+
+def test_the_pipeline_copies_each_file_once(sweep: Path) -> None:
+    case_dir = sweep / CASE
+    for name in ("run.json", "provenance.json"):
+        (case_dir / name).write_text("{}")
+    (case_dir / f"{CASE}_0001.rad").write_text("#RADIOSS ENGINE\n")
+    solver = Solver(
+        name="opencourant",
+        display_name="OpenCourant",
+        deck_extension=".rad",
+        runner=OpenCourantRunner(),
+        archiver=ARCHIVER,
+    )
+    copies = archive_plan(sweep, solver, "rod", sweep / "data", [CASE], {CASE})
+    assert Counter(c.src.name for c in copies) == Counter(
+        [
+            "convert_receipt.json",
+            "provenance.json",
+            "run.json",
+            "runner.log",
+            f"{CASE}.h5",
+            f"{CASE}T01",
+            f"{CASE}_0000.out",
+            f"{CASE}_0000.rad",
+            f"{CASE}_0001.out",
+            f"{CASE}_0001.rad",
+            *(f"{CASE}A00{n}" for n in range(1, 6)),
+        ]
+    )
+
+
+def test_a_converted_animation_file_that_is_gone_is_still_expected(
+    sweep: Path,
+) -> None:
+    (sweep / CASE / f"{CASE}A003").unlink()
+    assert [p.name for p in _heavy(sweep)] == [f"{CASE}A00{n}" for n in range(1, 6)]
 
 
 # --- redaction -----------------------------------------------------------------
@@ -85,6 +123,8 @@ def test_a_listing_loses_the_host_the_user_and_the_paths(
         " HOST NAME . . . . . : alice-mac.lab\n"
         " USER NAME . . . . . : alice\n"
         " HOST NAME    alice-mac.lab\n"
+        " HOST : alice-mac\n"
+        " USER : alice\n"
         " INCLUDE /Users/alice/work/rod.inc\n"
         " INCLUDE /home/alice/work/rod.inc\n"
     )
@@ -94,6 +134,8 @@ def test_a_listing_loses_the_host_the_user_and_the_paths(
         " HOST NAME . . . . . : <host>\n"
         " USER NAME . . . . . : <user>\n"
         " HOST NAME    <host>\n"
+        " HOST : <host>\n"
+        " USER : <user>\n"
         " INCLUDE <path>\n"
         " INCLUDE <path>\n"
     )
@@ -120,9 +162,12 @@ def test_every_host_of_a_hardware_table_is_removed(tmp_path: Path) -> None:
         " HOSTNAME     CPU TYPE, FREQUENCY AND MEMORY\n"
         " node-a   Intel(R) Xeon(R) Gold 6148 CPU @ 2.40GHz, 2400 MHz, 9 MB RAM\n"
         " node-b   Unknown,   -1 MHz,   8034 MB RAM,   9031 MB swap\n"
+        " node-c   Unknown,   -1 MHz   8034 MB RAM\n"
     )
     redacted = _redacted(tmp_path / "T_0001.out", table)
-    assert redacted == table.replace("node-a", "<host>").replace("node-b", "<host>")
+    for node in ("node-a", "node-b", "node-c"):
+        table = table.replace(node, "<host>")
+    assert redacted == table
 
 
 def test_the_log_loses_its_mount_and_keeps_its_facts(tmp_path: Path) -> None:
@@ -138,8 +183,34 @@ def test_the_log_loses_its_mount_and_keeps_its_facts(tmp_path: Path) -> None:
 
 
 @pytest.mark.parametrize(
+    ("line", "expected"),
+    [
+        ("-v /Users/Alice Liddell:/work -w /work", "-v <path>:/work -w /work"),
+        ("-v /Users/alice/My Projects/c01:/work -w", "-v <path>:/work -w"),
+        ("-v /Volumes/Alice Disk/c01:/work -w", "-v <path>:/work -w"),
+        ("-v /scratch/Alice Liddell/c01:/work -w", "-v <path>:/work -w"),
+        ("open '/Volumes/Alice's Disk/c01' failed", "open '<path>' failed"),
+        ('open "/scratch/Alice Liddell/c01" failed', 'open "<path>" failed'),
+        ("ERROR: /Users/alice/My Projects/a.inc: missing", "ERROR: <path>: missing"),
+        (" INCLUDE /home/alice/My Projects/a.inc", " INCLUDE <path>"),
+        ("cc -I/Users/alice/include", "cc -I<path>"),
+        ("in /mnt/c/Users/Alice Liddell/c01", "in <path>"),
+    ],
+)
+def test_a_path_with_spaces_leaves_a_log_whole(
+    tmp_path: Path, line: str, expected: str
+) -> None:
+    facts = "\n CommitID: cb760c206e34\n NORMAL TERMINATION\n"
+    assert _redacted(tmp_path / "runner.log", line + facts) == expected + facts
+
+
+@pytest.mark.parametrize(
     "folder",
     [
+        "/Users/Alice Liddell",
+        "/Users/alice/My Projects/c01",
+        "/Volumes/Alice Disk/c01",
+        "/scratch/Alice Liddell/c01",
         "/Users/alice/runs/T-0",
         "/home/alice/runs/T-0",
         "/Users/Alice Liddell/runs/T-0",
@@ -155,6 +226,48 @@ def test_the_run_record_loses_its_mount_and_stays_json(
     redacted = _redacted(tmp_path / "run.json", json.dumps(record, indent=2))
     command[3] = "<path>:/work"
     assert json.loads(redacted) == record
+
+
+def test_the_run_record_keeps_the_containers_own_script(tmp_path: Path) -> None:
+    image = "docker:ghcr.io/opencourant/opencourant"
+    folder = tmp_path / "alice" / CASE
+    launch = OpenCourantRunner().build_run_command(image, folder, CASE)
+    command = list(launch.command)
+    assert any("/opt/OpenCourant" in word for word in command)
+    path = tmp_path / "run.json"
+    redacted = json.loads(_redacted(path, json.dumps({"command": command})))
+    mount = command.index("-v") + 1
+    assert "alice" in command[mount]
+    command[mount] = "<path>:/work"
+    assert redacted == {"command": command}
+
+
+def test_a_run_record_is_searched_at_every_depth(tmp_path: Path) -> None:
+    record = {
+        "error": "OSError: [Errno 2] No such file: '/Users/alice/My Projects/a.out'",
+        "notes": [{"seen": "in /home/Alice Liddell/c01"}],
+        "wall_s": 0.6,
+        "solver_version": None,
+    }
+    assert json.loads(_redacted(tmp_path / "run.json", json.dumps(record))) == {
+        "error": "OSError: [Errno 2] No such file: '<path>'",
+        "notes": [{"seen": "in <path>"}],
+        "wall_s": 0.6,
+        "solver_version": None,
+    }
+
+
+def test_a_run_record_that_names_no_path_is_archived_as_it_is(tmp_path: Path) -> None:
+    path = tmp_path / "run.json"
+    path.write_text('{"command": ["starter", "-w", "/work"]}')
+    assert ARCHIVER.redact_for_archive(path) is None
+
+
+def test_a_damaged_run_record_is_still_cleared(tmp_path: Path) -> None:
+    text = '{"command": ["-v", "/Users/Alice Liddell/c01:/work", "-w'
+    assert _redacted(tmp_path / "run.json", text) == (
+        '{"command": ["-v", "<path>:/work", "-w'
+    )
 
 
 def test_the_deck_and_the_binary_files_are_archived_as_they_are(
@@ -198,10 +311,12 @@ def _sha256(path: Path) -> str:
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
-def _write_receipt(sweep: Path) -> None:
+def _write_receipt(sweep: Path, **changes: object) -> None:
     receipt = {
+        "format": "structbench-convert-receipt/1",
         "source_hashes": {p.name: _sha256(p) for p in _heavy(sweep)},
         "canonical_h5_sha256": _sha256(_canonical(sweep)),
+        **changes,
     }
     (sweep / CASE / "convert_receipt.json").write_text(json.dumps(receipt))
 
@@ -287,3 +402,61 @@ def test_a_receipt_that_cannot_be_read_vouches_for_nothing(
     if text is not None:
         receipt.write_text(text)
     assert _vouch(sweep) is not None
+
+
+@pytest.mark.parametrize(
+    "changes",
+    [
+        {"format": None},
+        {"format": "structbench-convert-receipt/2"},
+        {"source_hashes": [f"{CASE}A001"]},
+        {"source_hashes": {f"{CASE}A00{n}": n for n in range(1, 6)}},
+        {"source_hashes": {}},
+        {"canonical_h5_sha256": None},
+    ],
+)
+def test_a_receipt_of_another_form_vouches_for_nothing(
+    sweep: Path, changes: dict[str, object]
+) -> None:
+    artifacts = _heavy(sweep)
+    _write_receipt(sweep, **changes)
+    assert ARCHIVER.vouch_for_prune(sweep, CASE, artifacts, solver_status="admitted")
+
+
+def test_a_missing_frame_keeps_the_others(sweep: Path) -> None:
+    lost = sweep / CASE / f"{CASE}A003"
+    lost.unlink()
+    present = [p for p in _heavy(sweep) if p.is_file()]
+    assert len(present) == 4
+    refusal = ARCHIVER.vouch_for_prune(sweep, CASE, present, solver_status="admitted")
+    assert refusal is not None and lost.name in refusal
+
+
+def test_no_animation_files_are_not_vouched_for(sweep: Path) -> None:
+    _write_receipt(sweep, source_hashes={})  # so that the two sets are equal
+    assert ARCHIVER.vouch_for_prune(sweep, CASE, (), solver_status="admitted")
+
+
+def test_a_link_to_a_converted_file_is_refused(sweep: Path) -> None:
+    frame = sweep / CASE / f"{CASE}A003"
+    target = frame.rename(sweep / CASE / "moved")
+    frame.symlink_to(target)
+    assert _vouch(sweep) is not None
+
+
+def test_a_copy_outside_the_case_folder_is_refused(sweep: Path) -> None:
+    first, *rest = _heavy(sweep)
+    outside = sweep / "elsewhere" / first.name
+    outside.parent.mkdir()
+    outside.write_bytes(first.read_bytes())
+    assert ARCHIVER.vouch_for_prune(
+        sweep, CASE, (outside, *rest), solver_status="admitted"
+    )
+
+
+@pytest.mark.parametrize("case_id", ["", ".", "..", f"../{CASE}", f"x\\{CASE}"])
+def test_a_case_id_that_is_not_one_folder_is_refused(sweep: Path, case_id: str) -> None:
+    refusal = ARCHIVER.vouch_for_prune(
+        sweep, case_id, _heavy(sweep), solver_status="admitted"
+    )
+    assert refusal is not None and "case id" in refusal

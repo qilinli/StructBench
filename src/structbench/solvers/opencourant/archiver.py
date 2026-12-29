@@ -8,37 +8,58 @@ import re
 from collections.abc import Sequence
 from dataclasses import dataclass
 from pathlib import Path
+from typing import Any
 
 from structbench.core import ArchivePlan, SolverStatus, read_case
 
 from ._files import (
     ENGINE_SUFFIX,
     LOG_NAME,
-    STARTER_SUFFIX,
     animation_paths,
     engine_out_path,
     history_path,
     starter_out_path,
 )
+from .runner import OpenCourantRunner
 
 _RUN_RECORD = "run.json"
-#: An absolute path of two or more folders, as for CalculiX. A home folder's name
-#: may hold spaces. The deck's own keywords (``/DT/NODA/CST``) are not paths.
-_LOCAL_PATH = re.compile(
+_RECEIPT = "convert_receipt.json"
+_RECEIPT_FORMAT = "structbench-convert-receipt/1"
+
+_FOLDER = r"[/\\]+[\w.@+~-]+"
+#: A path below a folder that names a person or a disk. What follows may hold spaces.
+_PERSONAL = (
+    r"(?:(?<![A-Za-z])[A-Za-z]:)?"
+    rf"(?:{_FOLDER})*[/\\]+(?:[Uu]sers|home|Volumes|media|mnt)[/\\]+[^/\\\s\"']"
+)
+#: Any other absolute path of two or more folders, as for CalculiX. The deck's own
+#: keywords (``/DT/NODA/CST``) and the image's install folder are not local paths.
+_ABSOLUTE = (
     r"(?<![\w.)/\\])"
     r"(?!/(?:ANIM|BCS|DT|EOS|FAIL|FUNCT|GRNOD|INIVEL|INTER|MAT|PART|PROP|RUN|RWALL"
     r"|SURF|TFILE|TH|VERS)/)"
-    r"(?:[A-Za-z]:)?"
-    r"(?:[/\\]+(?:Users|home)[/\\]+[^/\\:\"'\r\n]+(?:[/\\]+[\w.@+~-]+)+"
-    r"|(?:[/\\]+[\w.@+~-]+){2,})"
+    r"(?!/opt/OpenCourant(?![\w.@+~-]))"
+    rf"(?:[A-Za-z]:)?{_FOLDER}"
 )
+#: A quoted path ends at its quote and a mount's at ``:/``. An unquoted path that may
+#: hold spaces has no other end than those or the line's, so it takes all up to there.
+_LOCAL_PATH = re.compile(
+    rf"(?P<quote>[\"'])(?:{_PERSONAL}|{_ABSOLUTE}[/\\])[^\r\n]*?"
+    r"(?=:[/\\]|(?P=quote)(?!\w))"
+    rf"|(?:(?<=-v )|(?<=--volume[ =])){_ABSOLUTE}[/\\][^\r\n]*?(?=:[/\\])"
+    rf"|{_PERSONAL}[^\r\n]*?(?=:(?:[/\\\s]|$)|[\r\n]|$)"
+    rf"|{_ABSOLUTE}(?:{_FOLDER})+"
+)
+#: A record's string that is a path, or a mount, from its first character on.
+_WHOLE_PATH = re.compile(rf"\A{_ABSOLUTE}[/\\][^\r\n]*?(?=:[/\\]|\Z)")
 #: The host's row in a listing's hardware table: ``<host> <CPU>, <n> MHz, <n> MB RAM``.
 _HOST_ROW = re.compile(
-    r"^([ \t]*)\S+(?=[ \t][^\r\n]*\bMHz,[^\r\n]*\bRAM\b)", re.MULTILINE
+    r"^([ \t]*)\S+(?=[ \t][^\r\n]*\bMHz\b[^\r\n]*\bRAM\b)", re.MULTILINE
 )
-#: A line that labels the host or the user, with or without a separator.
+#: A line that labels the host or the user. Only ``HOST NAME`` needs no separator.
 _NAME_LINE = re.compile(
-    r"^([ \t]*(HOST|USER)(?: NAME\b[ .]*[:=]?|NAME[ .]*[:=])[ \t]*)[^\s:=][^\r\n]*",
+    r"^([ \t]*(HOST|USER)(?: NAME\b[ \t.]*[:=]?|(?:NAME)?[ \t.]*[:=])[ \t]*)"
+    r"[^\s:=][^\r\n]*",
     re.MULTILINE | re.IGNORECASE,
 )
 
@@ -46,7 +67,35 @@ _NAME_LINE = re.compile(
 def _redact(text: str) -> str:
     text = _HOST_ROW.sub(r"\1<host>", text)
     text = _NAME_LINE.sub(lambda m: f"{m[1]}<{m[2].lower()}>", text)
-    return _LOCAL_PATH.sub("<path>", text)
+    return _LOCAL_PATH.sub(lambda m: f"{m['quote'] or ''}<path>", text)
+
+
+def _redact_json(value: Any) -> Any:
+    """``value`` with each of its strings redacted; the keys are the record's own."""
+    if isinstance(value, dict):
+        return {key: _redact_json(item) for key, item in value.items()}
+    if isinstance(value, list):
+        return [_redact_json(item) for item in value]
+    if isinstance(value, str):
+        return _redact(_WHOLE_PATH.sub("<path>", value))
+    return value
+
+
+def _is_animation(name: str, case_id: str) -> bool:
+    return re.fullmatch(rf"{re.escape(case_id)}A[0-9]+", name) is not None
+
+
+def _read_receipt(case_dir: Path) -> tuple[dict[str, str], str]:
+    """The sha256 of each raw file, by name, and of the canonical file made of them."""
+    record = json.loads((case_dir / _RECEIPT).read_text(encoding="utf-8"))
+    if not isinstance(record, dict) or record.get("format") != _RECEIPT_FORMAT:
+        raise ValueError(f"not a {_RECEIPT_FORMAT} record")
+    sources, converted = record.get("source_hashes"), record.get("canonical_h5_sha256")
+    if not isinstance(sources, dict) or not isinstance(converted, str):
+        raise ValueError("no sha256 to read")
+    if not all(isinstance(digest, str) for digest in sources.values()):
+        raise ValueError("a sha256 that is not text")
+    return sources, converted
 
 
 def _sha256(path: Path) -> str:
@@ -61,26 +110,45 @@ class OpenCourantArchiver:
     retained_artifact_label = "Annn"
 
     def archive_artifacts(self, case_dir: Path, case_id: str) -> ArchivePlan:
-        """The case's files. With no animation file, the first is still expected."""
+        """The case's files, but for the deck and ``run.json``, which are always kept.
+
+        The animation files are those present and those the conversion receipt names,
+        so a lost one is reported. With neither, the first is still expected.
+        """
         record = (
-            case_dir / f"{case_id}{STARTER_SUFFIX}",
             case_dir / f"{case_id}{ENGINE_SUFFIX}",
             starter_out_path(case_dir, case_id),
             engine_out_path(case_dir, case_id),
             history_path(case_dir, case_id),
             case_dir / LOG_NAME,
-            case_dir / _RUN_RECORD,
         )
+        try:
+            converted, _ = _read_receipt(case_dir)
+        except (OSError, ValueError):  # not converted; pruning asks for the reason
+            converted = {}
+        frames = {path.name for path in animation_paths(case_dir, case_id)}
+        frames |= {name for name in converted if _is_animation(name, case_id)}
+        stem = f"{case_id}A"
+        ordered = sorted(frames, key=lambda n: (int(n.removeprefix(stem)), n))
         return ArchivePlan(
             run_files=tuple(sorted(path for path in record if path.is_file())),
-            retained_files=animation_paths(case_dir, case_id)
-            or (case_dir / f"{case_id}A001",),
+            retained_files=tuple(case_dir / name for name in ordered or [f"{stem}001"]),
         )
 
     def redact_for_archive(self, path: Path) -> bytes | None:
         if path.name not in (LOG_NAME, _RUN_RECORD) and path.suffix != ".out":
             return None
         text = path.read_bytes().decode("utf-8", errors="replace")
+        if path.name == _RUN_RECORD:
+            try:
+                record = json.loads(text)
+            except ValueError:
+                pass  # a damaged record is cleared as plain text
+            else:
+                cleared = _redact_json(record)
+                if cleared == record:
+                    return None
+                return (json.dumps(cleared, indent=2) + "\n").encode()
         redacted = _redact(text)
         return None if redacted == text else redacted.encode()
 
@@ -93,9 +161,24 @@ class OpenCourantArchiver:
         solver_status: SolverStatus,
         allow_experimental: bool = False,
     ) -> str | None:
-        """``None`` iff the canonical file reads and was made from ``artifacts``."""
+        """``None`` iff the canonical file reads and was made from ``artifacts``.
+
+        ``artifacts`` must be every animation file the receipt names, each a real file
+        in the case's own folder: a frame that is missing keeps the rest.
+        """
         if solver_status != "admitted" and not allow_experimental:
             return "OpenCourant is experimental (ADR-0079) and its raw files are kept"
+        unsafe = OpenCourantRunner().validate_case_id(case_id)
+        if unsafe is not None:
+            return unsafe
+        if not artifacts:
+            return "no animation files to prune"
+        case_dir = sweep / case_id
+        for path in artifacts:
+            if path.is_symlink() or not path.is_file():
+                return f"{path.name} is not a regular file"
+            if path.parent.resolve() != case_dir.resolve():
+                return f"{path.name} is not in the folder of case {case_id}"
         canonical = sweep / "canonical" / f"{case_id}.h5"
         try:
             case = read_case(canonical)
@@ -105,18 +188,17 @@ class OpenCourantArchiver:
             return f"{canonical.name}: holds case {case.metadata.case_id!r}"
         if case.response is None:
             return f"{canonical.name}: holds no response"
-        receipt = sweep / case_id / "convert_receipt.json"
         try:
-            record = json.loads(receipt.read_text(encoding="utf-8"))
-            sources = dict(record["source_hashes"])
-            converted = record["canonical_h5_sha256"]
-        except (OSError, ValueError, KeyError, TypeError) as exc:
-            return f"{receipt.name}: no sha256 to read ({type(exc).__name__})"
+            sources, converted = _read_receipt(case_dir)
+        except (OSError, ValueError) as exc:
+            return f"{_RECEIPT}: cannot be used ({type(exc).__name__}: {exc})"
+        frames = {name for name in sources if _is_animation(name, case_id)}
+        unmatched = sorted(frames ^ {path.name for path in artifacts})
+        if unmatched:
+            return f"not both present and converted: {', '.join(unmatched)}"
         if _sha256(canonical) != converted:
             return f"{canonical.name}: its sha256 is not the conversion receipt's"
         for path in artifacts:
-            if not path.is_file():
-                return f"{path.name} is not a file"
-            if sources.get(path.name) != _sha256(path):
+            if sources[path.name] != _sha256(path):
                 return f"{path.name}: its sha256 is not the conversion receipt's"
         return None
