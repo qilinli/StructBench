@@ -1,0 +1,126 @@
+"""OpenCourant solid animation frames from the centred copper wedge."""
+
+from pathlib import Path
+from struct import pack
+
+import numpy as np
+import pytest
+from opencourant_fixtures import unpack_fixture
+
+from structbench.solvers.opencourant.anim import read_animation
+
+
+@pytest.fixture
+def wedge(tmp_path: Path) -> Path:
+    return unpack_fixture("tied_wedge", tmp_path)
+
+
+@pytest.mark.parametrize("number", range(1, 6))
+def test_solid_frame(wedge: Path, number: int) -> None:
+    path = wedge / f"tied_wedgeA{number:03}"
+    frame = read_animation(path)
+    assert frame.time == (number - 1) * 2**-10
+    assert (frame.node_id > 0).all()
+    np.testing.assert_array_equal(np.sort(frame.node_id), np.arange(1, 298))
+    assert frame.coords.shape == (297, 3)
+    assert frame.vectors.keys() == {"Velocity", "Displacement", "Acceleration"}
+    assert all(v.shape == frame.coords.shape for v in frame.vectors.values())
+
+    np.testing.assert_array_equal(frame.element_id, np.arange(1, 129))
+    assert frame.connectivity.shape == (128, 8)
+    assert (
+        0 <= frame.connectivity.min() <= frame.connectivity.max() < len(frame.node_id)
+    )
+    np.testing.assert_array_equal(
+        frame.node_id[frame.connectivity[0]], [1, 2, 6, 1, 10, 11, 15, 10]
+    )
+    assert frame.alive.dtype == np.bool_
+    assert frame.alive.shape == (128,) and frame.alive.all()
+    assert frame.scalars.keys() == {"Plastic Strain", "Pressure", "Von Mises"}
+    assert all(s.shape == (128,) for s in frame.scalars.values())
+    assert frame.tensors.keys() == {"Stress"}
+    assert frame.tensors["Stress"].shape == (128, 6)
+
+    path.write_bytes(path.read_bytes() + b"\0")
+    with pytest.raises(ValueError):
+        read_animation(path)
+
+
+def test_deformed_coordinates_and_fields(wedge: Path) -> None:
+    frame = read_animation(wedge / "tied_wedgeA005")
+    assert frame.coords[1, 0] == pytest.approx(1.4166874)
+    assert frame.vectors["Displacement"][1, 0] == pytest.approx(0.16687775)
+    assert frame.vectors["Velocity"][1, 0] == pytest.approx(49.226742)
+    assert frame.vectors["Acceleration"][1, 0] == pytest.approx(-158134.16)
+    assert frame.scalars["Plastic Strain"][0] == pytest.approx(0.23229425)
+    assert frame.scalars["Pressure"][0] == pytest.approx(-1249.8186)
+    assert frame.scalars["Von Mises"][0] == pytest.approx(316.14713)
+
+    stress = frame.tensors["Stress"]
+    # At mid-angle zero y is the hoop direction. Only zx carries large shear.
+    assert np.abs(stress[:, 3:5]).max() < 1e-6
+    assert np.abs(stress[:, 5]).max() == pytest.approx(129.9359)
+    np.testing.assert_allclose(stress[0, :3], [1346.895, 1348.431, 1054.130], rtol=1e-6)
+
+
+def test_display_node_before_model_nodes(wedge: Path) -> None:
+    path = wedge / "tied_wedgeA005"
+    original = read_animation(path)
+    data = bytearray(path.read_bytes())
+    # Move the last wall node to row zero in each node array and renumber both
+    # the wall faces and the solids. The filtered model must be unchanged.
+    for offset, width in [
+        (347, 12),
+        (4059, 6),
+        (6381, 12),
+        (10005, 12),
+        (13629, 12),
+        (17253, 4),
+    ]:
+        rows = np.frombuffer(data, f"V{width}", 302, offset)
+        rows[:] = np.roll(rows, 1)
+    for offset, count in [(3971, 8), (18497, 128 * 8)]:
+        indices = np.frombuffer(data, ">i4", count, offset)
+        indices[:] = (indices + 1) % 302
+    path.write_bytes(data)
+
+    frame = read_animation(path)
+    np.testing.assert_array_equal(frame.node_id, original.node_id)
+    np.testing.assert_array_equal(frame.coords, original.coords)
+    np.testing.assert_array_equal(frame.connectivity, original.connectivity)
+    for name, values in original.vectors.items():
+        np.testing.assert_array_equal(frame.vectors[name], values)
+
+
+@pytest.mark.parametrize("end", [0, 3, 320, 4000, 11000, 19000, 24500, -434, -300, -1])
+def test_truncated_frame(wedge: Path, end: int) -> None:
+    path = wedge / "tied_wedgeA001"
+    path.write_bytes(path.read_bytes()[:end])
+    with pytest.raises(ValueError):
+        read_animation(path)
+
+
+@pytest.mark.parametrize(
+    ("offset", "replacement"),
+    [
+        (0, pack(">i", 21549)),  # wrong magic
+        (263, pack(">i", 1)),  # 1D elements
+        (291, pack(">i", -1)),  # negative node count
+        (347, pack(">f", np.nan)),  # coordinate
+        (6381, pack(">f", np.inf)),  # vector
+        (18461, pack(">i", 1)),  # shell instead of display face
+        (18497, pack(">i", -1)),  # negative index
+        (18497, pack(">i", 302)),  # past last node
+        (18497, pack(">i", 297)),  # display node
+        (23018, pack(">f", -np.inf)),  # solid scalar
+        (24635, pack(">f", np.nan)),  # solid tensor
+        (28231, pack(">i", 0)),  # inconsistent hierarchy length
+    ],
+)
+def test_corrupt_frame(wedge: Path, offset: int, replacement: bytes) -> None:
+    path = wedge / "tied_wedgeA001"
+    data = bytearray(path.read_bytes())
+    data[offset : offset + len(replacement)] = replacement
+    path.write_bytes(data)
+    with pytest.raises(ValueError):
+        read_animation(path)
