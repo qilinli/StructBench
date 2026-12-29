@@ -43,7 +43,8 @@ _STARTER_CARDS = {
     **dict.fromkeys(("MAT/PLAS_JOHNS", "MAT/LAW2", "MAT/ELAST", "MAT/LAW1"), 1),
     **dict.fromkeys(("PROP/SOLID", "PROP/TYPE14", "PART", "BRICK"), 1),
     **dict.fromkeys(("SKEW/FIX", "GRNOD/NODE", "BCS", "INIVEL/TRA"), 1),
-    **dict.fromkeys(("RWALL/PLANE", "TH/PART", "TH/RWALL", "TH/NODE"), 1),
+    # ``T01`` is read with one wall group and no other, so ``/TH/NODE`` is not here.
+    **dict.fromkeys(("RWALL/PLANE", "TH/PART", "TH/RWALL"), 1),
 }
 _ENGINE_CARDS = {
     **dict.fromkeys(("RUN", "PRINT", "VERS"), 1),
@@ -68,7 +69,7 @@ _UNDERSTOOD = ("unsupported_", "locked_solid", "initial_velocity", "mass_scaling
 _INCLUDE = re.compile(r"^\s*(#\s*|\*\s*|/)include\b", re.IGNORECASE | re.MULTILINE)
 _ID = re.compile(r"-?[0-9]{1,10}")
 _INTEGER = re.compile(r"[+-]?[0-9]+")
-_HISTORY_WORD = re.compile(r"[A-Z][A-Z0-9_]*|[0-9]+")  # a variable or an id
+_VARIABLE = re.compile(r"[A-Z][A-Z0-9_]*")
 _REAL = re.compile(r"[+-]?([0-9]+\.?[0-9]*|\.[0-9]+)([EeDd][+-]?[0-9]+)?")
 
 #: Geometric tolerance, relative to the specimen's largest coordinate [-].
@@ -80,6 +81,9 @@ _BULK_VISCOSITIES = {(0.0, 0.0), (1.1, 1e-6)}
 _YIELD_STRAINS = (0.0, 10.0)
 #: Whole numbers up to here have an exact float.
 _EXACT_FLOATS = 2**53
+#: Steps that ``deck.py`` lets a run go on after its last output instant.
+_PADDING_STEPS = 4
+_PADDING_RTOL = 1e-9
 
 
 class _Refused(ValueError):
@@ -148,6 +152,14 @@ class _Engine(NamedTuple):
 
 def _token(word: str) -> str:
     return re.sub(r"[^A-Z0-9_.+-]", "_", word) or "_"
+
+
+def _to_si(value: float, factor: float) -> float:
+    """Convert a number of the deck, which can overflow although it was finite."""
+    converted = value * factor
+    if not math.isfinite(converted):
+        raise _Refused("nonfinite_si_value")
+    return converted
 
 
 @contextmanager
@@ -265,7 +277,7 @@ def _read_material(card: _Card, factors: dict[str, float]) -> MaterialInput:
         a, b, n, *limits = hardening
         if a <= 0.0 or b < 0.0 or n != 1.0 or any((flag, *limits, *rate, *heat)):
             raise _Refused("unsupported_material")
-        stresses = tuple((a + b * p) * factors["stress"] for p in _YIELD_STRAINS)
+        stresses = tuple(_to_si(a + b * p, factors["stress"]) for p in _YIELD_STRAINS)
         table = (_YIELD_STRAINS, stresses)
     else:
         raise _Refused(f"unsupported_material:{_token(card.keyword[4:])}")
@@ -276,13 +288,12 @@ def _read_material(card: _Card, factors: dict[str, float]) -> MaterialInput:
         or not -1.0 < poisson < 0.5
     ):
         raise _Refused("unsupported_material")
-    youngs *= factors["stress"]
     return MaterialInput(
         material_id=card.ids[0],
         canonical_model="elastic_plastic_isotropic" if table else "linear_elastic",
-        density=density * factors["density"],
-        shear_modulus=youngs / (2.0 * (1.0 + poisson)),
-        youngs_modulus=youngs,
+        density=_to_si(density, factors["density"]),
+        shear_modulus=_to_si(youngs / (2.0 * (1.0 + poisson)), factors["stress"]),
+        youngs_modulus=_to_si(youngs, factors["stress"]),
         poisson_ratio=poisson,
         yield_table=table,
     )
@@ -310,7 +321,7 @@ def _fills_a_cylinder(rz: Floats, edges: Ints, tolerance: float) -> bool:
     return bool(np.any(on_side, axis=0).all())
 
 
-def _read_wedge(starter: list[_Card]) -> Wedge:
+def _read_wedge(starter: list[_Card], length: float) -> Wedge:
     """The specimen's mesh, if it is a wedge of one layer about ``+x``."""
     nodes = _table(starter, "NODE", "IFFF")
     bricks = _table(starter, "BRICK", "IIIIIIIII")
@@ -323,7 +334,9 @@ def _read_wedge(starter: list[_Card]) -> Wedge:
         raise _Refused("unsupported_deck_shape")
 
     tolerance = _GEOMETRY_RTOL * np.abs(xyz).max()
-    rz = np.column_stack([np.hypot(xyz[:, 0], xyz[:, 1]), xyz[:, 2]])
+    with np.errstate(over="ignore"):
+        rz = np.column_stack([np.hypot(xyz[:, 0], xyz[:, 1]), xyz[:, 2]])
+    _to_si(float(np.abs(rz).max()), length)  # the case holds them in SI
     on_axis = rz[:, 0] <= tolerance
     rz[on_axis, 0] = 0.0
     angle = np.where(on_axis, 0.0, np.arctan2(xyz[:, 1], xyz[:, 0]))
@@ -442,7 +455,7 @@ def _read_specimen(starter: list[_Card], factors: dict[str, float]) -> _Specimen
         raise _Refused("unsupported_deck_shape")
     _check_property(solid)
     material = _read_material(matter, factors)
-    wedge = _read_wedge(starter)
+    wedge = _read_wedge(starter, factors["length"])
     _check_symmetry(starter, wedge)
     # The solid has one integration point and a physical stabilisation.
     traits = PartTraits(part.ids[0], material.material_id, "solid", True)
@@ -462,7 +475,7 @@ def _axial_velocity(
     front, back = wedge.front.tolist(), wedge.back.tolist()
     if v_x or v_y or skew or _node_groups(starter)[int(group)] != {*front, *back}:
         raise _Refused("initial_velocity")
-    return ((frozenset(front), 2, v_z * factor),)
+    return ((frozenset(front), 2, _to_si(v_z, factor)),)
 
 
 def _rigid_planes(
@@ -480,11 +493,13 @@ def _rigid_planes(
         any((*links, *options))
         or head[:2] != foot[:2]
         or head[2] <= foot[2]
-        # The wall only ever stops the nodes that start within ``search`` of it.
+        # With no node group, the wall only ever stops the nodes that start within
+        # ``search`` of it, and a zero stops none, not even those that touch it.
+        or search == 0.0
         or not 0.0 <= gap <= search
     ):
         raise _Refused("unsupported_rigid_wall")
-    return (RigidPlane((0.0, foot[2] * length, 0.0), (0.0, 1.0, 0.0)),)
+    return (RigidPlane((0.0, _to_si(foot[2], length), 0.0), (0.0, 1.0, 0.0)),)
 
 
 def _read_engine(cards: list[_Card]) -> _Engine:
@@ -521,9 +536,31 @@ def _read_engine(cards: list[_Card]) -> _Engine:
     return _Engine(end_time, fields, history_interval, fixed_dt, smallest_dt)
 
 
-def _is_multiple(interval: float, unit: float) -> bool:
-    ratio = interval / unit
-    return round(ratio) >= 1 and math.isclose(ratio, round(ratio), rel_tol=1e-10)
+def _is_multiple(interval: float, unit: float, rtol: float = 1e-10) -> bool:
+    """Whether a positive interval is one or more whole units."""
+    return abs(math.remainder(interval, unit)) <= rtol * interval
+
+
+def _requested_end(run: _Engine) -> float:
+    """When the deck asks the run to end, without the steps ``deck.py`` adds.
+
+    Only a clock with exactly that padding ends at its last output instant. Any
+    other keeps the time on ``/RUN``, so that a run cut short never looks complete.
+    """
+    if run.fields is None or run.fixed_dt is None:
+        return run.end_time
+    first, interval, last = run.fields
+    padding = _PADDING_STEPS * run.fixed_dt
+    off = abs(run.end_time - (last + padding))
+    padded = (
+        first == 0.0
+        and last > 0.0
+        and _is_multiple(last, interval, _PADDING_RTOL)
+        and _is_multiple(interval, run.fixed_dt, _PADDING_RTOL)
+        and padding < interval / 2.0
+        and off <= _PADDING_RTOL * max(run.end_time, run.fixed_dt)
+    )
+    return last if padded else run.end_time
 
 
 def _keeps_time(run: _Engine) -> bool:
@@ -542,15 +579,27 @@ def _keeps_time(run: _Engine) -> bool:
 
 
 def _requested(starter: list[_Card], keyword: str, label: int) -> set[str]:
-    """The history variables the deck names for one part or wall."""
-    found: set[str] = set()
-    for card in _like(starter, keyword):
-        words = set(" ".join(card.rows[1:]).split())
-        if not all(_HISTORY_WORD.fullmatch(word) for word in words):
-            raise card.malformed()
-        if str(label) in words:
-            found |= words
-    return found
+    """The history variables the deck names for one part or wall.
+
+    Rows of names come first, ten columns to a name, and rows of ids after them.
+    As in OpenCourant, the first row is always names, and a later one is while it
+    starts with a letter. A second card is refused: for a part it would replace the
+    first, and for a wall it would add a group to ``T01``.
+    """
+    card = _optional(starter, keyword)
+    if card is None:
+        return set()
+    rows = card.rows[1:]
+    n_names = 1
+    while n_names < len(rows) and rows[n_names][:10].strip()[:1].isalpha():
+        n_names += 1
+    cells = (r[k : k + 10] for r in rows[:n_names] for k in range(0, len(r), 10))
+    names = {cell.strip(" ") for cell in cells} - {""}
+    ids = {n for row in rows[n_names:] for n in card.fields(row, "I" * 10)}
+    filled = all(row.strip() and not row[100:].strip() for row in rows)
+    if not filled or not all(map(_VARIABLE.fullmatch, names)):
+        raise card.malformed()
+    return names if label in ids else set()
 
 
 def _audit_requests(
@@ -606,6 +655,7 @@ def read_deck(text: str, *, source_units: str) -> Deck:
 
     specimen: _Specimen | None = None
     run: _Engine | None = None
+    end_time: float | None = None
     velocity: tuple[tuple[frozenset[int], int, float], ...] | None = None
     planes: tuple[RigidPlane, ...] = ()
     audit = EvidenceRequestAudit.unsupported()
@@ -621,6 +671,7 @@ def read_deck(text: str, *, source_units: str) -> Deck:
         if engine:
             with _refusing(unparsable):
                 run = _read_engine(engine)
+                end_time = _to_si(_requested_end(run), factors["time"])
         if specimen and run:
             with _refusing(unparsable):
                 audit = _audit_requests(starter, engine, run, specimen, walls)
@@ -645,7 +696,7 @@ def read_deck(text: str, *, source_units: str) -> Deck:
         time_integration="explicit" if run and not unread else None,
         dimension=2 if specimen else None,
         plane_strain=False if specimen else None,
-        end_time=run.end_time * factors["time"] if run else None,
+        end_time=end_time,
         other_termination_criteria=frozenset(
             {"min_timestep"} if run and run.smallest_dt else ()
         ),

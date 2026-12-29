@@ -21,6 +21,7 @@ from structbench.core import (
     RigidPlane,
 )
 from structbench.solvers.opencourant._records import Deck, Wedge
+from structbench.solvers.opencourant.deck import RodImpact
 from structbench.solvers.opencourant.input import OpenCourantInputReader, read_deck
 
 _DECK = (FIXTURES / "tied_wedge" / "tied_wedge_0000.rad").read_text()
@@ -32,6 +33,14 @@ _SOLID = "        24         4         0         2         0         0"
 _YIELD = "                 200                 500                   1"
 _VELOCITY = "                   0                   0                -150         4"
 _ANIMATION = "0.0 0.0009765625 0.00390625"
+_FIXED_STEP = "9.5367431640625e-07 9.5367431640625e-07"
+_LAST, _INTERVAL, _STEP = 2.0**-8, 2.0**-10, 2.0**-20  # the same clock [ms]
+_WALL_SEARCH = "                 0.2                   0"
+_WALL_FOOT = "ZM\n                   0                   0                   0"
+_PART_HISTORY = (
+    "IE        KE        XMOM      YMOM      ZMOM      MASS      "
+    "HE        RKE       RIE       PW        \n#      Obj\n         1\n"
+)
 _CORNER_CELL = (
     "       128       283       284       288       287"
     "       292       293       297       296\n"
@@ -76,7 +85,7 @@ def test_the_deck_establishes_an_axisymmetric_explicit_impact() -> None:
     assert facts.unparsable == frozenset()
     assert (facts.dimension, facts.plane_strain) == (2, False)
     assert facts.time_integration == "explicit"
-    assert facts.end_time == pytest.approx(3.910064697265625e-06)
+    assert facts.end_time == pytest.approx(3.90625e-06)
     assert facts.other_termination_criteria == frozenset()
     assert facts.contact_defined is True
     assert facts.rigid_planes == (RigidPlane((0.0, 0.0, 0.0), (0.0, 1.0, 0.0)),)
@@ -181,6 +190,101 @@ def test_the_animation_card_may_leave_out_its_stop_time(card: str) -> None:
     assert not _audit(deck).missing
 
 
+# --- when it asks the run to end ----------------------------------------------
+
+
+def _clocked(
+    end: float, animation: str = _ANIMATION, fixed_step: str = _FIXED_STEP
+) -> InputFacts:
+    deck = _DECK
+    for old, new in (
+        ("0.003910064697265625", repr(end)),
+        (_ANIMATION, animation),
+        (_FIXED_STEP, fixed_step),
+    ):
+        assert deck.count(old) == 1
+        deck = deck.replace(old, new)
+    facts = _read(deck).facts
+    assert facts.unparsable == frozenset()
+    return facts
+
+
+def test_the_four_padding_steps_are_not_part_of_the_request() -> None:
+    assert _clocked(_LAST + 4 * _STEP).end_time == _LAST * 1e-3
+
+
+@pytest.mark.parametrize(
+    ("end_time", "output_interval", "time_step"),
+    [(2.0**-6, 2.0**-9, 2.0**-18), (0.3, 0.1, 0.1 / 9), (0.05, 0.001, 1e-5)],
+)
+def test_a_written_deck_asks_for_its_own_end_time(
+    end_time: float, output_interval: float, time_step: float
+) -> None:
+    rod = RodImpact(
+        **{"radius": 3.0, "length": 10.0, "n_r": 2, "n_z": 2, "v0": 12.5},
+        **{"youngs": 1000.0, "poisson": 0.3, "density": 0.001},
+        **{"yield_stress": 1.0, "hardening": 0.0},
+        end_time=end_time,
+        output_interval=output_interval,
+        time_step=time_step,
+    )
+    facts = _read(rod.input_deck()).facts
+    assert facts.unparsable == frozenset()
+    assert facts.end_time == end_time * 1e-3
+
+
+@pytest.mark.parametrize(
+    "end",
+    [
+        pytest.param(_LAST + 5 * _STEP, id="five_steps"),
+        pytest.param(_LAST + 3 * _STEP, id="three_steps"),
+        pytest.param(_LAST * (1 + 1e-8) + 4 * _STEP, id="four_steps_and_a_little"),
+        pytest.param(2 * _LAST, id="twice_as_long"),
+        pytest.param(_LAST / 2 + 4 * _STEP, id="cut_short"),
+    ],
+)
+def test_any_other_padding_keeps_the_time_on_run(end: float) -> None:
+    assert _clocked(end).end_time == end * 1e-3
+
+
+@pytest.mark.parametrize(
+    ("last", "animation", "step", "largest_step"),
+    [
+        pytest.param(_LAST, f"0.0 {_INTERVAL}", _STEP, _STEP, id="no_stop"),
+        pytest.param(_LAST, f"0.0 {_INTERVAL} 0.0", _STEP, _STEP, id="zero_stop"),
+        pytest.param(
+            _LAST, f"{_INTERVAL} {_INTERVAL} {_LAST}", _STEP, _STEP, id="late_start"
+        ),
+        pytest.param(
+            3.5 * _INTERVAL,
+            f"0.0 {_INTERVAL} {3.5 * _INTERVAL}",
+            _STEP,
+            _STEP,
+            id="stop_between_frames",
+        ),
+        pytest.param(
+            _LAST, _ANIMATION, _INTERVAL / 100.5, _INTERVAL / 100.5, id="broken_step"
+        ),
+        pytest.param(
+            _LAST, _ANIMATION, _INTERVAL / 8, _INTERVAL / 8, id="half_an_interval"
+        ),
+        pytest.param(_LAST, _ANIMATION, _STEP, 2 * _STEP, id="step_not_fixed"),
+    ],
+)
+def test_four_steps_on_any_other_clock_keep_the_time_on_run(
+    last: float, animation: str, step: float, largest_step: float
+) -> None:
+    end = last + 4 * step
+    facts = _clocked(end, animation, f"{step} {largest_step}")
+    assert facts.end_time == end * 1e-3
+
+
+def test_four_steps_of_no_stated_size_keep_the_time_on_run() -> None:
+    facts = _edited(f"/DTIX\n{_FIXED_STEP}\n", "").facts
+    assert facts.unparsable == frozenset()
+    assert facts.end_time == (_LAST + 4 * _STEP) * 1e-3
+
+
 # --- the outputs it asks for --------------------------------------------------
 
 
@@ -234,6 +338,109 @@ def test_an_output_the_deck_does_not_ask_for_is_named(
     assert deck.facts.unparsable == frozenset()
     assert _audit(deck).status == "checked"
     assert _audit(deck).missing == missing
+
+
+def test_history_names_and_ids_may_take_several_rows() -> None:
+    rows = "IE        KE\nMASS\n         7\n         8         1\n"
+    deck = _edited(_PART_HISTORY, rows)
+    assert deck.facts.unparsable == frozenset()
+    assert not _audit(deck).missing
+
+
+def test_a_history_of_another_part_is_not_the_specimens() -> None:
+    deck = _edited(_PART_HISTORY, _PART_HISTORY.replace("   1\n", "   7\n"))
+    assert deck.facts.unparsable == frozenset()
+    assert _audit(deck).missing == {"th_part:ie", "th_part:ke", "th_part:mass"}
+
+
+@pytest.mark.parametrize(
+    "rows",
+    [
+        pytest.param("IE        KE        MASS               1\n", id="id_among_names"),
+        pytest.param("         1\nIE        KE        MASS\n", id="ids_first"),
+        pytest.param("IE        KE\n         1\nMASS\n", id="name_after_ids"),
+        pytest.param("IE        KE\n         1      MASS\n", id="name_among_ids"),
+        pytest.param("IE KE     MASS\n         1\n", id="two_names_in_a_column"),
+        pytest.param("IE        KE        MASS\n\n         1\n", id="blank_row"),
+        pytest.param(f"{'IE':<100}KE\n         1\n", id="eleventh_column"),
+    ],
+)
+def test_history_names_and_ids_on_the_wrong_rows_are_refused(rows: str) -> None:
+    deck = _edited(_PART_HISTORY, rows)
+    assert deck.facts.unparsable == {"unknown_card_layout:TH_PART"}
+    assert _audit(deck) == EvidenceRequestAudit.unassessed_input()
+
+
+@pytest.mark.parametrize(
+    ("card", "token"),
+    [
+        # OpenCourant writes what the last card names for a part, here ``IE`` alone.
+        ("/TH/PART/3\nrod\nIE\n         1\n", "unsupported_card_count:TH_PART"),
+        ("/TH/RWALL/3\nwall\nFNZ\n         1\n", "unsupported_card_count:TH_RWALL"),
+        ("/TH/NODE/3\nnodes\nDZ\n         1\n", "unread_card:TH_NODE"),
+        ("/TH/NODE/3\nnodes\n?! 0x\n", "unread_card:TH_NODE"),
+    ],
+)
+def test_another_history_group_is_refused(card: str, token: str) -> None:
+    deck = _edited("/END\n", f"{card}/END\n")
+    assert deck.facts.unparsable == {token}
+    assert _audit(deck).status != "checked"
+
+
+# --- the wall -----------------------------------------------------------------
+
+
+def _lifted(height: float) -> str:
+    """The deck with its rod moved up."""
+    node = re.compile(r"^( +\d+(?: +-?\d\.\d{14}){2})( +\d+\.\d{14})$", re.M)
+    deck, n_nodes = node.subn(
+        lambda row: f"{row[1]}{float(row[2]) + height:20.14f}", _DECK
+    )
+    assert n_nodes == 297
+    return deck
+
+
+def _with_wall(foot: str = "0", search: str = "0.2") -> str:
+    deck = _DECK
+    for old, new in (
+        (_WALL_FOOT, f"{_WALL_FOOT[:-20]}{foot:>20}"),
+        (_WALL_SEARCH, f"{search:>20}{0:>20}"),
+    ):
+        assert deck.count(old) == 1
+        deck = deck.replace(old, new)
+    return deck
+
+
+@pytest.mark.parametrize(
+    ("text", "height"),
+    [
+        pytest.param(_with_wall(foot="-0.001"), -1e-6, id="wall_below"),
+        pytest.param(_lifted(0.001), 0.0, id="rod_above"),
+        pytest.param(_lifted(0.15), 0.0, id="rod_well_above"),
+    ],
+)
+def test_a_rod_may_start_a_small_gap_from_the_wall(text: str, height: float) -> None:
+    deck = _read(text)
+    assert deck.facts.unparsable == frozenset()
+    (plane,) = deck.facts.rigid_planes
+    assert plane.point == pytest.approx((0.0, height, 0.0))
+    assert _audit(deck).status == "checked" and not _audit(deck).missing
+
+
+@pytest.mark.parametrize(
+    ("foot", "search"),
+    [
+        # Without a search distance the wall holds no node, not even one it touches.
+        pytest.param("0", "0", id="touching_without_a_search"),
+        pytest.param("-0.001", "0", id="gap_without_a_search"),
+        pytest.param("-0.3", "0.2", id="gap_beyond_the_search"),
+        pytest.param("0.001", "0.2", id="wall_inside_the_rod"),
+    ],
+)
+def test_a_wall_that_would_not_stop_the_rod_is_refused(foot: str, search: str) -> None:
+    facts = _read(_with_wall(foot, search)).facts
+    assert facts.unparsable == {"unsupported_rigid_wall"}
+    assert facts.rigid_planes == ()
 
 
 # --- what is refused ----------------------------------------------------------
@@ -358,6 +565,40 @@ def test_a_wedge_that_starts_at_x_is_refused() -> None:
 )
 def test_faces_not_held_in_their_planes_are_refused(old: str, new: str) -> None:
     _refuses_the_specimen(_edited(old, new), "unsupported_boundary_condition")
+
+
+@pytest.mark.parametrize(
+    ("old", "new"),
+    [
+        pytest.param("              124000", "               1e308", id="modulus"),
+        pytest.param(
+            "              124000                0.34",
+            "               1e300 -0.9999999999999999",
+            id="shear_modulus",
+        ),
+        pytest.param("             0.00896", "               1e305", id="density"),
+        pytest.param(_YIELD, _YIELD.replace("  200", "1e305"), id="yield_stress"),
+        pytest.param(_YIELD, _YIELD.replace("  500", "1e308"), id="hardening"),
+        pytest.param(
+            "    4.99923847578196    0.08726203218642    0.00000000000000\n        10",
+            "             1.7e308             1.7e308    0.00000000000000\n        10",
+            id="radius",
+        ),
+    ],
+)
+def test_a_value_that_overflows_in_si_is_refused(old: str, new: str) -> None:
+    _refuses_the_specimen(_edited(old, new), "nonfinite_si_value")
+
+
+def test_a_start_velocity_that_overflows_in_si_is_refused() -> None:
+    units = f"{'g':>20}{'mm':>20}{'ms':>20}\n"
+    assert _DECK.count(units) == 2 and _DECK.count(_VELOCITY) == 1
+    deck = _DECK.replace(units, f"{'kg':>20}{'m':>20}{'us':>20}\n")
+    fast = _VELOCITY.replace("  -150", "-1e305")
+    facts = read_deck(deck.replace(_VELOCITY, fast), source_units="kg-m-us").facts
+    assert facts.unparsable == {"nonfinite_si_value"}
+    assert facts.initial_state is not None and facts.initial_state.velocity is None
+    assert read_deck(deck, source_units="kg-m-us").facts.unparsable == frozenset()
 
 
 def test_a_deck_in_other_units_is_refused() -> None:
