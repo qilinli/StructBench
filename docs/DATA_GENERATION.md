@@ -20,9 +20,11 @@ before a licence or a cluster is involved.
 
     pip install -e ".[datagen]"      # from a checkout; adds scipy
 
-The solver is not a dependency. The stages drive two: Abaqus/Explicit
-(ADR-0068), and CalculiX 2.24, which is experimental
-([`datagen/calculix-conformance.md`](datagen/calculix-conformance.md)). Either is
+The solver is not a dependency. The stages drive three: Abaqus/Explicit
+(ADR-0068), and two that are experimental, CalculiX 2.24
+([`datagen/calculix-conformance.md`](datagen/calculix-conformance.md)) and
+OpenCourant
+([`datagen/opencourant-conformance.md`](datagen/opencourant-conformance.md)). Each is
 found on the path or named with `--solver-exe` (`--abaqus` is the older name of
 that option, for Abaqus alone); only `preflight`, `run`, `export` and `follow`
 need it. The definition names the solver, and each sweep records it, so no stage
@@ -324,7 +326,8 @@ ended, then whatever the solver says a launch leaves behind is removed. The
 budget is [below](#the-runners-budget).
 
 For CalculiX, `--solver-exe` takes a native `ccx` or `docker:<image>`, which runs
-the `ccx` inside that image.
+the `ccx` inside that image. For OpenCourant it takes a native `starter`, with the
+engine of the same build beside it, or `docker:<image>`.
 
 ### `export` and `convert`
 
@@ -376,7 +379,8 @@ deletes the local ones that are not, only for archived cases whose export names
 that database's hash. For a solver read directly, the conversion receipt has to
 name the raw files and the archived canonical file. An experimental solver's
 raw files are kept unless `--allow-experimental-prune` is given too, and
-CalculiX's are kept even then.
+CalculiX's are kept even then. For OpenCourant the raw files in question are the
+animation files; its `T01` and listings are always kept.
 
 ### `card`
 
@@ -432,7 +436,7 @@ their own below.
 
 ## The shipped examples
 
-Four definitions ship in `src/structbench/datagen/examples/`:
+Five definitions ship in `src/structbench/datagen/examples/`:
 
 - `abaqus_conformance` — one rod striking a frictionless rigid wall, the
   conformance case of `docs/datagen/abaqus-conformance.md` and the template
@@ -445,7 +449,10 @@ Four definitions ship in `src/structbench/datagen/examples/`:
   rectangles;
 - `calculix_copper_rod` — the rod of `abaqus_conformance` run by CalculiX as a
   thin wedge, the case of `docs/datagen/calculix-conformance.md` and the template
-  `new --solver calculix` copies.
+  `new --solver calculix` copies;
+- `opencourant_copper_rod` — the same rod run by OpenCourant as a thin wedge, the case
+  of `docs/datagen/opencourant-conformance.md` and the template
+  `new --solver opencourant` copies.
 
 The design is `docs/plans/2026-09-27-abaqus-datagen-platform-design.md`.
 

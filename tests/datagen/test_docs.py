@@ -7,7 +7,7 @@ ROOT = Path(__file__).resolve().parents[2]
 
 
 def test_the_conformance_documents_live_under_docs_and_nothing_names_the_old_file():
-    for solver in ("abaqus", "calculix", "lsdyna"):
+    for solver in ("abaqus", "calculix", "lsdyna", "opencourant"):
         assert (ROOT / "docs" / "datagen" / f"{solver}-conformance.md").is_file()
     assert not (ROOT / "tools" / "ingest" / "abaqus").exists()
     assert not (
