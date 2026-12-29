@@ -41,8 +41,8 @@ goes wrong:
 ## The evidence items
 
 ADR-0066 names ten items of run evidence (`EvidenceItem`). For each: what the
-instrument needs, in solver-neutral terms, and where the two existing pages
-say how their solver supplies it.
+instrument needs, in solver-neutral terms. The three pages for Abaqus, CalculiX
+and OpenCourant, and the LS-DYNA page, say how their solver supplies it.
 
 | Item | What a run must supply | Goes into |
 |---|---|---|
@@ -74,9 +74,11 @@ The ledger is where solvers differ most and where a reader's choices matter.
   instrument checks the identity against it, so a term the reader missed
   cannot pass silently.
 - **A term the solver does not compute unless asked is part of the input
-  requirement.** Both solvers have them: LS-DYNA computes no hourglass or
-  damping energy by default, and an Abaqus ledger does not close on a
-  contact model without the penalty-work term. The conformance page says
+  requirement.** LS-DYNA computes no hourglass or damping energy by default.
+  An Abaqus ledger does not close on a contact model without the
+  penalty-work term. CalculiX prints its energies only if a card asks for
+  one of `ELSE`, `ELKE` or `ENER`. OpenCourant writes its energies in every
+  `T01`, but has no rigid-wall term to ask for. The conformance page says
   which requests the model's features make necessary, and
   `input_requests_required_evidence` reads them back off the input and counts
   the ones it omits: a deck that could never have supplied its evidence is

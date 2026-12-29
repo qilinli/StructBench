@@ -84,8 +84,8 @@ _EXACT_FLOATS = 2**53
 #: Steps that ``deck.py`` lets a run go on after its last output instant.
 _PADDING_STEPS = 4
 _PADDING_RTOL = 1e-9
-#: How far off the padding may be in steps, however short they are beside the run.
-_PADDING_STEP_TOL = 0.01
+#: How far off a whole number of units may be, in units, however short they are.
+_UNIT_TOL = 0.01
 
 
 class _Refused(ValueError):
@@ -540,7 +540,8 @@ def _read_engine(cards: list[_Card]) -> _Engine:
 
 def _is_multiple(interval: float, unit: float, rtol: float = 1e-10) -> bool:
     """Whether a positive interval is one or more whole units."""
-    return abs(math.remainder(interval, unit)) <= rtol * interval
+    off = abs(math.remainder(interval, unit))
+    return off <= min(rtol * interval, _UNIT_TOL * unit)
 
 
 def _requested_end(run: _Engine) -> float:
@@ -556,7 +557,7 @@ def _requested_end(run: _Engine) -> float:
     off = abs(run.end_time - (last + padding))
     tolerance = min(
         _PADDING_RTOL * max(run.end_time, run.fixed_dt),
-        _PADDING_STEP_TOL * run.fixed_dt,
+        _UNIT_TOL * run.fixed_dt,
     )
     padded = (
         first == 0.0

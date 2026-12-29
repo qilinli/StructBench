@@ -373,7 +373,9 @@ Copies the verified cases into the data tree. Without `--yes` it prints the
 plan and writes nothing. Nothing is ever overwritten: a file already at its
 destination is skipped when identical, and a different one stops that case. The
 solver's printed files are copied with their licence lines removed, and
-Abaqus's `runner.log` is never copied. `[retention]` chooses which solver
+Abaqus's `runner.log` is never copied. OpenCourant's files keep their AGPL notice,
+which names no licensee. Only host names, user names and local paths are replaced
+in them. `[retention]` chooses which solver
 databases are kept; `--prune-raw --yes` (`--prune-odb` is its older name) then
 deletes the local ones that are not, only for archived cases whose export names
 that database's hash. For a solver read directly, the conversion receipt has to

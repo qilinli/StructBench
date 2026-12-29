@@ -92,7 +92,7 @@ contact_force_global = "reaction_force_2_wall"  # a stored global whose separati
 "node/acceleration" = "the second time derivative of a frame-sampled explicit response; reported, not scored"
 "node/velocity" = "stress waves in the first 20 microseconds, faster than the stored clock; reported, not scored"
 "solid/stress" = "stress waves in the first 20 microseconds, faster than the stored clock; reported, not scored"
-"global/reaction_force_2_wall" = "a mean over each stored interval, so it depends on the interval; reported, not scored"
+"global/reaction_force_2_wall" = "the slope of the wall's impulse, centred over two stored intervals, so it depends on the interval; reported, not scored"
 
 [qoi]                           # required: the keys problem.qoi returns, their units and tolerances
 names = ["final_length", "face_radius"]

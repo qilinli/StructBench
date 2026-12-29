@@ -184,6 +184,32 @@ def test_the_opencourant_deck_asks_for_every_output_and_states_its_material():
     assert strains == (0.0, 10.0) and stresses == pytest.approx((2.0e8, 5.2e9))
 
 
+@pytest.mark.parametrize("frame_factor", [1.0, 0.5])
+@pytest.mark.parametrize("increment_factor", [1.0, 0.5])
+@pytest.mark.parametrize("level", ["1", "2", "4"])
+def test_every_deck_the_opencourant_preflight_can_ask_for_is_read_in_full(
+    level, increment_factor, frame_factor
+):
+    from structbench.solvers.opencourant import OpenCourantInputReader
+
+    path = _dir("opencourant_copper_rod")
+    d, problem = definition.load_definition(path), definition.load_problem(path)
+    params = _production_params(d, problem)
+    params |= {
+        d.levels.refine_key: level,
+        d.pilot.increment_key: params[d.pilot.increment_key] * increment_factor,
+        d.pilot.frame_key: params[d.pilot.frame_key] * frame_factor,
+        d.pilot.frame_count_key: round(params[d.pilot.frame_count_key] / frame_factor),
+    }
+    deck = problem.input_deck(params, None)
+    facts = OpenCourantInputReader().read_input_facts(deck, source_units=d.units)
+    audit = facts.evidence_request_audit
+    assert facts.unparsable == frozenset()
+    assert (audit.status, audit.missing) == ("checked", frozenset())
+    assert audit.n_required == 19
+    assert facts.end_time == pytest.approx(410 * 2.0**-10 * 1e-3, rel=1e-12)
+
+
 def test_the_opencourant_step_shrinks_with_the_elements_and_stays_exact():
     """A frame comes late when the solver must cut the step, or when a sum of steps
     is rounded, so each level's step is its own power of two."""

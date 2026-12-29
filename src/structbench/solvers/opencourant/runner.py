@@ -23,8 +23,9 @@ _ENGINE = "engine"
 #: ``starter_win64.exe``. A script such as ``starter_fake.sh`` is a stand-in.
 _STARTER_NAME = re.compile(r"starter(_\w+)?(\.exe)?", re.ASCII | re.IGNORECASE)
 _DOCKER_NAME = re.compile(r"docker(\.exe)?", re.IGNORECASE)
-#: Both spellings of the option for the number of threads, alone or with ``=<n>``.
-_THREAD_FLAG = re.compile(r"--?(nt|nthread)(=.*)?", re.IGNORECASE)
+#: The option for the number of threads, its value being the next argument. The
+#: starter refuses ``-nt=<n>`` as an unknown one.
+_THREAD_FLAG = re.compile(r"--?(nt|nthread)", re.IGNORECASE)
 #: An OCI image reference: ``[registry[:port]/]repository[:tag][@digest]``.
 _HOST_PART = r"[A-Za-z0-9](?:[A-Za-z0-9-]*[A-Za-z0-9])?"
 _PATH_PART = r"[a-z0-9]+(?:(?:\.|__?|-+)[a-z0-9]+)*"

@@ -249,11 +249,11 @@ def test_a_native_run_pairs_the_starter_with_the_engine_of_its_build(
         (("-nthread", "2"), ("-nthread", "2")),
         (("-NT", "8"), ("-NT", "8")),
         (("-NThread", "8"), ("-NThread", "8")),
-        (("-nt=2",), ("-nt=2",)),
-        (("-nthread=2",), ("-nthread=2",)),
-        (("--nt=2",), ("--nt=2",)),
-        (("--NTHREAD=2",), ("--NTHREAD=2",)),
-        (("-ntx=2",), ("-ntx=2", "-nt", "4")),
+        (("--nt", "2"), ("--nt", "2")),
+        (("--NTHREAD", "2"), ("--NTHREAD", "2")),
+        # The starter refuses this form, so it does not set the threads.
+        (("-nt=2",), ("-nt=2", "-nt", "4")),
+        (("-ntx", "2"), ("-ntx", "2", "-nt", "4")),
     ],
 )
 def test_the_solver_arguments_may_set_the_threads(

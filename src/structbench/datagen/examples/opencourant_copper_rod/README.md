@@ -44,34 +44,50 @@ provenance records the commit it was generated from. `<exe>` is
 engine inside that image, or a native `starter` with the `engine` of its build
 beside it. `latest` moves, so name the image by its digest for data you keep.
 
+Start with the preflight:
+
     structbench-datagen check     <this dir>
     structbench-datagen preflight --dataset <this dir> --work-root <runs> --solver-exe <exe>
+
+It is 11 runs and took 32 minutes on a laptop with `--workers 4`. It exits 1,
+because the mesh study asks a person to review `face_radius`. At 150 m/s that is
+7.477, 7.473 and 7.488 mm at levels 1, 2 and 4. The coarsest and the finest differ
+by 0.16 % and all three lie within 0.203 %, against a tolerance of 2 %, but the
+radius falls and then rises, so its error cannot be estimated.
+
+`generate` refuses the `train` split until the preflight passes. Read
+`<runs>/opencourant_copper_rod/preflight/report.md`. If you accept the review, give
+your reason under `accepted_reviews` in `dataset.toml`, commit it, and judge the same
+runs again. This runs no solver:
+
+    structbench-datagen preflight --dataset <this dir> --work-root <runs> --rejudge
+
+When that exits 0, run production:
+
     structbench-datagen generate  --dataset <this dir> --work-root <runs>
     structbench-datagen run       --sweep <runs>/opencourant_copper_rod --solver-exe <exe>
     structbench-datagen convert   --sweep <runs>/opencourant_copper_rod
     structbench-datagen verify    --sweep <runs>/opencourant_copper_rod --dataset <this dir>
-    structbench-datagen converge  --sweep <runs>/opencourant_copper_rod --dataset <this dir>
-    structbench-datagen archive   --sweep <runs>/opencourant_copper_rod --dataset <this dir> --data-root <tree>
+    structbench-datagen converge  --sweep <runs>/opencourant_copper_rod --dataset <this dir> --root <runs>/opencourant_copper_rod/preflight --anchor pilot
     structbench-datagen card      --sweep <runs>/opencourant_copper_rod --dataset <this dir>
+    structbench-datagen archive   --sweep <runs>/opencourant_copper_rod --dataset <this dir> --data-root <tree> --yes
 
-There is no `export` stage to run, because Python reads OpenCourant's binary `T01`
-and `Annn` files directly.
+To run the three pilots alone, without a preflight, add `--split pilot` to
+`generate`.
+
+`converge` needs `--root` and `--anchor`: production runs at level 2 only, and the
+runs at the other levels are the preflight's pilots. Without `--yes`, `archive`
+prints its plan and writes nothing. There is no `export` stage to run, because
+Python reads OpenCourant's binary `T01` and `Annn` files directly.
 
 `verify` exits 1 on one row, `solver_identity_complete`: OpenCourant prints its
 commit, precision and thread count but no version. The definition accepts that gap.
-The energy rows `energy_gain_max`, `energy_loss_max` and `energy_residual_final`
-have no value and do not fail. They need the energy of the rigid wall (the
-`rigid_surface` term of evidence item E5), and `T01` has none.
+Five energy rows have no value and do not fail: `energy_gain_max`,
+`energy_loss_max`, `energy_residual_final`, `total_energy_change_final` and
+`zero_energy_mode_final_over_initial_total`. They need the energy of the rigid wall
+(the `rigid_surface` term of evidence item E5), and `T01` has none.
 
-`generate` opens a split that is not a probe only against a passing preflight
-stamp for the current definition. To run the three pilots alone, without a
-preflight, add `--split pilot`. The example's preflight is 11 runs and took 32
-minutes on a laptop with `--workers 4`. It asks for one review: `face_radius`
-moves by 0.16 % across the three meshes, against a tolerance of 2 %, but not in one
-direction. The stamp passes once a person accepts that under `accepted_reviews` in
-`dataset.toml`.
-
-`archive --prune-raw` keeps the `Annn` files of an experimental solver. With
+`archive --prune-raw --yes` keeps the `Annn` files of an experimental solver. With
 `--allow-experimental-prune` it deletes those of a case that `[retention]` does not
 keep, once their hashes match the conversion receipt. The stages are described in
 `docs/DATA_GENERATION.md`.

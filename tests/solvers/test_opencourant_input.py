@@ -35,6 +35,7 @@ _VELOCITY = "                   0                   0                -150       
 _ANIMATION = "0.0 0.0009765625 0.00390625"
 _FIXED_STEP = "9.5367431640625e-07 9.5367431640625e-07"
 _LAST, _INTERVAL, _STEP = 2.0**-8, 2.0**-10, 2.0**-20  # the same clock [ms]
+_HALF_STEP_OVER = 1.0 / (10**10 + 0.5)  # 1 ms is this many steps and a half [ms]
 _WALL_SEARCH = "                 0.2                   0"
 _WALL_FOOT = "ZM\n                   0                   0              -0.001"
 _PART_HISTORY = (
@@ -275,6 +276,9 @@ def test_the_padding_is_four_steps_however_short_they_are(
         ),
         pytest.param(
             _LAST, _ANIMATION, _INTERVAL / 100.5, _INTERVAL / 100.5, id="broken_step"
+        ),
+        pytest.param(
+            1.0, "0.0 1.0 1.0", _HALF_STEP_OVER, _HALF_STEP_OVER, id="broken_tiny_step"
         ),
         pytest.param(
             _LAST, _ANIMATION, _INTERVAL / 8, _INTERVAL / 8, id="half_an_interval"
