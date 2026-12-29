@@ -10,6 +10,7 @@ import re
 import subprocess
 import sys
 from pathlib import Path
+from typing import Any
 
 import pytest
 
@@ -104,6 +105,8 @@ def test_an_executable_is_found_on_the_path_or_where_it_is_said_to_be(
     monkeypatch.setenv("PATH", str(tmp_path / "bin"))
     monkeypatch.chdir(tmp_path)
     build = "starter_linux64_gf"
+    for engine in ("engine", "engine_linux64_gf"):
+        _script(tmp_path / "bin" / engine, ":")
     for asked in (None, "starter", build, f"bin/{build}", f"docker:{_IMAGE}"):
         assert runner.resolve_executable(asked) is None
     starter = str(_script(tmp_path / "bin" / "starter", ":"))
@@ -115,11 +118,93 @@ def test_an_executable_is_found_on_the_path_or_where_it_is_said_to_be(
         assert runner.resolve_executable(asked) == found
     _script(tmp_path / "bin" / "docker", ":")
     assert runner.resolve_executable(f"docker:{_IMAGE}") == f"docker:{_IMAGE}"
-    assert runner.resolve_executable("docker:") is None
-    assert runner.resolve_executable("docker: ") is None
+
+
+@_POSIX
+def test_a_starter_without_the_engine_of_its_build_is_not_found(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    runner = OpenCourantRunner()
+    lone = tmp_path / "lone"
+    monkeypatch.setenv("PATH", f"{lone}{os.pathsep}{tmp_path / 'other'}")
+    starter = str(_script(lone / "starter_linux64_gf", ":"))
+    _script(lone / "engine_linux64_gf_sp", ":")  # another build's
+    _script(tmp_path / "other" / "engine_linux64_gf", ":")  # not beside it
+    for asked in ("starter_linux64_gf", starter):
+        assert runner.resolve_executable(asked) is None
+    engine = lone / "engine_linux64_gf"
+    engine.write_text("not a program")
+    assert runner.resolve_executable(starter) is None
+    _script(engine, ":")
+    for asked in ("starter_linux64_gf", starter):
+        assert runner.resolve_executable(asked) == starter
+
+
+@_POSIX
+@pytest.mark.parametrize("name", ["fake_solver.sh", "starter_fake.sh"])
+def test_a_stand_in_needs_no_engine(tmp_path: Path, name: str) -> None:
+    stand_in = str(_script(tmp_path / name, ":"))
+    assert OpenCourantRunner().resolve_executable(stand_in) == stand_in
+
+
+_DIGEST = "sha256:" + "0123456789abcdef" * 4
+
+
+@_POSIX
+@pytest.mark.parametrize(
+    ("image", "valid"),
+    [
+        ("alpine", True),
+        ("lab/open_courant:2026.1", True),
+        ("localhost:5000/lab/oc", True),
+        ("ghcr.io/opencourant/opencourant:latest", True),
+        (f"alpine@{_DIGEST}", True),
+        (f"registry.example.com:443/a/b__c-d:v1_x@{_DIGEST}", True),
+        ("", False),
+        (" ", False),
+        ("--privileged", False),
+        ("-v=/:/host", False),
+        (" alpine", False),
+        ("alpine ", False),
+        ("alpine\n", False),
+        ("alpine --privileged", False),
+        ("al\tpine", False),
+        ("al\x00pine", False),
+        ("al\x7fpine", False),
+        ("Alpine", False),
+        ("alpine:", False),
+        ("alpine:-x", False),
+        ("alpine:" + "t" * 129, False),
+        ("alpine@sha256:abc", False),
+        ("lab//oc", False),
+        ("/oc", False),
+        ("oc/", False),
+        ("alpine;ls", False),
+        ("$image", False),
+    ],
+)
+def test_only_an_image_reference_reaches_docker(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, image: str, valid: bool
+) -> None:
+    runner = OpenCourantRunner()
+    _script(tmp_path / "bin" / "docker", ":")
+    monkeypatch.setenv("PATH", str(tmp_path / "bin"))
+    executable = f"docker:{image}"
+    assert runner.resolve_executable(executable) == (executable if valid else None)
+    if valid:
+        assert image in runner.build_run_command(executable, tmp_path, "c01").command
+    else:
+        with pytest.raises(ValueError):
+            runner.build_run_command(executable, tmp_path, "c01")
 
 
 # --- the command --------------------------------------------------------------
+
+
+@pytest.mark.parametrize("threads", [0, -1, True, 2.0, "4", None])
+def test_the_threads_are_a_whole_number_from_one(threads: Any) -> None:
+    with pytest.raises(ValueError):
+        OpenCourantRunner(threads=threads)
 
 
 @pytest.mark.parametrize(
@@ -157,6 +242,13 @@ def test_a_native_run_pairs_the_starter_with_the_engine_of_its_build(
         (("-notrap",), ("-notrap", "-nt", "4")),
         (("-nt", "2"), ("-nt", "2")),
         (("-nthread", "2"), ("-nthread", "2")),
+        (("-NT", "8"), ("-NT", "8")),
+        (("-NThread", "8"), ("-NThread", "8")),
+        (("-nt=2",), ("-nt=2",)),
+        (("-nthread=2",), ("-nthread=2",)),
+        (("--nt=2",), ("--nt=2",)),
+        (("--NTHREAD=2",), ("--NTHREAD=2",)),
+        (("-ntx=2",), ("-ntx=2", "-nt", "4")),
     ],
 )
 def test_the_solver_arguments_may_set_the_threads(
@@ -173,7 +265,7 @@ def test_the_solver_arguments_may_set_the_threads(
     assert command[command.index("c01") + 1 :] == options
 
 
-def test_a_container_run_mounts_the_case_and_is_named_for_its_removal(
+def test_a_container_run_mounts_the_case_and_is_stopped_then_removed_by_name(
     tmp_path: Path,
 ) -> None:
     runner = OpenCourantRunner()
@@ -190,10 +282,9 @@ def test_a_container_run_mounts_the_case_and_is_named_for_its_removal(
     assert inside[3:] == ["opencourant", "starter", "engine", "c01", "-nt", "1"]
     name = command[command.index("--name") + 1]
     assert re.fullmatch(r"[a-zA-Z0-9][a-zA-Z0-9_.-]+", name) and "c01" in name
-    removal = ("docker", "rm", "-f", name)
-    assert spec.cleanup_commands == (removal,)
+    assert spec.cleanup_commands == (("docker", "rm", "-f", name),)
     stop = runner.build_terminate_command(executable, tmp_path, "c01", launched=spec)
-    assert stop == (LaunchSpec(command=removal, cwd=tmp_path),)
+    assert stop == (LaunchSpec(("docker", "stop", name), cwd=tmp_path),)
 
 
 def test_a_container_that_is_not_handed_over_is_the_first_attempts(
@@ -202,7 +293,8 @@ def test_a_container_that_is_not_handed_over_is_the_first_attempts(
     runner = OpenCourantRunner()
     first = runner.build_run_command(f"docker:{_IMAGE}", tmp_path, "c01")
     (stop,) = runner.build_terminate_command(f"docker:{_IMAGE}", tmp_path, "c01")
-    assert (stop.command,) == first.cleanup_commands
+    name = first.command[first.command.index("--name") + 1]
+    assert stop.command == ("docker", "stop", name)
 
 
 def test_every_sweep_and_attempt_gets_its_own_container(tmp_path: Path) -> None:
@@ -245,6 +337,8 @@ def test_building_a_command_touches_no_file(tmp_path: Path, executable: str) -> 
         ("python", True),
         ("/tmp/fake_solver.sh", True),
         ("/tmp/fake_starter", True),
+        ("/tmp/starter_fake.sh", True),
+        ("/tmp/starterfake", True),
         ("sh", True),
     ],
 )
@@ -260,11 +354,27 @@ def test_a_script_in_the_solvers_place_is_told_apart(
     assert runner.is_stand_in_command([Path(command[0]).name, *command[1:]]) is stand_in
 
 
-def test_a_command_the_runner_did_not_build_is_told_apart() -> None:
-    runner = OpenCourantRunner()
-    assert not runner.is_stand_in_command([])  # a record that kept no command
-    assert not runner.is_stand_in_command(["starter_linux64_gf", "-i", "c01_0000.rad"])
-    assert runner.is_stand_in_command(["sh", "-c", ":", "opencourant"])
+@pytest.mark.parametrize(
+    ("command", "stand_in"),
+    [
+        ([], False),  # a record that kept no command
+        (["starter_linux64_gf", "-i", "c01_0000.rad"], False),
+        (["starter_win64.exe", "-i", "c01_0000.rad"], False),
+        (["docker.exe", "run", "--rm", _IMAGE], False),
+        (["Docker.EXE", "run", "--rm", _IMAGE], False),
+        (["dockerfake", "run"], True),
+        (["docker.sh", "run"], True),
+        (["/tmp/starter_fake.sh"], True),
+        (["sh", "-c", ":", "opencourant"], True),
+        (["sh", "-c", ":", "opencourant", "/tmp/fake.sh", "engine"], True),
+        (["sh", "-c", ":", "opencourant", "/tmp/starter_fake.sh", "engine"], True),
+        (["sh", "-c", ":", "other", "starter", "engine"], True),
+        (["sh", "fake.sh", ":", "opencourant", "starter", "engine"], True),
+        (["sh", "-c", ":", "opencourant", "/opt/oc/starter", "engine"], False),
+    ],
+)
+def test_a_recorded_command_is_told_apart(command: list[str], stand_in: bool) -> None:
+    assert OpenCourantRunner().is_stand_in_command(command) is stand_in
 
 
 # --- the launched script ------------------------------------------------------
@@ -320,12 +430,46 @@ def test_a_failed_starter_is_the_runs_result(tmp_path: Path) -> None:
 
 
 @_POSIX
-def test_a_deck_without_an_engine_deck_starts_nothing(tmp_path: Path) -> None:
+@pytest.mark.parametrize(
+    "deck",
+    [
+        _STARTER_DECK,
+        _STARTER_DECK + _ENGINE_DECK + _ENGINE_DECK,
+        _STARTER_DECK + " " + _ENGINE_DECK,  # the header does not start its line
+    ],
+)
+def test_a_deck_without_exactly_one_engine_deck_starts_nothing(
+    tmp_path: Path, deck: str
+) -> None:
     starter = _script(tmp_path / "bin" / "starter_test", _NOTE)
     _script(tmp_path / "bin" / "engine_test", _NOTE)
-    case_dir = _case(tmp_path, _STARTER_DECK)
+    case_dir = _case(tmp_path, deck)
     spec = OpenCourantRunner().build_run_command(str(starter), case_dir, "c01")
     done = _launch(spec.command, spec.cwd)
-    assert done.returncode != 0
-    assert "c01_0000.rad holds no engine deck" in done.stderr
-    assert not (case_dir / "calls.txt").exists()
+    assert done.returncode == 2
+    assert "c01_0000.rad holds no engine deck or more than one" in done.stderr
+    # Neither program ran, and no engine deck, empty or not, was left behind.
+    assert [path.name for path in case_dir.iterdir()] == ["c01_0000.rad"]
+
+
+@_POSIX
+def test_an_engine_deck_that_cannot_be_cut_is_not_left_behind(tmp_path: Path) -> None:
+    starter = _script(tmp_path / "bin" / "starter_test", _NOTE)
+    _script(tmp_path / "bin" / "engine_test", _NOTE)
+    _script(tmp_path / "broken" / "sed", "exit 4")
+    case_dir = _case(tmp_path, join_decks(_STARTER_DECK, _ENGINE_DECK))
+    spec = OpenCourantRunner().build_run_command(str(starter), case_dir, "c01")
+    path = f"{tmp_path / 'broken'}{os.pathsep}{os.environ['PATH']}"
+    assert _launch(spec.command, spec.cwd, PATH=path).returncode == 2
+    assert [path.name for path in case_dir.iterdir()] == ["c01_0000.rad"]
+
+
+@_POSIX
+def test_a_deck_name_is_never_read_as_an_option(tmp_path: Path) -> None:
+    starter = _script(tmp_path / "bin" / "starter_test", ":")
+    _script(tmp_path / "bin" / "engine_test", ":")
+    (tmp_path / "-e_0000.rad").write_text(join_decks(_STARTER_DECK, _ENGINE_DECK))
+    spec = OpenCourantRunner().build_run_command(str(starter), tmp_path, "-e")
+    done = _launch(spec.command, spec.cwd)
+    assert done.returncode == 0, done.stderr
+    assert (tmp_path / "-e_0001.rad").read_text() == _ENGINE_DECK
