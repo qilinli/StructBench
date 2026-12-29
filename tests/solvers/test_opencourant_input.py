@@ -248,6 +248,16 @@ def test_any_other_padding_keeps_the_time_on_run(end: float) -> None:
     assert _clocked(end).end_time == end * 1e-3
 
 
+@pytest.mark.parametrize(("steps", "padded"), [(3, False), (4, True), (5, False)])
+def test_the_padding_is_four_steps_however_short_they_are(
+    steps: int, padded: bool
+) -> None:
+    last, step = 1.0, 2.0**-38
+    end = last + steps * step
+    facts = _clocked(end, f"0.0 {_INTERVAL} {last}", f"{step} {step}")
+    assert facts.end_time == (last if padded else end) * 1e-3
+
+
 @pytest.mark.parametrize(
     ("last", "animation", "step", "largest_step"),
     [

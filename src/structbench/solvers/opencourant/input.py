@@ -84,6 +84,8 @@ _EXACT_FLOATS = 2**53
 #: Steps that ``deck.py`` lets a run go on after its last output instant.
 _PADDING_STEPS = 4
 _PADDING_RTOL = 1e-9
+#: How far off the padding may be in steps, however short they are beside the run.
+_PADDING_STEP_TOL = 0.01
 
 
 class _Refused(ValueError):
@@ -552,13 +554,17 @@ def _requested_end(run: _Engine) -> float:
     first, interval, last = run.fields
     padding = _PADDING_STEPS * run.fixed_dt
     off = abs(run.end_time - (last + padding))
+    tolerance = min(
+        _PADDING_RTOL * max(run.end_time, run.fixed_dt),
+        _PADDING_STEP_TOL * run.fixed_dt,
+    )
     padded = (
         first == 0.0
         and last > 0.0
         and _is_multiple(last, interval, _PADDING_RTOL)
         and _is_multiple(interval, run.fixed_dt, _PADDING_RTOL)
         and padding < interval / 2.0
-        and off <= _PADDING_RTOL * max(run.end_time, run.fixed_dt)
+        and off <= tolerance
     )
     return last if padded else run.end_time
 

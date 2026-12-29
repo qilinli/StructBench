@@ -27,6 +27,7 @@ from structbench.solvers.opencourant.archiver import OpenCourantArchiver
 
 CASE = "tied_wedge"
 ARCHIVER = OpenCourantArchiver()
+_RECEIPT = "convert_receipt.json"
 
 
 def _redacted(path: Path, text: str) -> str:
@@ -442,6 +443,49 @@ def test_a_link_to_a_converted_file_is_refused(sweep: Path) -> None:
     target = frame.rename(sweep / CASE / "moved")
     frame.symlink_to(target)
     assert _vouch(sweep) is not None
+
+
+@pytest.mark.parametrize("inside", [False, True])
+def test_a_case_folder_that_is_a_link_is_refused(
+    sweep: Path, tmp_path_factory: pytest.TempPathFactory, inside: bool
+) -> None:
+    parent = sweep if inside else tmp_path_factory.mktemp("elsewhere")
+    target = (sweep / CASE).rename(parent / "moved")
+    (sweep / CASE).symlink_to(target, target_is_directory=True)
+    assert _vouch(sweep) is not None
+
+
+def test_a_sweep_may_itself_be_reached_through_a_link(
+    sweep: Path, tmp_path_factory: pytest.TempPathFactory
+) -> None:
+    link = tmp_path_factory.mktemp("links") / "sweep"
+    link.symlink_to(sweep, target_is_directory=True)
+    assert _vouch(link) is None
+
+
+@pytest.mark.parametrize("name", [f"canonical/{CASE}.h5", f"{CASE}/{_RECEIPT}"])
+def test_evidence_that_is_a_link_is_refused(sweep: Path, name: str) -> None:
+    target = (sweep / name).rename(sweep / "moved")
+    (sweep / name).symlink_to(target)
+    assert _vouch(sweep) is not None
+
+
+@pytest.mark.parametrize(
+    "name", ["extra.dat", "otherA001", f"{CASE}T01", f"{CASE}A001.bak", f"x/{CASE}A001"]
+)
+def test_a_receipt_that_names_another_file_is_refused(sweep: Path, name: str) -> None:
+    frames = {path.name: _sha256(path) for path in _heavy(sweep)}
+    _write_receipt(sweep, source_hashes={**frames, name: "0" * 64})
+    refusal = _vouch(sweep)
+    assert refusal is not None and name in refusal
+
+
+def test_a_file_that_is_not_an_animation_is_not_given_up(sweep: Path) -> None:
+    extra = sweep / CASE / "extra.dat"
+    extra.write_bytes(b"notes")
+    artifacts = (*_heavy(sweep), extra)
+    _write_receipt(sweep, source_hashes={p.name: _sha256(p) for p in artifacts})
+    assert ARCHIVER.vouch_for_prune(sweep, CASE, artifacts, solver_status="admitted")
 
 
 def test_a_copy_outside_the_case_folder_is_refused(sweep: Path) -> None:

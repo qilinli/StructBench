@@ -163,8 +163,9 @@ class OpenCourantArchiver:
     ) -> str | None:
         """``None`` iff the canonical file reads and was made from ``artifacts``.
 
-        ``artifacts`` must be every animation file the receipt names, each a real file
-        in the case's own folder: a frame that is missing keeps the rest.
+        ``artifacts`` must be every file the receipt names, each a real animation file
+        in the case's own folder: a frame that is missing keeps the rest. The
+        folder, the canonical file and the receipt must not be links either.
         """
         if solver_status != "admitted" and not allow_experimental:
             return "OpenCourant is experimental (ADR-0079) and its raw files are kept"
@@ -174,12 +175,17 @@ class OpenCourantArchiver:
         if not artifacts:
             return "no animation files to prune"
         case_dir = sweep / case_id
+        if case_dir.is_symlink() or case_dir.resolve().parent != sweep.resolve():
+            return f"the folder of case {case_id} is not in the sweep itself"
         for path in artifacts:
             if path.is_symlink() or not path.is_file():
                 return f"{path.name} is not a regular file"
             if path.parent.resolve() != case_dir.resolve():
                 return f"{path.name} is not in the folder of case {case_id}"
         canonical = sweep / "canonical" / f"{case_id}.h5"
+        for path in (canonical, case_dir / _RECEIPT):
+            if path.is_symlink():
+                return f"{path.name} is a link"
         try:
             case = read_case(canonical)
         except Exception as exc:  # a file that cannot be read vouches for nothing
@@ -192,8 +198,10 @@ class OpenCourantArchiver:
             sources, converted = _read_receipt(case_dir)
         except (OSError, ValueError) as exc:
             return f"{_RECEIPT}: cannot be used ({type(exc).__name__}: {exc})"
-        frames = {name for name in sources if _is_animation(name, case_id)}
-        unmatched = sorted(frames ^ {path.name for path in artifacts})
+        foreign = sorted(name for name in sources if not _is_animation(name, case_id))
+        if foreign:
+            return f"{_RECEIPT}: not animation files of {case_id}: {', '.join(foreign)}"
+        unmatched = sorted(sources.keys() ^ {path.name for path in artifacts})
         if unmatched:
             return f"not both present and converted: {', '.join(unmatched)}"
         if _sha256(canonical) != converted:
