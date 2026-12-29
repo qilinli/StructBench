@@ -7,12 +7,58 @@ import numpy as np
 import pytest
 from opencourant_fixtures import unpack_fixture
 
-from structbench.solvers.opencourant.anim import read_animation
+from structbench.solvers.opencourant._files import animation_paths
+from structbench.solvers.opencourant.anim import _Reader, read_animation
 
 
 @pytest.fixture
 def wedge(tmp_path: Path) -> Path:
     return unpack_fixture("tied_wedge", tmp_path)
+
+
+def test_animation_paths_only_regular_numbered_files(wedge: Path) -> None:
+    expected = tuple(wedge / f"tied_wedgeA{i:03}" for i in range(1, 6))
+    (wedge / "tied_wedgeA٠٠١").touch()
+    extra = wedge / "tied_wedgeA099"
+    extra.mkdir()
+    assert animation_paths(wedge, "tied_wedge") == expected
+    extra.rmdir()
+    extra.symlink_to(expected[0])
+    assert animation_paths(wedge, "tied_wedge") == expected
+
+
+def test_animation_paths_literal_root_and_numeric_order(tmp_path: Path) -> None:
+    for name in ("rod[1]A10", "rod[1]A2", "rod1A1", "rod[1]A", "rod[1]A3.txt"):
+        (tmp_path / name).touch()
+    assert animation_paths(tmp_path, "rod[1]") == (
+        tmp_path / "rod[1]A2",
+        tmp_path / "rod[1]A10",
+    )
+
+
+def test_negative_read_size() -> None:
+    reader = _Reader(b"abc")
+    with pytest.raises(ValueError):
+        reader.take(-1)
+    assert reader.take(3) == b"abc"
+
+
+def test_field_name_padding(wedge: Path) -> None:
+    path = wedge / "tied_wedgeA001"
+    data = bytearray(path.read_bytes())
+    data[6138:6219] = b"Speed ~\0".ljust(81, b" ")
+    path.write_bytes(data)
+    assert "Speed ~" in read_animation(path).vectors
+
+
+def test_invalid_unused_nodal_field_name(wedge: Path) -> None:
+    path = wedge / "tied_wedgeA001"
+    data = bytearray(path.read_bytes())
+    data[303:307] = pack(">i", 1)
+    data[6138:6138] = b"Temperature\t".ljust(81, b"\0") + bytes(302 * 4)
+    path.write_bytes(data)
+    with pytest.raises(ValueError):
+        read_animation(path)
 
 
 @pytest.mark.parametrize("number", range(1, 6))
@@ -104,16 +150,26 @@ def test_truncated_frame(wedge: Path, end: int) -> None:
     ("offset", "replacement"),
     [
         (0, pack(">i", 21549)),  # wrong magic
+        (4, pack(">f", -1.0)),  # negative time
+        (4, pack(">f", np.nan)),
         (263, pack(">i", 1)),  # 1D elements
         (291, pack(">i", -1)),  # negative node count
         (347, pack(">f", np.nan)),  # coordinate
+        (6138, b"\xff\xfe"),  # non-ASCII vector name
+        (6139, b"\x00"),  # embedded NUL
         (6381, pack(">f", np.inf)),  # vector
+        (17253, pack(">i", 2)),  # duplicate positive node id
         (18461, pack(">i", 1)),  # shell instead of display face
         (18497, pack(">i", -1)),  # negative index
         (18497, pack(">i", 302)),  # past last node
         (18497, pack(">i", 297)),  # display node
+        (22775, b"\x01"),  # control character in scalar name
         (23018, pack(">f", -np.inf)),  # solid scalar
+        (24554, b"\x7f"),  # DEL in tensor name
         (24635, pack(">f", np.nan)),  # solid tensor
+        (27707, pack(">i", -1)),  # negative element id
+        (27707, pack(">i", 0)),  # zero element id
+        (27707, pack(">i", 2)),  # duplicate element id
         (28231, pack(">i", 0)),  # inconsistent hierarchy length
     ],
 )

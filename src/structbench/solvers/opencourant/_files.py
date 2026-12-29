@@ -42,16 +42,24 @@ def history_path(case_dir: Path, root: str) -> Path:
 def animation_paths(case_dir: Path, root: str) -> tuple[Path, ...]:
     """The animation files in the order they were written."""
     stem = f"{root}A"
-    found = [
-        p for p in case_dir.glob(f"{stem}*") if p.name.removeprefix(stem).isdecimal()
-    ]
+    found = []
+    for p in case_dir.iterdir():
+        if not p.name.startswith(stem):
+            continue
+        suffix = p.name.removeprefix(stem)
+        if suffix.isascii() and suffix.isdigit() and p.is_file() and not p.is_symlink():
+            found.append(p)
     return tuple(sorted(found, key=lambda p: int(p.name.removeprefix(stem))))
 
 
 def join_decks(starter: str, engine: str) -> str:
     """The deck text of a case: the starter deck, then the engine deck."""
     text = starter + engine
-    if not starter.endswith("/END\n") or split_deck(text) != (starter, engine):
+    if (
+        not engine
+        or not starter.endswith("/END\n")
+        or split_deck(text) != (starter, engine)
+    ):
         raise ValueError(f"expected a deck ending in /END and one {ENGINE_HEADER!r}")
     return text
 

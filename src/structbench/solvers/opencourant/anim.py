@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import math
 from pathlib import Path
 
 import numpy as np
@@ -16,6 +17,8 @@ class _Reader:
         self.remaining = memoryview(data)
 
     def take(self, size: int) -> memoryview:
+        if size < 0:
+            raise ValueError("Negative animation block size")
         if size > len(self.remaining):
             raise ValueError("Truncated animation file")
         block = self.remaining[:size]
@@ -37,11 +40,17 @@ class _Reader:
             raise ValueError("Non-finite animation data")
         return values.astype(np.float64)
 
-    def fields(self, count: int, rows: int, width: int) -> dict[str, Floats]:
+    def field_names(self, count: int) -> list[str]:
         labels = np.frombuffer(self.take(81 * count), "S81")
-        names = [label.partition(b"\0")[0].decode("latin1").strip() for label in labels]
+        names = [label.rstrip(b" \0").decode("ascii").lstrip(" ") for label in labels]
+        if not all(name.isprintable() for name in names):
+            raise ValueError("Non-printable animation field name")
         if "" in names or len(set(names)) != count:
             raise ValueError("Missing or duplicate animation field name")
+        return names
+
+    def fields(self, count: int, rows: int, width: int) -> dict[str, Floats]:
+        names = self.field_names(count)
         shape = (rows,) if width == 1 else (rows, width)
         return {name: self.floats(rows * width).reshape(shape) for name in names}
 
@@ -77,6 +86,8 @@ def read_animation(path: Path) -> Animation:
     if reader.ints(1)[0] != 21548:
         raise ValueError("Invalid animation magic")
     time = float(reader.floats(1)[0])
+    if time < 0.0 or not math.isfinite(time):
+        raise ValueError("Invalid animation time")
     reader.take(3 * 81)  # titles
     mass, numbered, solids, lines, hierarchy, *extra = reader.counts(10)
     if (
@@ -94,10 +105,11 @@ def read_animation(path: Path) -> Animation:
     reader.take(faces)  # face status
     reader.take((4 + 50) * parts)  # last face and name per part
     reader.take(6 * nodes)  # packed normals
-    reader.take(81 * (nodal + surface))
+    reader.field_names(nodal)
+    reader.field_names(surface)
     reader.floats(nodes * nodal + faces * surface)
     node_vectors = reader.fields(vectors, nodes, 3)
-    reader.take(81 * tensors)
+    reader.field_names(tensors)
     reader.floats(3 * faces * tensors)
     if mass:
         reader.floats(faces + nodes)
@@ -107,6 +119,9 @@ def read_animation(path: Path) -> Animation:
     if (node_id < 0).any():
         raise ValueError("Negative animation node id")
     real = node_id > 0
+    model_ids = node_id[real]
+    if np.unique(model_ids).size != model_ids.size:
+        raise ValueError("Duplicate animation node id")
     if face_id.any() or real[face_nodes].any():
         raise ValueError("Unsupported shell elements in solid animation")
 
@@ -127,6 +142,8 @@ def read_animation(path: Path) -> Animation:
     if mass:
         reader.floats(elements)
     element_id = reader.ints(elements)
+    if (element_id <= 0).any() or np.unique(element_id).size != elements:
+        raise ValueError("Invalid or duplicate animation element id")
     reader.take(12 * parts)
     reader.hierarchy()
     if reader.remaining:
@@ -134,7 +151,7 @@ def read_animation(path: Path) -> Animation:
 
     return Animation(
         time=time,
-        node_id=node_id[real],
+        node_id=model_ids,
         coords=coords[real],
         vectors={name: values[real] for name, values in node_vectors.items()},
         element_id=element_id,

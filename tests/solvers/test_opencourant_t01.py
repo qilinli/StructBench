@@ -8,8 +8,27 @@ import numpy as np
 import pytest
 from opencourant_fixtures import unpack_fixture
 
+from structbench.solvers.opencourant._files import join_decks, split_deck
 from structbench.solvers.opencourant._records import T01_GLOBALS
 from structbench.solvers.opencourant.t01 import read_history, scaled_energy_terms
+
+
+def test_join_decks_round_trip() -> None:
+    starter, engine = "/BEGIN\n/END\n", "#RADIOSS ENGINE\n/RUN\n"
+    assert split_deck(join_decks(starter, engine)) == (starter, engine)
+
+
+@pytest.mark.parametrize(
+    ("starter", "engine"),
+    [
+        ("/END\n", ""),
+        ("#RADIOSS ENGINE\n/END\n", "#RADIOSS ENGINE\n/RUN\n"),
+        ("/END\n", "#RADIOSS ENGINE\n/RUN\n#RADIOSS ENGINE\n"),
+    ],
+)
+def test_reject_missing_or_duplicate_engine(starter: str, engine: str) -> None:
+    with pytest.raises(ValueError):
+        join_decks(starter, engine)
 
 
 @pytest.fixture
@@ -33,7 +52,7 @@ def test_tied_wedge_history(history_file: Path) -> None:
         "momentum_z",
         "mass",
         "hourglass",
-        "internal_rot",
+        "shear_internal",
         "kinetic_rotation",
         "plastic_work",
     }
@@ -71,14 +90,14 @@ def test_truncated_crash(tmp_path: Path) -> None:
         read_history(path)
 
 
-def test_rotational_channels_and_wall_order(history_file: Path) -> None:
+def test_shear_and_rotational_channels_and_wall_order(history_file: Path) -> None:
     # These channels are zero in the real run. Give each a distinct first value.
     data = bytearray(history_file.read_bytes())
     struct.pack_into(">2f", data, 960, 12, 34)  # part codes 21, 24
     struct.pack_into(">6f", data, 980, 1, 2, 3, 4, 5, 6)
     history_file.write_bytes(data)
     history = read_history(history_file)
-    assert history.parts[1]["internal_rot"][0] == 12
+    assert history.parts[1]["shear_internal"][0] == 12
     assert history.parts[1]["kinetic_rotation"][0] == 34
     np.testing.assert_array_equal(history.walls[1][0], [1, 2, 3, 4, 5, 6])
 
@@ -104,6 +123,7 @@ def test_trailing_garbage(history_file: Path) -> None:
         pytest.param(4, 3041, id="magic"),
         pytest.param(88, 80, id="header-trailer"),
         pytest.param(216, 2, id="global-code"),
+        pytest.param(364, 0, id="part-references-placeholder-material"),
         pytest.param(384, 99, id="part-code"),
         pytest.param(672, 0, id="group-kind"),
         pytest.param(788, 6, id="wall-code"),
@@ -156,3 +176,17 @@ def test_invalid_scale_factor(history_file: Path, factor: float) -> None:
     history = read_history(history_file)
     with pytest.raises(ValueError):
         scaled_energy_terms(history, factor=factor)
+
+
+def test_scaled_term_overflow(history_file: Path) -> None:
+    history = read_history(history_file)
+    with pytest.raises(ValueError):
+        scaled_energy_terms(history, factor=1e308)
+
+
+def test_solver_total_overflow(history_file: Path) -> None:
+    history = read_history(history_file)
+    history.globals["net_total"][:] = 1e308
+    history.globals["external_work"][:] = 1e308
+    with pytest.raises(ValueError):
+        scaled_energy_terms(history, factor=1.0)

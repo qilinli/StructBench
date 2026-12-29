@@ -19,7 +19,7 @@ _PART_NAMES = {
     5: "momentum_z",
     6: "mass",
     7: "hourglass",
-    21: "internal_rot",
+    21: "shear_internal",
     24: "kinetic_rotation",
     32: "plastic_work",
 }
@@ -71,6 +71,7 @@ def _header(stream: BytesIO) -> tuple[dict[int, tuple[str, ...]], list[int]]:
             part <= 0
             or part in parts
             or subset != 0
+            or mat <= 0
             or not 1 <= count <= len(_PART_NAMES)
         ):
             raise ValueError("Invalid T01 part descriptor")
@@ -162,6 +163,9 @@ def scaled_energy_terms(history: History, *, factor: float) -> dict[str, Floats]
         "added_mass",
         "mass",
     )
-    terms = {name: history.globals[name] * factor for name in names}
-    terms["solver_total"] = terms["net_total"] + terms["external_work"]
+    with np.errstate(over="ignore", invalid="ignore"):
+        terms = {name: history.globals[name] * factor for name in names}
+        terms["solver_total"] = terms["net_total"] + terms["external_work"]
+    if not all(np.isfinite(scaled).all() for scaled in terms.values()):
+        raise ValueError("Non-finite scaled T01 energy term")
     return terms
