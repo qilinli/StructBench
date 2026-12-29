@@ -1,7 +1,8 @@
 """The OpenCourant deck of a rod on a rigid wall (ADR-0082).
 
 ``tied_wedge`` holds a deck that OpenCourant ran to a normal end. ``_VERIFIED``
-describes the same rod. ``_ROD`` is another, so a value fixed in the writer shows.
+describes the same rod, which starts on the wall. ``_ROD`` is another, so a value
+fixed in the writer shows. It leaves the gap to the wall at its default.
 """
 
 from __future__ import annotations
@@ -14,8 +15,10 @@ import numpy as np
 import pytest
 from opencourant_fixtures import FIXTURES
 
+from structbench.core import RigidPlane
 from structbench.solvers.opencourant._files import join_decks, split_deck
 from structbench.solvers.opencourant.deck import RodImpact
+from structbench.solvers.opencourant.input import OpenCourantInputReader
 
 _VERIFIED = RodImpact(
     radius=5.0,
@@ -31,6 +34,7 @@ _VERIFIED = RodImpact(
     end_time=2.0**-8,
     output_interval=2.0**-10,
     time_step=2.0**-20,
+    initial_gap=0.0,
 )
 _ROD = RodImpact(
     radius=3.0,
@@ -112,7 +116,7 @@ def test_a_whole_number_is_written_like_a_float() -> None:
     whole = replace(
         _VERIFIED,
         **{"radius": 5, "length": 40, "youngs": 124000, "yield_stress": 200},
-        **{"hardening": 500, "v0": 150, "wedge_angle_deg": 2},
+        **{"hardening": 500, "v0": 150, "wedge_angle_deg": 2, "initial_gap": 0},
     )
     assert whole.input_deck() == _VERIFIED.input_deck()
 
@@ -230,8 +234,31 @@ def test_each_cut_face_is_held_along_its_own_normal() -> None:
 def test_the_wall_is_smooth_and_faces_the_rod() -> None:
     _, _, contact, point, towards = _block(_ROD.input_deck(), "/RWALL/PLANE/1")
     assert _numbers(contact)[1] == 0.0  # friction
-    assert _numbers(point) == [0.0, 0.0, 0.0]
+    assert _numbers(point) == [0.0, 0.0, -1e-3]  # 1 um below the rod
     assert _numbers(towards) == [0.0, 0.0, 1.0]
+
+
+@pytest.mark.parametrize("gap", [0.0, 1e-3, 0.05])
+def test_the_gap_moves_the_wall_and_not_the_rod(gap: float) -> None:
+    deck = replace(_ROD, initial_gap=gap).input_deck()
+    point = _block(deck, "/RWALL/PLANE/1")[3]
+    assert _numbers(point) == [0.0, 0.0, -gap]
+    assert "-0" not in point.split()
+    assert _block(deck, "/NODE") == _block(_ROD.input_deck(), "/NODE")
+    assert min(z for _, _, z in _nodes(deck).values()) == 0.0
+
+
+@pytest.mark.parametrize(
+    ("rod", "wall_z"),
+    [(_ROD, -1e-6), (_VERIFIED, 0.0), (replace(_VERIFIED, initial_gap=0.2), -2e-4)],
+)
+def test_the_reader_takes_the_wall_where_it_is(rod: RodImpact, wall_z: float) -> None:
+    facts = OpenCourantInputReader().read_input_facts(
+        rod.input_deck(), source_units="g-mm-ms"
+    )
+    assert facts.unparsable == frozenset()
+    (wall,) = facts.rigid_planes
+    assert wall == RigidPlane((0.0, pytest.approx(wall_z), 0.0), (0.0, 1.0, 0.0))
 
 
 @pytest.mark.parametrize("rod", [_ROD, _VERIFIED])
@@ -277,7 +304,9 @@ def test_a_size_that_is_not_positive_and_finite_is_refused(
     [
         *(("n_r", 0), ("n_z", 0), ("n_r", -1)),
         *(("poisson", 0.5), ("poisson", -0.1), ("poisson", math.nan)),
+        *(("n_r", 4.0), ("n_z", 4.0), ("n_r", True), ("n_z", True)),
         *(("hardening", -1.0), ("hardening", math.inf)),
+        *(("initial_gap", -1e-3), ("initial_gap", math.inf), ("initial_gap", math.nan)),
         *(("wedge_angle_deg", 0.0), ("wedge_angle_deg", 45.0)),
         *(("wedge_angle_deg", -2.0), ("wedge_angle_deg", math.nan)),
     ],
@@ -285,6 +314,46 @@ def test_a_size_that_is_not_positive_and_finite_is_refused(
 def test_a_value_out_of_range_is_refused(name: str, value: float) -> None:
     with pytest.raises(ValueError, match=name):
         replace(_ROD, **{name: value})
+
+
+def test_a_gap_the_wall_does_not_reach_across_is_refused() -> None:
+    # The wall ignores nodes that start farther than its search distance, 0.2 mm.
+    replace(_VERIFIED, initial_gap=0.2)
+    with pytest.raises(ValueError, match="initial_gap must be at most 0.2 mm"):
+        replace(_VERIFIED, initial_gap=0.201)
+
+
+def test_a_gap_that_is_long_for_the_rod_is_refused() -> None:
+    replace(_ROD, initial_gap=0.099)
+    with pytest.raises(ValueError, match="initial_gap must be below 0.01 of length"):
+        replace(_ROD, initial_gap=0.1)
+
+
+def test_a_gap_the_rod_crosses_in_one_step_is_refused() -> None:
+    # OpenCourant stops the face in that step, before it writes the first frame.
+    one_step = _VERIFIED.v0 * _VERIFIED.time_step
+    replace(_VERIFIED, initial_gap=1.01 * one_step)
+    for gap in (0.5 * one_step, one_step):
+        with pytest.raises(ValueError, match="initial_gap must be zero or exceed"):
+            replace(_VERIFIED, initial_gap=gap)
+
+
+@pytest.mark.parametrize(
+    ("wedge_angle", "name", "fits", "too_large"),
+    [
+        *((3.0, "length", 99999.0, 1e5), (3.0, "radius", 99999.0, 1e5)),
+        # The front face's y is negative, and its sign takes one of the columns.
+        (44.0, "radius", 26000.0, 27000.0),
+    ],
+)
+def test_a_coordinate_wider_than_its_columns_is_refused(
+    wedge_angle: float, name: str, fits: float, too_large: float
+) -> None:
+    rod = replace(_ROD, wedge_angle_deg=wedge_angle)
+    rows = _block(replace(rod, **{name: fits}).input_deck(), "/NODE")
+    assert {len(row) for row in rows} == {10 + 3 * 20}
+    with pytest.raises(ValueError, match=f"{name} is too large"):
+        replace(rod, **{name: too_large})
 
 
 @pytest.mark.parametrize(
@@ -308,4 +377,5 @@ def test_a_clock_that_does_not_divide_is_refused(
 def test_the_limits_themselves_are_accepted() -> None:
     replace(_ROD, n_r=1, n_z=1, poisson=0.0, hardening=0.0).input_deck()
     # 0.3 / 0.1 is not 3.0 in floating point.
-    replace(_ROD, end_time=0.3, output_interval=0.1, time_step=0.1 / 9).input_deck()
+    clock = {"end_time": 0.3, "output_interval": 0.1, "time_step": 0.1 / 9}
+    replace(_ROD, initial_gap=0.0, **clock).input_deck()

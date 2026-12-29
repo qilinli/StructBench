@@ -1,8 +1,8 @@
 """Writes the OpenCourant deck of a rod that strikes a rigid wall end on.
 
 The rod is the thin wedge that ``input.py`` reads: its axis on ``z``, one element
-thick, centred on ``+x``, falling onto the plane ``z = 0``. A dataset's
-``problem.py`` imports this module by name (ADR-0082).
+thick, centred on ``+x``, its lower end at ``z = 0`` and falling onto a plane just
+below. A dataset's ``problem.py`` imports this module by name (ADR-0082).
 """
 
 from __future__ import annotations
@@ -15,6 +15,8 @@ from ._files import ENGINE_HEADER, RUN_NAME, join_decks
 
 #: How near the wall a node must start to be able to touch it [mm].
 _WALL_SEARCH = 0.2
+#: What the gap to the wall must stay below, as a share of the rod's length.
+_MAX_GAP_SHARE = 0.01
 #: Steps the run goes on after ``end_time``. ``T01`` lacks its last sample without.
 _EXTRA_STEPS = 4
 _PER_LINE = 10  # labels per data line in a group
@@ -54,6 +56,10 @@ def _card(**fields: float) -> str:
     names = "".join(f"{n:>{w}}" for n, w in zip(fields, widths, strict=True))
     values = (f"{v:>{w}.13g}" for v, w in zip(fields.values(), widths, strict=True))
     return f"#{names[1:]}\n{''.join(values)}\n"
+
+
+def _coordinate(x: float) -> str:
+    return f"{x:>20.14f}"
 
 
 def _rows(rows: Iterable[Sequence[int]]) -> str:
@@ -97,6 +103,10 @@ class RodImpact:
         OpenCourant writes on a uniform clock only when it and ``output_interval``
         are exact binary fractions and the interval is a whole number of steps.
         On other clocks a frame can come a step late, and the last can be missing.
+    initial_gap : float
+        How far below the rod the wall is at the start, 1 um unless given. With no
+        gap the wall stops the rod's face before OpenCourant writes the first frame,
+        which then lacks the start velocity there and its kinetic energy.
     """
 
     radius: float
@@ -113,6 +123,7 @@ class RodImpact:
     output_interval: float
     time_step: float
     wedge_angle_deg: float = 2.0
+    initial_gap: float = 1e-3
 
     def __post_init__(self) -> None:
         for name in (
@@ -121,14 +132,24 @@ class RodImpact:
         ):
             if not 0.0 < getattr(self, name) < math.inf:
                 raise ValueError(f"{name} must be positive and finite")
-        if not 0.0 <= self.hardening < math.inf:
-            raise ValueError("hardening must be zero or positive, and finite")
+        for name in ("hardening", "initial_gap"):
+            if not 0.0 <= getattr(self, name) < math.inf:
+                raise ValueError(f"{name} must be zero or positive, and finite")
         if not 0.0 <= self.poisson < 0.5:
             raise ValueError("poisson must be at least 0 and below 0.5")
         if not 0.0 < self.wedge_angle_deg < 45.0:
             raise ValueError("wedge_angle_deg must lie between 0 and 45")
-        if self.n_r < 1 or self.n_z < 1:
-            raise ValueError("the mesh needs n_r >= 1 and n_z >= 1")
+        for name in ("n_r", "n_z"):
+            count = getattr(self, name)
+            if not isinstance(count, int) or isinstance(count, bool) or count < 1:
+                raise ValueError(f"{name} must be an integer of at least 1")
+        lowest_y = -self.radius * math.sin(self._half_angle)
+        for name, reach in (
+            *(("length", self.length), ("radius", self.radius)),
+            ("radius", lowest_y),  # its sign takes a column
+        ):
+            if len(_coordinate(reach)) > 20:
+                raise ValueError(f"{name} is too large for a 20-column coordinate")
         if not _is_multiple(self.end_time, self.output_interval):
             raise ValueError("end_time must be a whole number of output intervals")
         if not _is_multiple(self.output_interval, self.time_step):
@@ -138,6 +159,13 @@ class RodImpact:
             raise ValueError(
                 f"output_interval must exceed {2 * _EXTRA_STEPS} time steps"
             )
+        if self.initial_gap > _WALL_SEARCH:
+            raise ValueError(f"initial_gap must be at most {_WALL_SEARCH} mm")
+        if not self.initial_gap < _MAX_GAP_SHARE * self.length:
+            raise ValueError(f"initial_gap must be below {_MAX_GAP_SHARE} of length")
+        # The wall stops a node in the step that would take it there.
+        if 0.0 < self.initial_gap <= self.v0 * self.time_step:
+            raise ValueError("initial_gap must be zero or exceed v0 * time_step")
 
     @property
     def _half_angle(self) -> float:
@@ -273,8 +301,8 @@ class RodImpact:
             [
                 "/NODE\n",
                 *(
-                    f"{label:>10}{x:>20.14f}{y:>20.14f}{z:>20.14f}\n"
-                    for label, (x, y, z) in enumerate(nodes, 1)
+                    f"{label:>10}{''.join(map(_coordinate, xyz))}\n"
+                    for label, xyz in enumerate(nodes, 1)
                 ),
                 f"{_RULER}/PART/1\nrod\n{1:>10}{1:>10}{0:>10}\n",
                 "/BRICK/1\n" + _rows((label, *corners) for label, corners in bricks),
@@ -296,6 +324,7 @@ class RodImpact:
             + "/RWALL/PLANE/1\nwall\n"
             + _card(node_ID=0, Slide=0, grnod_ID1=0, grnod_ID2=0)
             + _card(D_search=_WALL_SEARCH, fric=0.0, Diameter=0.0, ffac=0.0, ifq=0)
-            + _card(XM=0.0, YM=0.0, ZM=0.0)
+            # Not ``-gap``, which writes a zero gap as ``-0``.
+            + _card(XM=0.0, YM=0.0, ZM=0.0 - self.initial_gap)
             + _card(XM1=0.0, YM1=0.0, ZM1=1.0)
         )
