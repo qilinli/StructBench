@@ -15,6 +15,7 @@ EXAMPLES = (
     "abaqus_cyclic_element",
     "abaqus_drop_mass",
     "calculix_copper_rod",
+    "opencourant_copper_rod",
 )
 
 

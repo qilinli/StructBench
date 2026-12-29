@@ -8,7 +8,14 @@ import pytest
 
 pytest.importorskip("scipy")
 
-from structbench.core import Case, ElementBlock, Metadata, Nodes, Response  # noqa: E402
+from structbench.core import (  # noqa: E402
+    Case,
+    ElementBlock,
+    Metadata,
+    Nodes,
+    Response,
+    unit_factors,
+)
 from structbench.datagen import definition, sampling  # noqa: E402
 
 EXAMPLES = resources.files("structbench.datagen") / "examples"
@@ -39,7 +46,9 @@ def test_the_example_deck_is_byte_stable_and_requests_the_ledger():
     assert "ALLPW" in a and "*DYNAMIC, EXPLICIT, SCALE FACTOR=0.5" in a
 
 
-@pytest.mark.parametrize("name", ["abaqus_conformance", "calculix_copper_rod"])
+@pytest.mark.parametrize(
+    "name", ["abaqus_conformance", "calculix_copper_rod", "opencourant_copper_rod"]
+)
 def test_the_example_qoi_returns_the_declared_names(name):
     path = _dir(name)
     d, problem = definition.load_definition(path), definition.load_problem(path)
@@ -127,3 +136,69 @@ def test_the_calculix_deck_asks_for_every_output_and_states_its_material():
     assert facts.end_time == pytest.approx(4e-4)
     (material,) = facts.materials
     assert material.yield_table == ((0.0, 10.0), (2.0e8, 5.2e9))
+
+
+def test_the_opencourant_example_is_the_calculix_rod_in_other_units():
+    ours = definition.load_definition(_dir("opencourant_copper_rod"))
+    theirs = definition.load_definition(_dir("calculix_copper_rod"))
+    assert (ours.solver, ours.dimension) == ("opencourant", 2)
+
+    def rod_in_si(d):
+        to_si = unit_factors(d.units)
+        same = ("E", "nu", "L", "D", "sigma0", "H", "wedge_angle_deg")
+        points = d.split(d.pilot.split).points
+        return [
+            *(d.fixed[k] for k in same),
+            d.fixed["rho"] * to_si["density"],
+            *(v * to_si["velocity"] for v in d.variables["v0"]),
+            *(p["v0"] * to_si["velocity"] for p in points),
+        ]
+
+    assert rod_in_si(ours) == pytest.approx(rod_in_si(theirs), rel=1e-12)
+    assert ours.qoi == theirs.qoi and ours.levels == theirs.levels
+    params = _production_params(ours, None)
+    mesh = definition.load_problem(_dir("opencourant_copper_rod")).mesh(params)
+    assert mesh.connectivity.shape == (8 * 64, 4)
+
+
+def test_the_opencourant_deck_asks_for_every_output_and_states_its_material():
+    from structbench.solvers.opencourant import OpenCourantInputReader
+    from structbench.verification.measures import measure_case
+
+    path = _dir("opencourant_copper_rod")
+    d, problem = definition.load_definition(path), definition.load_problem(path)
+    deck = problem.input_deck(_production_params(d, problem), None)
+    facts = OpenCourantInputReader().read_input_facts(deck, source_units=d.units)
+    assert facts.unparsable == frozenset()
+    (row,) = [
+        m
+        for m in measure_case(None, facts, None, case_id="x").measurements
+        if m.quantity == "input_requests_required_evidence"
+    ]
+    assert (row.value, row.n_samples) == (0.0, 19)
+    assert facts.end_time == pytest.approx(410 * 2.0**-10 * 1e-3, rel=1e-12)
+    (wall,) = facts.rigid_planes
+    assert wall.point == pytest.approx((0.0, -1e-6, 0.0))  # 1 um below the rod
+    (material,) = facts.materials
+    strains, stresses = material.yield_table
+    assert strains == (0.0, 10.0) and stresses == pytest.approx((2.0e8, 5.2e9))
+
+
+def test_the_opencourant_step_shrinks_with_the_elements_and_stays_exact():
+    """A frame comes late when the solver must cut the step, or when a sum of steps
+    is rounded, so each level's step is its own power of two."""
+    from structbench.solvers.opencourant.input import read_deck
+
+    path = _dir("opencourant_copper_rod")
+    d, problem = definition.load_definition(path), definition.load_problem(path)
+    params = _production_params(d, problem)
+    clocks = {}
+    for level in d.levels.pilot:
+        text = problem.input_deck({**params, d.levels.refine_key: level}, None)
+        deck = read_deck(text, source_units=d.units)
+        clocks[level] = (deck.fixed_dt, deck.field_interval, deck.history_interval)
+    assert clocks == {
+        "1": (2.0**-20, 2.0**-10, 2.0**-10),
+        "2": (2.0**-21, 2.0**-10, 2.0**-10),
+        "4": (2.0**-22, 2.0**-10, 2.0**-10),
+    }
