@@ -36,7 +36,7 @@ _ANIMATION = "0.0 0.0009765625 0.00390625"
 _FIXED_STEP = "9.5367431640625e-07 9.5367431640625e-07"
 _LAST, _INTERVAL, _STEP = 2.0**-8, 2.0**-10, 2.0**-20  # the same clock [ms]
 _WALL_SEARCH = "                 0.2                   0"
-_WALL_FOOT = "ZM\n                   0                   0                   0"
+_WALL_FOOT = "ZM\n                   0                   0              -0.001"
 _PART_HISTORY = (
     "IE        KE        XMOM      YMOM      ZMOM      MASS      "
     "HE        RKE       RIE       PW        \n#      Obj\n         1\n"
@@ -88,7 +88,7 @@ def test_the_deck_establishes_an_axisymmetric_explicit_impact() -> None:
     assert facts.end_time == pytest.approx(3.90625e-06)
     assert facts.other_termination_criteria == frozenset()
     assert facts.contact_defined is True
-    assert facts.rigid_planes == (RigidPlane((0.0, 0.0, 0.0), (0.0, 1.0, 0.0)),)
+    assert facts.rigid_planes == (RigidPlane((0.0, -1e-6, 0.0), (0.0, 1.0, 0.0)),)
     assert facts.mass_scaling_enabled is False
     assert facts.erosion_enabled is False
     assert facts.prescribed_motion_defined is False
@@ -227,6 +227,7 @@ def test_a_written_deck_asks_for_its_own_end_time(
         end_time=end_time,
         output_interval=output_interval,
         time_step=time_step,
+        initial_gap=0.0,
     )
     facts = _read(rod.input_deck()).facts
     assert facts.unparsable == frozenset()
@@ -391,10 +392,10 @@ def test_another_history_group_is_refused(card: str, token: str) -> None:
 
 
 def _lifted(height: float) -> str:
-    """The deck with its rod moved up."""
+    """The deck with its wall at zero and its rod moved up."""
     node = re.compile(r"^( +\d+(?: +-?\d\.\d{14}){2})( +\d+\.\d{14})$", re.M)
     deck, n_nodes = node.subn(
-        lambda row: f"{row[1]}{float(row[2]) + height:20.14f}", _DECK
+        lambda row: f"{row[1]}{float(row[2]) + height:20.14f}", _with_wall()
     )
     assert n_nodes == 297
     return deck
@@ -414,7 +415,8 @@ def _with_wall(foot: str = "0", search: str = "0.2") -> str:
 @pytest.mark.parametrize(
     ("text", "height"),
     [
-        pytest.param(_with_wall(foot="-0.001"), -1e-6, id="wall_below"),
+        pytest.param(_with_wall(), 0.0, id="touching"),
+        pytest.param(_with_wall(foot="-0.05"), -5e-5, id="wall_below"),
         pytest.param(_lifted(0.001), 0.0, id="rod_above"),
         pytest.param(_lifted(0.15), 0.0, id="rod_well_above"),
     ],

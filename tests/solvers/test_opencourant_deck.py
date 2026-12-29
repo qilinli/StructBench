@@ -1,12 +1,14 @@
 """The OpenCourant deck of a rod on a rigid wall (ADR-0082).
 
 ``tied_wedge`` holds a deck that OpenCourant ran to a normal end. ``_VERIFIED``
-describes the same rod, which starts on the wall. ``_ROD`` is another, so a value
-fixed in the writer shows. It leaves the gap to the wall at its default.
+describes the same rod, but starting on the wall, as in ``truncated_crash``. ``_ROD``
+is another, so a value fixed in the writer shows. It leaves the gap to the wall at
+its default.
 """
 
 from __future__ import annotations
 
+import gzip
 import math
 from collections import Counter
 from dataclasses import replace
@@ -95,6 +97,12 @@ def _group(deck: str, label: int) -> list[int]:
 
 def test_the_deck_is_the_one_that_ran() -> None:
     ran = (FIXTURES / "tied_wedge" / "tied_wedge_0000.rad").read_text()
+    assert replace(_VERIFIED, initial_gap=1e-3).input_deck() == ran
+
+
+def test_the_deck_without_a_gap_is_the_one_that_ran() -> None:
+    path = FIXTURES / "truncated_crash" / "truncated_crash_0000.rad.gz"
+    ran = gzip.decompress(path.read_bytes()).decode()
 
     def data(deck: str) -> list[str]:
         starter, engine = split_deck(deck)

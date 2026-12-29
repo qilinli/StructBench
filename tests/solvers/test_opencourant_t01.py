@@ -59,17 +59,17 @@ def test_tied_wedge_history(history_file: Path) -> None:
     for series in (*g.values(), *part.values()):
         assert series.shape == (5,)
         assert series.dtype == np.float64
-    assert g["kinetic"][0] == 1731.4512939453125
+    assert g["kinetic"][0] == 1758.9346923828125
     assert part["kinetic"][0] == 1758.9346923828125
     assert part["mass"][0] == 0.15634974837303162
-    assert part["plastic_work"][-1] == 90.39427947998047
+    assert part["plastic_work"][-1] == 90.2117691040039
 
     assert set(history.walls) == {1}
     impulses = history.walls[1]
     assert impulses.shape == (5, 6)
     assert impulses.dtype == np.float64
-    np.testing.assert_array_equal(impulses[0], [0, 0, -0.3664447069168091, 0, 0, 0])
-    assert impulses[-1, 2] == -1.7499115467071533
+    np.testing.assert_array_equal(impulses[0], np.zeros(6))
+    assert impulses[-1, 2] == -1.7498506307601929
 
     balance = (
         g["internal"]

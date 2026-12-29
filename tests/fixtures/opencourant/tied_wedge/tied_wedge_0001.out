@@ -27,7 +27,7 @@
  COMPUTATION HARDWARE DESCRIPTION
   
  HOSTNAME     CPU TYPE, FREQUENCY AND MEMORY
- <host>         Unknown,   -1 MHz,   8034 MB RAM,   9031 MB swap
+ <host>         Unknown,   -1 MHz,   8034 MB RAM,   8997 MB swap
   
  STACKSIZE  . . . . . . . . . . . . . . . . . . . . 8 MB
  THREAD STACKSIZE . . . . . . . . . . . . . . . . . 400 mB
@@ -164,15 +164,15 @@
 
  29/12/2026
    CYCLE    TIME      TIME-STEP  ELEMENT          ERROR  I-ENERGY    K-ENERGY T  K-ENERGY R  EXT-WORK     MAS.ERR     TOTAL MASS  MASS ADDED
-       0   0.000      0.9537E-06 SOLID         32   0.0%   0.000       1731.       0.000       0.000       0.000      0.1563       0.000    
+       0   0.000      0.9537E-06 SOLID         32   0.0%   0.000       1759.       0.000       0.000       0.000      0.1563       0.000    
      ANIMATION FILE: tied_wedgeA001 WRITTEN
-    1000  0.9537E-03  0.9537E-06 SOLID          3   0.0%   50.20       1681.       0.000       0.000       0.000      0.1563       0.000    
+    1000  0.9537E-03  0.9537E-06 SOLID          3   0.0%   50.39       1681.       0.000      -27.54       0.000      0.1563       0.000    
      ANIMATION FILE: tied_wedgeA002 WRITTEN
-    2000  0.1907E-02  0.9537E-06 SOLID          7   0.0%   51.09       1680.       0.000     -0.1191       0.000      0.1563       0.000    
+    2000  0.1907E-02  0.9537E-06 SOLID          8   0.0%   50.90       1680.       0.000      -27.66       0.000      0.1563       0.000    
      ANIMATION FILE: tied_wedgeA003 WRITTEN
-    3000  0.2861E-02  0.9537E-06 SOLID         12   0.0%   76.05       1655.       0.000     -0.1191       0.000      0.1563       0.000    
+    3000  0.2861E-02  0.9537E-06 SOLID         12   0.0%   75.85       1655.       0.000      -27.66       0.000      0.1563       0.000    
      ANIMATION FILE: tied_wedgeA004 WRITTEN
-    4000  0.3815E-02  0.9537E-06 SOLID          7   0.0%   99.78       1631.       0.000      -1.068       0.000      0.1563       0.000    
+    4000  0.3815E-02  0.9537E-06 SOLID          7   0.0%   99.59       1631.       0.000      -28.60       0.000      0.1563       0.000    
      ANIMATION FILE: tied_wedgeA005 WRITTEN
 
      RESTART FILES: tied_wedge_0001_[0001-0001].rst WRITTEN
@@ -185,19 +185,19 @@
                         ** SUMMARY **
   
  #PROC  ELEMENT   KINCOND   INTEG     IO        T0        ASM       RESOL    
-   1   .1121E+00 .1028E-01 .8532E-02 .1389E-01 .6467E-02 .9068E-02 .1927E+00
+   1   .1050E+00 .9173E-02 .7680E-02 .1358E-01 .5693E-02 .8338E-02 .1785E+00
   
  
                    ** CUMULATIVE CPU TIME SUMMARY **
   
  CONTACT SORTING.............: .0000E+00     0.00 % 
- CONTACT FORCES..............: .7179E-03     0.37 % 
- ELEMENT FORCES..............: .1121E+00    58.18 % 
- KINEMATIC COND..............: .1028E-01     5.34 % 
- INTEGRATION.................: .8532E-02     4.43 % 
- ASSEMBLING..................: .9068E-02     4.71 % 
- OTHERS (including I/O)......: .5199E-01    26.98 % 
- TOTAL.......................: .1927E+00   100.00 % 
+ CONTACT FORCES..............: .6700E-03     0.38 % 
+ ELEMENT FORCES..............: .1050E+00    58.86 % 
+ KINEMATIC COND..............: .9173E-02     5.14 % 
+ INTEGRATION.................: .7680E-02     4.30 % 
+ ASSEMBLING..................: .8338E-02     4.67 % 
+ OTHERS (including I/O)......: .4757E-01    26.65 % 
+ TOTAL.......................: .1785E+00   100.00 % 
   
   
                            ** ELAPSED TIME **
@@ -206,7 +206,7 @@
                         ** SUMMARY **
   
  #PROC  ELEMENT   KINCOND   INTEG     IO        T0        ASM       RESOL    
-   1   .1431E+00 .1317E-01 .1098E-01 .1948E-01 .8427E-02 .1239E-01 .2501E+00
+   1   .1238E+00 .1082E-01 .9175E-02 .1655E-01 .6868E-02 .9881E-02 .2117E+00
   
                    ** MEMORY USAGE STATISTICS **
   
@@ -224,10 +224,10 @@
                    ** COMPUTE TIME INFORMATION **
                         ** CURRENT ENGINE **
   
- EXECUTION STARTED .........................:      2026/12/29  08:05:32
- EXECUTION COMPLETED .......................:      2026/12/29  08:05:33
+ EXECUTION STARTED .........................:      2026/12/29  10:28:25
+ EXECUTION COMPLETED .......................:      2026/12/29  10:28:25
   
- ELAPSED TIME     =          0.26 s
+ ELAPSED TIME     =          0.22 s
                           0:00:00
 
 
@@ -241,8 +241,8 @@
   
                    ** COMPUTE RUNTIME INFORMATION SUMMARY **
   
-        STARTER RUNTIME =          0.31s (00:00:00)
- # 001   ENGINE RUNTIME =          0.26s (00:00:00)
+        STARTER RUNTIME =          0.22s (00:00:00)
+ # 001   ENGINE RUNTIME =          0.22s (00:00:00)
  ------------------------------ 
- STARTER+ENGINE RUNTIME =          0.57s (00:00:00)
+ STARTER+ENGINE RUNTIME =          0.44s (00:00:00)
   

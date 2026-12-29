@@ -74,16 +74,16 @@ def test_full_revolution_ledger_in_joules(run_dir: Path) -> None:
         "external_work",
     }
     joules = 1e-3 * math.tau / math.sin(math.radians(2))
-    assert ledger.terms["kinetic"][0] == pytest.approx(1731.4512939453125 * joules)
-    assert ledger.terms["internal"][-1] == pytest.approx(18.3591687951)
-    assert ledger.terms["external_work"][-1] == pytest.approx(-0.1923355689)
-    assert ledger.solver_total[-1] == pytest.approx(311.5345055642, abs=1e-9)
+    assert ledger.terms["kinetic"][0] == pytest.approx(1758.9346923828125 * joules)
+    assert ledger.terms["internal"][-1] == pytest.approx(18.3243268200)
+    assert ledger.terms["external_work"][-1] == pytest.approx(-5.1490779432)
+    assert ledger.solver_total[-1] == pytest.approx(311.5257577050, abs=1e-9)
     peak = max(map(abs, ledger.solver_total))
     residuals = []
     for i, total in enumerate(ledger.solver_total):
         stores = sum(sign * ledger.terms[k][i] for k, sign in ledger.identity.items())
         residuals.append(abs(stores - total) / peak)
-    assert max(residuals) == pytest.approx(6.15e-8, rel=1e-3)
+    assert max(residuals) == pytest.approx(4.446e-8, rel=1e-3)
 
 
 def test_spring_is_reported_but_not_added_to_the_total(run_dir: Path) -> None:
@@ -96,14 +96,14 @@ def test_spring_is_reported_but_not_added_to_the_total(run_dir: Path) -> None:
     assert ledger is not None and ledger.solver_total is not None
     joules = 1e-3 * math.tau / math.sin(math.radians(2))
     assert ledger.terms["kinetic"][0] == pytest.approx(
-        (1731.4512939453125 + 1) * joules
+        (1758.9346923828125 + 1) * joules
     )
     assert ledger.terms["external_work"][0] == pytest.approx(2 * joules)
     assert ledger.terms["discrete_element"][0] == pytest.approx(3 * joules)
     assert "discrete_element" not in ledger.identity
     assert ledger.terms["contact"][0] == pytest.approx(4 * joules)
     assert ledger.terms["zero_energy_mode"][0] == pytest.approx(5 * joules)
-    assert ledger.solver_total[0] == pytest.approx((1731.4512939453125 + 2) * joules)
+    assert ledger.solver_total[0] == pytest.approx((1758.9346923828125 + 2) * joules)
 
 
 @pytest.mark.parametrize(

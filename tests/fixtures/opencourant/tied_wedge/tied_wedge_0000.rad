@@ -6,7 +6,7 @@ STRUCTBENCH
                    g                  mm                  ms
                    g                  mm                  ms
 /TITLE
-copper wedge 2deg 4x32x1
+rod on a rigid wall, 4x32 wedge
 /ANALY
 #    N2D3D             IPARITH      ISUB
          0                   0         0
@@ -15,8 +15,8 @@ copper wedge 2deg 4x32x1
          0         0                   0                   1
 #---1----|----2----|----3----|----4----|----5----|----6----|----7----|----8----|----9----|---10----|
 /MAT/PLAS_JOHNS/1
-copper
-#              RHO_I
+rod
+#              RHO_I               RHO_0
              0.00896                   0
 #                  E                  Nu     Iflag
               124000                0.34         0
@@ -31,7 +31,7 @@ copper
 rod_heph
 #   Isolid    Ismstr      Iale     Icpre  Itetra10     Inpts   Itetra4    Iframe                  dn
         24         4         0         2         0         0         0         1                   0
-#                q_a                 q_b                   h              LambdaV                 MuV
+#                q_a                 q_b                   h             LambdaV                 MuV
                  1.1               1e-06                   0                   0                   0
 #             dt_min   Istrain      IHKT
                    0         0         0
@@ -571,7 +571,7 @@ wall
 #           D_search                fric            Diameter                ffac       ifq
                  0.2                   0                   0                   0         0
 #                 XM                  YM                  ZM
-                   0                   0                   0
+                   0                   0              -0.001
 #                XM1                 YM1                 ZM1
                    0                   0                   1
 #---1----|----2----|----3----|----4----|----5----|----6----|----7----|----8----|----9----|---10----|

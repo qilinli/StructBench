@@ -91,11 +91,14 @@ def test_a_clean_run_conforms(run_dir: Path) -> None:
     probe = _check(run_dir)
     assert (probe.status, probe.extra_failures) == ("assessed", ())
     assert (probe.missing_terms, probe.scale_zero) == ((), False)
-    # The last sample: internal + kinetic - (net_total + external_work), over the peak.
-    gap = 101.97467041 + 1628.42102051 - (1731.46411133 - 1.06831396)
-    assert probe.identity_residual == pytest.approx(abs(gap) / 1731.4629, rel=1e-3)
+    # The fourth sample: internal + kinetic - (net_total + external_work), over
+    # the peak.
+    gap = (
+        77.92406463623047 + 1653.3621826171875 - (1758.9462890625 - 27.660120010375977)
+    )
+    assert probe.identity_residual == pytest.approx(abs(gap) / 1758.9347, rel=1e-3)
     assert dict(probe.detail) == {
-        "net_energy_drift_max": pytest.approx(8.39e-6, rel=1e-3),
+        "net_energy_drift_max": pytest.approx(8.259e-6, rel=1e-3),
         # Round-off: the solver reports it from the first sample on.
         "added_mass_max": pytest.approx(1.11e-19, rel=1e-2),
         "added_mass_percent_max": pytest.approx(7.10e-14, rel=1e-3),
@@ -130,10 +133,10 @@ def test_an_identity_that_does_not_close_does_not_conform(run_dir: Path) -> None
     _shift_last(internal=1.0)(run_dir)
     probe = _check(run_dir)
     assert probe.extra_failures == ()
-    assert probe.identity_residual == pytest.approx(1.0 / 1731.45, rel=1e-3)
+    assert probe.identity_residual == pytest.approx(1.0 / 1758.93, rel=1e-3)
     verdict, summary = _verdict(probe)
     assert verdict == "fail"
-    assert "ledger identity misses by 0.000577" in summary
+    assert "ledger identity misses by 0.000569" in summary
 
 
 def test_the_energy_may_drift_by_one_percent(run_dir: Path) -> None:
@@ -143,9 +146,9 @@ def test_the_energy_may_drift_by_one_percent(run_dir: Path) -> None:
     _shift_last(kinetic=-1.0, net_total=-1.0)(run_dir)
     probe = _check(run_dir)
     assert probe.identity_residual is not None and probe.identity_residual < 1e-5
-    assert probe.detail["net_energy_drift_max"] == pytest.approx(0.0104, rel=1e-2)
+    assert probe.detail["net_energy_drift_max"] == pytest.approx(0.0102, rel=1e-2)
     (failure,) = probe.extra_failures
-    assert failure == "net_energy_drift_max is 0.0104 (> 0.01)"
+    assert failure == "net_energy_drift_max is 0.0102 (> 0.01)"
     assert _verdict(probe)[0] == "fail"
 
 
@@ -175,7 +178,7 @@ _BREAK = ("     TOTAL NUMBER", "     USER BREAK \n     TOTAL NUMBER")
         (_edit("tied_wedge_0000.rad", "/BRICK/1", "/PENTA6/1"), "supported wedge"),
         (_cut("tied_wedgeA003"), "does not convert"),
         (_remove("tied_wedgeA003"), "does not convert: ValueError.*not uniform"),
-        (_remove("runner.log"), "does not convert: FileNotFoundError"),
+        (_remove("runner.log"), "does not convert: ValueError.*normal end"),
         (_cut("tied_wedgeT01"), "tied_wedgeT01 holds no energy ledger"),
         (_remove("tied_wedgeT01"), "tied_wedgeT01 holds no energy ledger"),
         (_remove("tied_wedge_0000.rad"), "holds no energy ledger"),

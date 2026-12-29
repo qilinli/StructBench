@@ -94,19 +94,19 @@ def test_solid_frame(wedge: Path, number: int) -> None:
 
 def test_deformed_coordinates_and_fields(wedge: Path) -> None:
     frame = read_animation(wedge / "tied_wedgeA005")
-    assert frame.coords[1, 0] == pytest.approx(1.4166874)
-    assert frame.vectors["Displacement"][1, 0] == pytest.approx(0.16687775)
-    assert frame.vectors["Velocity"][1, 0] == pytest.approx(49.226742)
-    assert frame.vectors["Acceleration"][1, 0] == pytest.approx(-158134.16)
-    assert frame.scalars["Plastic Strain"][0] == pytest.approx(0.23229425)
-    assert frame.scalars["Pressure"][0] == pytest.approx(-1249.8186)
-    assert frame.scalars["Von Mises"][0] == pytest.approx(316.14713)
+    assert frame.coords[1, 0] == pytest.approx(1.4163527)
+    assert frame.vectors["Displacement"][1, 0] == pytest.approx(0.16654311)
+    assert frame.vectors["Velocity"][1, 0] == pytest.approx(50.340851)
+    assert frame.vectors["Acceleration"][1, 0] == pytest.approx(-155558.34)
+    assert frame.scalars["Plastic Strain"][0] == pytest.approx(0.23199128)
+    assert frame.scalars["Pressure"][0] == pytest.approx(-1223.4730)
+    assert frame.scalars["Von Mises"][0] == pytest.approx(315.99564)
 
     stress = frame.tensors["Stress"]
     # At mid-angle zero y is the hoop direction. Only zx carries large shear.
     assert np.abs(stress[:, 3:5]).max() < 1e-6
-    assert np.abs(stress[:, 5]).max() == pytest.approx(129.9359)
-    np.testing.assert_allclose(stress[0, :3], [1346.895, 1348.431, 1054.130], rtol=1e-6)
+    assert np.abs(stress[:, 5]).max() == pytest.approx(129.6494)
+    np.testing.assert_allclose(stress[0, :3], [1320.240, 1321.850, 1028.329], rtol=1e-6)
 
 
 def test_display_node_before_model_nodes(wedge: Path) -> None:
