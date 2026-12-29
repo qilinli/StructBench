@@ -14,6 +14,7 @@ from structbench.core import SolverRegistry
 from .abaqus import abaqus_solver
 from .calculix import calculix_solver
 from .lsdyna import lsdyna_solver
+from .opencourant import opencourant_solver
 
 __all__ = ["default_registry"]
 
@@ -21,4 +22,6 @@ __all__ = ["default_registry"]
 @cache
 def default_registry() -> SolverRegistry:
     """The built-in solvers. A name none of them answers to resolves to ``None``."""
-    return SolverRegistry([abaqus_solver(), calculix_solver(), lsdyna_solver()])
+    return SolverRegistry(
+        [abaqus_solver(), calculix_solver(), lsdyna_solver(), opencourant_solver()]
+    )

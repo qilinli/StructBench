@@ -69,7 +69,7 @@ def test_calculix_is_registered_as_experimental() -> None:
     registry = default_registry()
     solver = registry.require("calculix")
     assert registry.get("ccx") is registry.get("CalculiX") is solver
-    assert registry.experimental_names() == ("calculix",)
+    assert registry.experimental_names() == ("calculix", "opencourant")
     assert solver.supports_datagen
     assert solver.exporter is None  # its results are read directly
     assert solver.deck_filename("T-0") == "T-0.inp"

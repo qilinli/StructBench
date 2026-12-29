@@ -49,11 +49,11 @@ def toy(tmp_path):
     return ds
 
 
-def test_calculix_is_experimental_and_lsdyna_generates_no_data():
-    assert REGISTRY.names() == ("abaqus", "calculix", "lsdyna")
+def test_the_open_solvers_are_experimental_and_lsdyna_generates_no_data():
+    assert REGISTRY.names() == ("abaqus", "calculix", "lsdyna", "opencourant")
     assert REGISTRY.admitted_names() == ("abaqus", "lsdyna")
-    assert REGISTRY.experimental_names() == ("calculix",)
-    assert REGISTRY.datagen_names() == ("abaqus", "calculix")
+    assert REGISTRY.experimental_names() == ("calculix", "opencourant")
+    assert REGISTRY.datagen_names() == ("abaqus", "calculix", "opencourant")
 
 
 def test_a_solver_that_is_not_registered_is_refused(tmp_path, capsys):

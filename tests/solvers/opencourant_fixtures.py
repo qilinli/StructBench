@@ -7,8 +7,9 @@ All three are real output of OpenCourant ``cb760c206e34``: a 4x32 copper rod at
     Ended normally. ``T01`` and ``A001`` to ``A005`` hold t = 0 and four intervals
     of 2**-10 ms, at a fixed step of 2**-20 ms.
 ``truncated_crash``
-    The same run with ``T01`` cut inside its fourth sample and ``runner.log`` cut
-    inside a line, as a killed run leaves them. It has no listing or animation.
+    An earlier run of that rod, started on the wall and not 1 um above it. ``T01`` is
+    cut inside its fourth sample and ``runner.log`` inside a line, as a killed run
+    leaves them. It has no listing or animation.
 ``error_termination``
     The part names a material the deck lacks. The starter stops with three errors
     and the engine never starts.

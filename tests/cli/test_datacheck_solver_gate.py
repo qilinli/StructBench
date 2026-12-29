@@ -51,6 +51,7 @@ _LSDYNA_DECK = "\n".join(
 )
 _ABAQUS_DECK = "\n".join(["*Heading", "** Job name: Cantilever", "*Static", "1., 1."])
 _CALCULIX_DECK = "\n".join(["*STEP", "*DYNAMIC, EXPLICIT, DIRECT", "1e-6, 1e-3"])
+_OPENCOURANT_DECK = "\n".join(["#RADIOSS STARTER", "/BEGIN", "STRUCTBENCH", "/END"])
 
 
 def _case(deck: str | None, solver: str | None) -> Case:
@@ -163,6 +164,7 @@ _DECKS = {
     "abaqus": _ABAQUS_DECK,
     "calculix": _CALCULIX_DECK,
     "lsdyna": _LSDYNA_DECK,
+    "opencourant": _OPENCOURANT_DECK,
 }
 
 
