@@ -234,7 +234,8 @@ def test_a_failing_step_writes_the_stamp_as_not_passed_and_the_gate_stays_shut(
 
 
 def test_changed_definition_same_decks_refused_and_sibling_shuts_gate(tmp_path, capsys):
-    """Review findings 1 and 4."""
+    """A changed definition with the same decks is refused.
+    A sibling shuts the gate."""
     ds, work = _dataset(tmp_path), tmp_path / "work"
     (ds / "helpers.py").write_bytes(b"SCALE = 1.0\n")
     problem = (ds / "problem.py").read_text(encoding="utf-8")
@@ -265,7 +266,7 @@ def test_changed_definition_same_decks_refused_and_sibling_shuts_gate(tmp_path, 
 def test_when_the_conformance_run_has_no_export_nothing_more_is_launched(
     tmp_path, monkeypatch
 ):
-    """Review finding 11: fail-fast on a step that did not pass, not only on fail."""
+    """Fail-fast on a step that did not pass, not only on fail."""
     ds, work = _dataset(tmp_path), tmp_path / "work"
     monkeypatch.setitem(os.environ, "FAKE_SOLVER_NO_EXPORT", "1")
     assert _preflight(ds, work) == 1

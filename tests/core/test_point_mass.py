@@ -43,9 +43,6 @@ def _case():
     )
 
 
-# --- the deck helpers ----------------------------------------------------------
-
-
 def test_the_point_mass_is_an_element_and_its_mass_card():
     assert deck.point_mass("DROP_MASS", 33, 46, 0.004) == (
         "*ELEMENT, TYPE=MASS, ELSET=DROP_MASS\n33, 46\n*MASS, ELSET=DROP_MASS\n0.004\n"
@@ -92,9 +89,6 @@ def test_the_drop_mass_example_writes_the_fixtures_deck():
     np.testing.assert_allclose(fine.coords[every_other], coarse.coords, atol=1e-12)
 
 
-# --- the reader ----------------------------------------------------------------
-
-
 def test_the_reader_does_not_take_the_point_mass_for_the_parts_kind():
     facts = read_abaqus_input_facts(DECK, source_units="t-mm-s")
     assert [(p.discretisation, p.under_integrated) for p in facts.parts] == [
@@ -135,16 +129,13 @@ def test_a_mass_that_cannot_be_read_is_refused_not_guessed(text):
         abaqus_point_masses(text, source_units="t-mm-s")
 
 
-# --- the adapter ---------------------------------------------------------------
-
-
 def test_the_real_export_converts_with_the_point_element_left_out():
     manifest_types = {
         key.split("/")[3]
         for key in np.load(FIXTURES / "drop_mass_export.npz").files
         if key.startswith("mesh/PART-1-1/elements/")
     }
-    assert manifest_types == {"CAX4R", "MASS"}  # what used to be refused
+    assert manifest_types == {"CAX4R", "MASS"}
     case = _case()
     assert list(case.elements) == ["solid"]
     assert case.elements["solid"].connectivity.shape == (32, 4)

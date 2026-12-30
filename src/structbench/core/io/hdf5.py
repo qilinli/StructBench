@@ -10,8 +10,7 @@ int64, strings are variable-length UTF-8. Response arrays are gzip-compressed
 Note on ``source_deck``: ADR-0013 specifies a gzip-compressed deck. HDF5's
 gzip filter does not compress the heap backing a variable-length string, so
 the deck is stored here as an uncompressed vlen UTF-8 scalar dataset. Faithful
-compression needs a byte-array representation; that refinement is tracked for
-a later checkpoint.
+compression needs a byte-array representation.
 """
 
 from __future__ import annotations
@@ -38,7 +37,7 @@ __all__ = ["read_case", "write_case"]
 
 _STR_DT = h5py.string_dtype(encoding="utf-8")
 _GZIP_LEVEL = 4
-_CHUNK_TARGET_BYTES = 1 << 20  # ~1 MiB per chunk
+_CHUNK_TARGET_BYTES = 1 << 20
 
 
 def write_case(case: Case, path: str | Path) -> None:
@@ -83,9 +82,6 @@ def read_case(path: str | Path) -> Case:
             materials=_read_materials(f),
             response=_read_response(f) if "response" in f else None,
         )
-
-
-# --- metadata ---------------------------------------------------------------
 
 
 def _write_metadata(f: h5py.File, md: Metadata) -> None:
@@ -133,9 +129,6 @@ def _read_metadata(f: h5py.File) -> Metadata:
 
 def _opt_attr(g: h5py.Group, name: str) -> str | None:
     return str(g.attrs[name]) if name in g.attrs else None
-
-
-# --- geometry / topology ----------------------------------------------------
 
 
 def _write_nodes(f: h5py.File, nodes: Nodes) -> None:
@@ -195,9 +188,6 @@ def _read_elements(f: h5py.File) -> dict[str, ElementBlock]:
     return blocks
 
 
-# --- materials --------------------------------------------------------------
-
-
 def _write_materials(f: h5py.File, materials: list[Material]) -> None:
     g = f.create_group("materials")
     g.create_dataset(
@@ -243,9 +233,6 @@ def _read_materials(f: h5py.File) -> list[Material]:
 
 def _decode(value: Any) -> str:
     return value.decode("utf-8") if isinstance(value, bytes) else str(value)
-
-
-# --- response ---------------------------------------------------------------
 
 
 def _write_response(f: h5py.File, resp: Response) -> None:
@@ -299,7 +286,7 @@ def _write_compressed(group: h5py.Group, name: str, arr: np.ndarray) -> None:
 
 
 def _frame_chunks(arr: np.ndarray) -> tuple[int, ...]:
-    """Chunk along the frame (leading) axis, ~1 MiB per chunk."""
+    """Chunk along the frame (leading) axis."""
     n_frames = arr.shape[0]
     per_frame = int(arr.itemsize) * int(np.prod(arr.shape[1:], dtype=np.int64))
     per_frame = max(per_frame, 1)

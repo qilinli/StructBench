@@ -1,4 +1,4 @@
-"""``LsDynaSolver`` and the audit its reader makes (ADR-0082, Phase 2).
+"""``LsDynaSolver`` and the audit its reader makes (ADR-0082).
 
 Decks are synthetic, on the real fixed-width layout. No d3plot is read: the
 conversion is checked at the call it makes.
@@ -23,8 +23,6 @@ from structbench.solvers import default_registry
 from structbench.solvers.lsdyna import _run, lsdyna_solver
 from structbench.solvers.lsdyna import converter as converter_module
 
-# --- the registry -------------------------------------------------------------
-
 
 @pytest.mark.parametrize("name", ["lsdyna", "LS-DYNA", "ls-dyna", "dyna"])
 def test_the_registry_resolves_lsdyna(name: str) -> None:
@@ -40,9 +38,6 @@ def test_lsdyna_runs_are_read_and_never_launched() -> None:
     assert solver.input_reader and solver.evidence_reader and solver.converter
     unused = (solver.runner, solver.exporter, solver.conformance, solver.archiver)
     assert (*unused, solver.template) == (None,) * 5
-
-
-# --- the input: what it asks for ----------------------------------------------
 
 
 def _row(*values: object) -> str:
@@ -171,8 +166,6 @@ def test_the_reader_does_not_look_for_an_initial_state() -> None:
     assert _facts(_BOTH, velocity).initial_state is None
 
 
-# --- the run's own files ------------------------------------------------------
-
 _MES = (
     "     |  Precision  : Double precision (I8R8)           |\n"
     "                         ls-dyna mpp.123456 d           date 01/01/2020\n"
@@ -225,9 +218,6 @@ def test_a_folder_with_no_files_is_read_as_no_evidence(tmp_path: Path) -> None:
     assert reader is not None
     evidence = reader.read_run_evidence(tmp_path, source_units="g-mm-ms")
     assert (evidence.identity, evidence.termination, evidence.ledger) == (None,) * 3
-
-
-# --- the canonical case -------------------------------------------------------
 
 
 def _converter():

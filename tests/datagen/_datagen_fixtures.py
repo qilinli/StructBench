@@ -144,8 +144,6 @@ def commit_definition(dataset_dir: Path, message: str = "a definition") -> None:
     subprocess.run([*git, "commit", "-q", "-m", message, "--allow-empty"], check=True)
 
 
-# --- a solver whose results are read directly -----------------------------------
-
 #: What the toy solver runs: ``python <script> run <case>``. A case with "hang" in
 #: its id sleeps, and one with "fail" ends without the closing line.
 TOY_SCRIPT = """\

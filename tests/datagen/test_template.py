@@ -35,7 +35,7 @@ def test_the_example_declares_its_probes_and_the_documented_defaults():
     )
     assert (p.frame_tolerance, p.settling_margin) == (0.05, 0.25)
     assert defn.qoi.tolerance == (0.01, 0.01)
-    # three pilot levels, so the space step can extrapolate (review finding 12)
+    # three pilot levels, so the space step can extrapolate
     assert defn.levels.pilot == ("1", "2", "4") and defn.levels.production == "1"
     # acceleration is reported, not judged, and says why
     assert dict(p.frame_reported) == {
@@ -92,7 +92,8 @@ HASH_ORDERED = problem_with(
 
 
 def test_check_reports_a_deck_that_depends_on_hash_order(tmp_path):
-    # identical within one interpreter, different in the next: the review's gap
+    # A deck that walks a set or an unordered dict is identical within one
+    # interpreter and different in the next.
     ds = write_definition(tmp_path / "d", problem=HASH_ORDERED)
     problems = _check(ds)
     assert any("byte-stable" in p and "hash seed" in p for p in problems)
@@ -282,7 +283,7 @@ def test_the_check_command_exits_one_on_problems_and_zero_when_clean(tmp_path, c
 
 
 def test_check_names_a_preflight_id_that_breaks_the_job_name_rule(tmp_path):
-    """Review finding 18: the plain ids fit, the -T suffix does not."""
+    """The plain ids fit, the -T suffix does not."""
     long_split = "p" * 24
     toml = (
         MINIMAL_TOML.replace("[splits.pilot]", f"[splits.{long_split}]")
@@ -297,7 +298,7 @@ def test_check_names_a_preflight_id_that_breaks_the_job_name_rule(tmp_path):
 
 
 def test_check_exercises_qoi_on_a_one_frame_trajectory(tmp_path):
-    """Review finding 6: the preflight evaluates qoi() frame by frame."""
+    """The preflight evaluates qoi() frame by frame."""
     problem = problem_with(
         'def qoi(case):\n    return {"length": float(case.response.time[1])}'
     )

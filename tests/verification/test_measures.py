@@ -1,4 +1,4 @@
-"""Tests for the stage-1 measures and ``measure_case`` (ADR-0066).
+"""Tests for the measures and ``measure_case`` (ADR-0066).
 
 One healthy synthetic particle run; every defect test breaks exactly one
 thing and names the quantity that must see it.
@@ -192,9 +192,6 @@ def _with(field: str, edit) -> Case:  # noqa: ANN001 - a one-line array mutation
     return _case(fields)
 
 
-# --- the orchestrator ---------------------------------------------------------
-
-
 def test_every_catalogue_row_answers_once_in_name_order() -> None:
     result = _run()
     names = [m.quantity for m in result.measurements]
@@ -274,8 +271,6 @@ def test_a_response_field_that_was_never_stored_names_e8() -> None:
     assert row.absence.missing == {E.E8}
 
 
-# --- healthy values -----------------------------------------------------------
-
 _HEALTHY = {
     "reached_end_time": 1.0,
     "yield_ratio_max": 1.0,
@@ -329,9 +324,6 @@ def test_the_yield_maximum_says_where_it_was_found() -> None:
     assert detail["state_at_max"] == pytest.approx(0.2)
     assert detail["nearest_knot_distance"] == pytest.approx(0.2)
     assert detail["fraction_above_one"] >= 1 / (T * P)
-
-
-# --- one seeded defect per measure --------------------------------------------
 
 
 def test_stress_stored_a_thousand_times_too_small_fails_the_lower_side() -> None:
@@ -476,9 +468,6 @@ def test_orphan_elements_stay_out_of_the_per_part_measures() -> None:
     assert _get(result, "state_variable_decrease_max").value == 0.0
 
 
-# --- units --------------------------------------------------------------------
-
-
 def test_an_anchor_the_input_contradicts_is_counted() -> None:
     wrong = _facts(
         materials=(
@@ -527,9 +516,6 @@ def test_density_in_the_wrong_slot_is_an_ingestion_finding() -> None:
     assert row.value == pytest.approx(1.0, abs=1e-3)
 
 
-# --- input and declaration cross-checks ----------------------------------------
-
-
 def test_yield_table_defects() -> None:
     drifted = _declared(yield_table=((0.0, 1.0), (100.0e6, 210.0e6)))
     assert _get(
@@ -556,9 +542,6 @@ def test_declaration_mismatches_are_counted() -> None:
     assert (row.value, row.detail["undeclared"], row.detail["missing"]) == (2.0, 1, 1)
     claims = _declared(discretisation="FEM", erosion=True)
     assert _get(_run(declared=claims), "declared_traits_match_input").value == 2.0
-
-
-# --- run traits ---------------------------------------------------------------
 
 
 def test_run_traits_assert_only_what_the_input_establishes() -> None:
@@ -662,7 +645,6 @@ def test_an_unread_card_keeps_the_yield_ratio_row_an_absence() -> None:
     assert row.absence.reason is AbsenceReason.UNPARSABLE
 
 
-# --- does the input ask the solver for the evidence we require? ----------------
 # Each solver's reader decides what its input must ask for; those rules are
 # tested with the readers. The row reports the audit it is handed.
 

@@ -23,10 +23,10 @@ Run with the project venv from the repo root.  ``SCRIPT`` below stands for
 
     python SCRIPT --dry-run          # list discovered cases, read nothing
     python SCRIPT --case 200/1       # convert one case
-    python SCRIPT --out D:/out       # choose the output directory
+    python SCRIPT --out DIR         # choose the output directory
 
 ``--dry-run`` lists discovered cases without reading any d3plot, so it triggers
-no OneDrive hydration.  A full batch hydrates 16 d3plot families.
+does not read d3plot contents.  A full batch reads 16 d3plot families.
 """
 
 from __future__ import annotations
@@ -82,7 +82,7 @@ def discover_runs(data_root: Path) -> list[Run]:
     """Enumerate <L>_<v> run dirs holding a d3plot + deck (no hydration).
 
     Directory enumeration and existence checks only -- it does not read d3plot
-    contents, so it does not trigger OneDrive hydration.
+    contents.
     """
     runs: list[Run] = []
     for run_dir in sorted(p for p in data_root.glob("[0-9]*_[0-9]*") if p.is_dir()):

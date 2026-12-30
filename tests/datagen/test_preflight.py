@@ -81,9 +81,6 @@ def _toy_case(fn, frames=21, *, force=None, case_id="x"):
     )
 
 
-# --- the case set --------------------------------------------------------------
-
-
 def test_preflight_cases_cover_levels_factors_frame_and_conformance(tmp_path):
     _, defn, _ = _load(tmp_path)
     specs = preflight.preflight_cases(defn, ABAQUS)
@@ -170,8 +167,8 @@ def test_frame_probe_disabled_is_not_applicable(tmp_path):
 
 
 def test_without_the_increment_key_in_fixed_the_probe_is_not_assessable(tmp_path):
-    """Review finding 3: no assumed production value; the key must be a
-    constant in [fixed] for the probe to mean anything."""
+    """No assumed production value; the key must be a constant in [fixed]
+    for the probe to mean anything."""
     _, defn, _ = _load(tmp_path, PF_TOML.replace("\ndt_scale = 0.5", ""))
     assert preflight.production_value(defn) is None
     specs = preflight.preflight_cases(defn, ABAQUS)
@@ -201,9 +198,6 @@ def test_label_suffix_and_not_run():
     s = preflight.not_run("space", "an earlier step failed")
     assert (s.name, s.verdict) == ("space", "not_assessable")
     assert "earlier" in s.summary
-
-
-# --- the steps on records ------------------------------------------------------
 
 
 def test_deck_for_widens_the_conformance_deck_or_says_why_not(tmp_path):
@@ -364,9 +358,9 @@ def test_step_frame_passes_a_smooth_response_and_fails_a_jagged_one(tmp_path):
 
 
 def test_step_frame_judges_the_clock_the_factor_names(tmp_path):
-    """Review finding 2: at frame_factor 0.25 the stored clock is every fourth
-    frame of the probe export, not every second; the judged error must be the
-    21-frame clock's whichever export measured it."""
+    """At frame_factor 0.25 the stored clock is every fourth frame of the probe
+    export, not every second; the judged error must be the 21-frame clock's
+    whichever export measured it."""
 
     def wave(t):
         return np.sin(2 * np.pi * 4.0 * t)  # five stored frames per period
@@ -384,7 +378,7 @@ def test_step_frame_judges_the_clock_the_factor_names(tmp_path):
     judged_h = from_half.detail["interpolation"]["node/displacement"]
     assert judged_q == pytest.approx(judged_h, rel=0.3)
     assert from_quarter.verdict == from_half.verdict == "fail"
-    # the mistake the finding names: interpolating across two probe frames
+    # Do not interpolate across two probe frames.
     from structbench.verification import temporal
 
     two_frames = temporal.midpoint_interpolation_errors(_toy_case(wave, 81))
@@ -396,7 +390,7 @@ def _jagged(frames=41):
 
 
 def test_with_nothing_reported_acceleration_and_stress_are_judged(tmp_path):
-    """Plan 3a: an empty frame_reported judges every stored field."""
+    """An empty frame_reported judges every stored field."""
     _, defn, _ = _load(tmp_path)
     case = _toy_case(lambda t: 1 - np.exp(-t / 0.3), 41)
     case.response.node["acceleration"] = np.repeat(
@@ -615,7 +609,7 @@ def _mesh_size(problem, spec):
 
 
 def test_the_budget_sizes_production_by_its_own_meshes(tmp_path):
-    """Plan 3a: pilots at the box's corners no longer set the estimate."""
+    """Pilots at the box's corners do not set the estimate."""
     defn, problem, specs, runs, sizes, train = _budget_inputs(tmp_path)
     step = preflight.step_budget(defn, problem, specs, runs, sizes, free=100.0)
     assert step.verdict == "pass", step.summary
@@ -659,7 +653,7 @@ def test_the_budget_counts_only_what_production_has_left(tmp_path):
     nodes_left = sum(_mesh_size(problem, s)[0] for s in train[2:])
     assert half.detail["remaining_cases"] == 2
     assert half.detail["estimated_gb"] == pytest.approx(nodes_left * 1e6 / 1e9)
-    # review finding 2: runs of another definition's decks must be made again
+    # Runs of another definition's decks must be made again.
     stale = dict.fromkeys(current, "0" * 64)
     other = preflight.step_budget(
         defn, problem, specs, runs, sizes, free=100.0, completed=stale
@@ -678,9 +672,6 @@ def test_a_pilot_mesh_without_nodes_is_not_assessable(tmp_path):
     )
     step = preflight.step_budget(defn, empty, specs, runs, sizes, free=100.0)
     assert step.verdict == "not_assessable" and "no nodes" in step.summary
-
-
-# --- the stamp and the report --------------------------------------------------
 
 
 def test_stamp_record_and_report_are_deterministic(tmp_path):
@@ -731,9 +722,6 @@ def test_judge_sweep_returns_the_report_that_validate_sweep_prints(tmp_path):
     assert verify.validate_sweep(sweep, dataset, ABAQUS) == 1
 
 
-# --- the review's findings -----------------------------------------------------
-
-
 def _closed_arrays():
     base = _FIXTURE._arrays()
     base["history/S/Assembly Assembly-1/ALLPW"] = base[
@@ -743,7 +731,7 @@ def _closed_arrays():
 
 
 def test_non_finite_values_never_pass(tmp_path):
-    """Review finding 5: NaN is never inside a tolerance."""
+    """NaN is never inside a tolerance."""
     _, defn, _ = _load(tmp_path)
     specs = preflight.preflight_cases(defn, ABAQUS)
     qois = {
@@ -778,7 +766,7 @@ def test_non_finite_values_never_pass(tmp_path):
 
 
 def test_a_qoi_that_raises_on_a_short_prefix_is_a_finding_not_a_crash(tmp_path):
-    """Review finding 6."""
+    """A QoI that raises on a short prefix is a finding, not a crash."""
     _, defn, _ = _load(tmp_path)
     specs = preflight.preflight_cases(defn, ABAQUS)
 
@@ -797,7 +785,7 @@ def test_a_qoi_that_raises_on_a_short_prefix_is_a_finding_not_a_crash(tmp_path):
 
 
 def test_energy_and_increment_summaries_say_what_was_not_assessed(tmp_path):
-    """Review finding 8: a pass must not read as if every row were judged."""
+    """A pass must not read as if every row were judged."""
     _, defn, _ = _load(tmp_path)
     specs = preflight.preflight_cases(defn, ABAQUS)
     report = _report(
@@ -823,7 +811,7 @@ def test_energy_and_increment_summaries_say_what_was_not_assessed(tmp_path):
 
 
 def test_the_stamp_carries_no_absolute_path(tmp_path):
-    """Review finding 14."""
+    """The stamp carries no absolute path."""
     (tmp_path / "broken").mkdir()
     (tmp_path / "broken" / "broken.npz").write_bytes(b"not an npz")
     probe = ABAQUS.conformance.check_conformance(
@@ -832,9 +820,6 @@ def test_the_stamp_carries_no_absolute_path(tmp_path):
     step = preflight.step_conformance(probe, "t-mm-s")
     assert step.verdict == "not_assessable"
     assert str(tmp_path) not in step.summary and "broken.npz" in step.summary
-
-
-# --- accepted reviews -------------------------------------------------------------
 
 
 def test_step_space_names_its_reviews(tmp_path):
@@ -926,11 +911,8 @@ def test_the_stamp_lists_accepted_unaccepted_and_unused_reviews(tmp_path):
     assert preflight.passed(again, stamp["accepted_reviews"]) is stamp["passed"]
 
 
-# --- the review's findings ---------------------------------------------------------
-
-
 def test_the_frame_step_needs_a_judged_node_field(tmp_path):
-    """Review finding 1: reporting every node field judges nothing the clock is for."""
+    """Reporting every node field judges nothing the clock is for."""
     declared = 'frame_reported = { "node/displacement" = "why" }'
     _, defn, _ = _load(tmp_path, PF_TOML.replace(_GAPS, f"{_GAPS}\n{declared}"))
     case = _toy_case(lambda t: 1 - np.exp(-t / 0.3), 41, force=np.linspace(0, 1, 41))
@@ -947,9 +929,8 @@ def test_the_frame_step_needs_a_judged_node_field(tmp_path):
 
 
 def test_a_review_beyond_tolerance_is_a_failure(tmp_path):
-    """Review finding 3 (ruling): a quantity with no observed order whose levels
-    differ by more than its tolerance does not converge; only 'barely moves'
-    is left to a person."""
+    """A quantity with no observed order whose levels differ by more than its
+    tolerance does not converge; only 'barely moves' is left to a person."""
     _, defn, _ = _load(tmp_path)  # tolerance 0.01
     for status in ("diverging", "oscillatory", "flat"):
         far = preflight.step_space(_record(status=status, coarsest=0.3), defn)
@@ -963,8 +944,7 @@ def test_a_review_beyond_tolerance_is_a_failure(tmp_path):
 
 
 def test_a_failing_space_step_still_names_its_reviews(tmp_path):
-    """Review finding 4: an acceptance is not 'unused' when its review occurred
-    beside a failure."""
+    """An acceptance is not unused when its review occurred beside a failure."""
     _, defn, _ = _load(tmp_path)
     record = _record(error=0.02)  # a monotone case outside its tolerance: fail
     other = _record(status="oscillatory")["cases"][0]
@@ -977,7 +957,7 @@ def test_a_failing_space_step_still_names_its_reviews(tmp_path):
 
 
 def test_a_mesh_hook_that_raises_in_the_budget_is_a_finding(tmp_path):
-    """Review finding 5."""
+    """A mesh hook that raises in the budget is a finding."""
     defn, problem, specs, runs, sizes, _ = _budget_inputs(tmp_path)
 
     def mesh(params):

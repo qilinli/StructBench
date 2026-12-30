@@ -1,4 +1,4 @@
-"""Tests for the Abaqus input reader (ADR-0068 step 7).
+"""Tests for the Abaqus input reader (ADR-0068).
 
 Synthetic decks on the observed layout of an Abaqus/Standard `.inp`. The
 reader implements only what a real deck was seen to contain and fails closed
@@ -150,8 +150,6 @@ def test_a_typed_boundary_is_prescribed_motion() -> None:
     assert _read(deck).prescribed_motion_defined is True
 
 
-# --- one deck, several blocks: each fact belongs to its own block -------------
-
 _TWO_MATERIALS = "\n".join(
     [
         "*Heading",
@@ -245,8 +243,6 @@ def test_a_node_lookahead_that_lands_on_a_keyword_is_not_read_as_coordinates() -
     assert "include" in facts.unparsable  # `input=` hides content, like *Include
 
 
-# --- 2D decks as the Abaqus pipeline writes them ---------------------------
-
 _FLAT_2D = """*HEADING
 toy
 *NODE
@@ -312,7 +308,7 @@ def test_a_deck_stating_no_initial_conditions_states_none() -> None:
 
 
 def test_a_generated_node_set_leaves_the_initial_velocity_unestablished() -> None:
-    """Review Focus 3: an unresolved target is not an empty target."""
+    """An unresolved target is not an empty target."""
     deck = _FLAT_2D.replace(
         "*NSET, NSET=ALLN\n1, 2, 3, 4", "*NSET, NSET=ALLN, GENERATE\n1, 4, 1"
     )
@@ -423,7 +419,7 @@ def test_a_hidden_or_unread_energy_request_is_not_assessed() -> None:
 
 
 def test_a_preselected_history_request_is_recorded_not_guessed() -> None:
-    """What `variable=PRESELECT` writes is not established (conformance, point 2).
+    """What `variable=PRESELECT` writes is not established.
 
     It may write energies no `*Energy Output` names, so none of them is counted
     as missing. The energies the input does name stay requested.

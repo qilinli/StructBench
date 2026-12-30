@@ -908,7 +908,7 @@ def test_adr0063_happy_path_loads(tmp_path):
 
 def test_adr0063_pushforward_requires_capped_dt(tmp_path):
     # Uncapped (0) and hop-incompatible (1) caps fail AT LOAD, not at
-    # trainer start (review finding; loud-rejection precedent).
+    # trainer start.
     for dt in ("0", "1"):
         cfg = _fm_toml(
             **{
@@ -1033,7 +1033,7 @@ def test_adr0064_hinge_requires_state_block(tmp_path):
 
 def test_adr0064_knobs_require_benchmark_hardening_curve(tmp_path):
     # deforming_plate has no hardening_curve: both knobs must fail AT LOAD
-    # (review finding — previously died mid-run on the cluster).
+    # A missing curve previously died mid-run on the cluster.
     with pytest.raises(ConfigError, match="hardening_curve"):
         load_run_config(_write(tmp_path, _sh_toml()))
     cfg = _sh_toml(

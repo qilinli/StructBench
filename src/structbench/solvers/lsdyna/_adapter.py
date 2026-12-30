@@ -40,7 +40,6 @@ if TYPE_CHECKING:
 
 _LOG = logging.getLogger(__name__)
 
-# --- deck parsing -----------------------------------------------------------
 
 #: Source-model names with a clean canonical-enum mapping (ADR-0012). Cards
 #: not listed here get ``canonical_model=None`` and keep their verbatim
@@ -194,8 +193,6 @@ def parse_deck_materials(deck_text: str) -> list[Material]:
         )
     return materials
 
-
-# --- d3plot extraction ------------------------------------------------------
 
 #: Standard finite-element block types in a d3plot, keyed by the prefix lasso
 #: uses (``element_<type>_node_indexes`` etc.). SPH is handled separately.
@@ -441,9 +438,6 @@ def _log_skipped_response_arrays(arrays: dict[str, Any], mapped: set[str]) -> No
         _LOG.info(
             "lsdyna: response arrays present but not extracted: %s", ", ".join(skipped)
         )
-
-
-# --- assembly / entry points ------------------------------------------------
 
 
 def build_case(

@@ -83,9 +83,6 @@ def test_new_offers_only_a_solver_with_a_template(tmp_path, capsys):
     assert not (tmp_path / "d").exists()
 
 
-# --- the stages -----------------------------------------------------------------
-
-
 @pytest.mark.parametrize(
     "stage, argv",
     [
@@ -130,9 +127,6 @@ def test_an_experimental_solver_generates_and_runs_marked_data(toy, tmp_path):
     argv = ["--sweep", str(sweep), "--solver-exe", PYTHON]
     argv += ["--solver-args", write_toy_script(tmp_path)]
     assert run.main(argv, registry=EXPERIMENTAL) == 0
-
-
-# --- the card -------------------------------------------------------------------
 
 
 def _card(ds, registry, *, sweep=None):

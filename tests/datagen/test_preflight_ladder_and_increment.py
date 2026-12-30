@@ -36,9 +36,6 @@ def _stamp(work: Path) -> dict:
     return json.loads((work / "e2e" / "preflight" / "stamp.json").read_text("utf-8"))
 
 
-# --- the declaration -------------------------------------------------------------
-
-
 def test_accepted_increment_defaults_to_empty_and_carries_its_reasons(tmp_path):
     ds = _dataset(tmp_path)
     assert dict(definition.load_definition(ds).pilot.accepted_increment) == {}
@@ -79,9 +76,6 @@ def test_check_refuses_a_case_that_is_not_a_pilot(tmp_path):
         (finding,) = template.check_definition(ds, registry=REGISTRY)
         assert "accepted_increment" in finding and "not a pilot case" in finding
         (ds / "dataset.toml").write_bytes(toml.encode("utf-8"))
-
-
-# --- the increment step ----------------------------------------------------------
 
 
 def _increment(tmp_path, changes, declared=ACCEPTED):
@@ -181,9 +175,6 @@ def test_the_stamp_and_the_report_list_accepted_unaccepted_and_unused(tmp_path):
     ) in report
     assert "`ACX-pilot-0001.final_length` not accepted: it fails the step" in report
     assert "`ACX-pilot-0001.face_radius` unused" in report
-
-
-# --- the whole preflight, and the re-judging ---------------------------------------
 
 
 def test_an_unequal_ladder_passes_the_space_step_with_the_manufactured_order(

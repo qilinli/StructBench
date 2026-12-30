@@ -3,7 +3,7 @@
 A synthetic 2D case in the shape the Abaqus adapter writes: one ``solid``
 block of two elements, one material of class ``elastic_plastic_isotropic``
 whose hardening table comes from the input -- a sweep that varies the
-hardening declares none (Decision 4).
+hardening declares none; the table comes from the input.
 """
 
 from __future__ import annotations
@@ -130,9 +130,6 @@ def _row(name, case=None, facts=None, run=None):
     return next(m for m in result.measurements if m.quantity == name)
 
 
-# --- constitutive rows on a solid block -------------------------------------
-
-
 def test_yield_ratio_uses_the_input_table_held_flat_past_its_end() -> None:
     peeq = _peeq()
     peeq[-1, 1] = 1.5  # beyond the last knot at 1.0
@@ -152,9 +149,6 @@ def test_a_planted_decrease_and_a_negative_state_are_measured() -> None:
     peeq = _peeq()
     peeq[0, 0] = -0.001
     assert _row("state_variable_min", _case(peeq=peeq)).value == pytest.approx(-0.001)
-
-
-# --- initial_state_matches_input ------------------------------------------------
 
 
 def test_the_initial_state_matches_the_input() -> None:
@@ -199,16 +193,13 @@ def test_a_reader_that_does_not_parse_initial_conditions_is_the_platforms_gap() 
 def test_an_unresolved_initial_condition_is_unparsable(
     state: InitialStateFacts,
 ) -> None:
-    """Review Focus 3: a target the reader refused is not an empty target."""
+    """A target the reader refused is not an empty target."""
     facts = _facts(
         initial_state=state,
         unparsable=frozenset({"unresolved_initial_condition_target"}),
     )
     row = _row("initial_state_matches_input", facts=facts)
     assert row.absence.reason is AbsenceReason.UNPARSABLE
-
-
-# --- plastic_dissipation_late_growth --------------------------------------------
 
 
 def test_late_plastic_growth_is_the_last_tenth_over_the_final_value() -> None:
@@ -222,14 +213,11 @@ def test_no_plastic_dissipation_is_not_applicable() -> None:
 
 
 def test_without_the_global_the_energy_history_is_missing() -> None:
-    """Review (final) I5: what is missing is a series of the energy record,
-    not field output at the material points -- the report says which."""
+    """What is missing is a series of the energy record, not field output at
+    the material points; the report says which."""
     row = _row("plastic_dissipation_late_growth", _case(globals_={}))
     assert row.absence.reason is AbsenceReason.SOURCE_MISSING
     assert row.absence.missing == {EvidenceItem.E5}
-
-
-# --- plastic_dissipation_excess_max ---------------------------------------------
 
 
 def _energies(plastic, internal) -> Case:
@@ -270,9 +258,6 @@ def test_either_series_missing_is_a_gap_in_the_energy_history(kept) -> None:
     assert row.absence.missing == {EvidenceItem.E5}
 
 
-# --- sampling_clock_consistent --------------------------------------------------
-
-
 def _run(times) -> RunEvidence:
     n = len(times)
     ramp = tuple(float(i) for i in range(n))
@@ -293,8 +278,6 @@ def test_a_frame_without_a_ledger_sample_is_counted() -> None:
     run = _run(np.delete(np.linspace(0.0, 1.0e-5, _T), 4))
     assert _row("sampling_clock_consistent", run=run).value == 1.0
 
-
-# --- particles unchanged ---------------------------------------------------------
 
 _SPEC = importlib.util.spec_from_file_location(
     "sph_measure_fixture", Path(__file__).resolve().parent / "test_measures.py"
@@ -335,7 +318,7 @@ def test_a_terminal_artifact_frame_is_not_a_clock_mismatch() -> None:
 
 
 def test_a_declared_table_wins_and_the_disagreement_is_reported() -> None:
-    """Review Focus 4 (Decision 4): declared beats the input's own table."""
+    """Declared beats the input's own table."""
     from structbench.core import DeclaredFacts
 
     declared = DeclaredFacts(

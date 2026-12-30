@@ -95,9 +95,9 @@ def test_yes_copies_the_case_files_and_never_the_runner_log(tmp_path):
 
 
 def test_retention_is_decided_per_case():
-    """Review (final) I7: a case's answer must not depend on which other cases
-    this invocation lists (a --split, a partial record), nor on NumPy's
-    stream, or a later prune could delete an ODB an earlier run meant to keep."""
+    """A case's answer must not depend on which other cases this invocation lists
+    (a --split, a partial record), nor on NumPy's stream, or a later prune could
+    delete an ODB an earlier run meant to keep."""
     ids = [f"T-{i:04d}" for i in range(1000)]
     everything = archive.retained(ids, fraction=0.05, seed=3, named=[])
     assert everything == archive.retained(ids, fraction=0.05, seed=3, named=[])
@@ -122,7 +122,7 @@ def test_named_cases_that_are_not_there_are_reported(tmp_path, capsys):
 
 
 def test_a_rerun_skips_verified_files_and_refuses_a_mismatch(tmp_path, capsys):
-    """Review Focus 5: never overwrite silently after a partial copy."""
+    """Never overwrite silently after a partial copy."""
     sweep, dataset, data = _sweep(tmp_path)
     archive.main(_argv(sweep, dataset, data, "--yes"))
     target = data / "raw" / "toy" / "abaqus" / "T-0001" / "run.json"
@@ -163,8 +163,8 @@ _DAT = (
 
 
 def test_the_licence_header_never_reaches_the_data_tree(tmp_path):
-    """Review (final) I8: the printed file names the licensee, host and site,
-    like runner.log; what the readers need survives the redaction."""
+    """The printed file names the licensee, host and site, like runner.log;
+    what the readers need survives the redaction."""
     sweep, dataset, data = _sweep(tmp_path)
     for cid in ("T-0000", "T-0001"):
         (sweep / cid / f"{cid}.dat").write_text(_DAT, encoding="utf-8")
@@ -183,8 +183,6 @@ def test_the_licence_header_never_reaches_the_data_tree(tmp_path):
     assert capsys_free == 0  # a re-run verifies the redacted copies, not the sources
     assert (sweep / "T-0000" / "T-0000.dat").read_text(encoding="utf-8") == _DAT
 
-
-# --- ADR-0074 (open-evaluation plan §6): withheld splits ---
 
 from structbench.core import (  # noqa: E402
     Case,

@@ -35,9 +35,6 @@ def is_canonical_solver_id(name: str) -> bool:
     return _CANONICAL_ID.fullmatch(name) is not None
 
 
-# --- Pure frozen value objects ------------------------------------------------
-
-
 @dataclass(frozen=True)
 class LaunchSpec:
     """Hashable spawn and cleanup commands for one solver run."""
@@ -84,9 +81,6 @@ class ExampleScaffoldTemplate:
 
     example_name: str
     files: tuple[str, ...] = DEFAULT_SCAFFOLD_FILES
-
-
-# --- 8 Narrow, stateless, thread-safe capability protocols --------------------
 
 
 class InputReader(Protocol):
@@ -234,9 +228,6 @@ class ScaffoldTemplate(Protocol):
     def files(self) -> tuple[str, ...]: ...
 
 
-# --- Composed frozen 8-slot Solver facade -------------------------------------
-
-
 @dataclass(frozen=True)
 class Solver:
     """Stateless descriptor and 8-slot capability facade for one FEM solver."""
@@ -282,9 +273,6 @@ class Solver:
             and self.converter is not None
             and self.archiver is not None
         )
-
-
-# --- Immutable injectable SolverRegistry --------------------------------------
 
 
 class SolverRegistry:

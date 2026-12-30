@@ -50,7 +50,7 @@ def _sweep(tmp_path: Path) -> tuple[Path, Path]:
 
 
 def test_an_aborted_run_is_reported_as_a_failure(tmp_path, capsys):
-    """Review Focus 1: convert.py skips it, verify.py must not lose it."""
+    """convert.py skips an aborted run; verify.py must not lose it."""
     sweep, dataset = _sweep(tmp_path)
     assert verify.main(["--sweep", str(sweep), "--dataset", str(dataset)]) == 1
     out = sweep / "datacheck"
@@ -65,7 +65,7 @@ def test_an_aborted_run_is_reported_as_a_failure(tmp_path, capsys):
     printed = capsys.readouterr().out
     assert "T-0001" in printed and "terminated_normally" in printed
     assert "measured only" in printed
-    assert "no canonical file: T-0001" in printed  # Review (final) I9
+    assert "no canonical file: T-0001" in printed
 
 
 def test_splits_narrow_the_cases(tmp_path):

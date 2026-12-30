@@ -1238,7 +1238,7 @@ def load_run_config(path: str | Path) -> ResolvedRunConfig:
         if sh or hinge > 0:
             # Both ADR-0064 knobs consume the canonical channel INDICES
             # (deviator 0:3, peeq 3) and the benchmark's hardening curve —
-            # review finding: the hinge must get the same load-time guards
+            # the hinge must get the same load-time guards
             # as the structured heads (a wrong layout would train a
             # silently-wrong physics penalty; a short one IndexErrors
             # mid-run on the cluster).

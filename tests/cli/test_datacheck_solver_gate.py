@@ -91,7 +91,7 @@ def test_the_solver_name_is_matched_without_punctuation_or_case() -> None:
 
 
 def test_an_abaqus_deck_now_goes_to_the_abaqus_reader() -> None:
-    """Registered since ADR-0068 step 7; it is never handed to LS-DYNA's."""
+    """An Abaqus deck is never handed to LS-DYNA's reader."""
     facts, reason = input_facts_for(_case(_ABAQUS_DECK, "Abaqus"), registry=_REGISTRY)
     assert reason is None
     assert facts is not None and facts.solver == "abaqus"
@@ -124,9 +124,6 @@ def test_deforming_plate_shape_is_unchanged() -> None:
     """It declares COMSOL and stores no deck; nothing should newly fire."""
     facts, reason = input_facts_for(_case(None, "COMSOL"), registry=_REGISTRY)
     assert facts is None and reason is None
-
-
-# --- the ownership plumbing itself, which mutation testing showed unpinned ----
 
 
 def test_an_unreadable_input_puts_a_platform_reason_on_an_e1_gated_row() -> None:
@@ -167,9 +164,6 @@ def test_each_reader_stamps_the_solver_name_it_is_dispatched_on(name: str) -> No
     facts, reason = input_facts_for(_case(_DECKS[name], name), registry=_REGISTRY)
     assert reason is None
     assert facts is not None and facts.solver == name
-
-
-# --- the registry is the caller's ---------------------------------------------
 
 
 @pytest.mark.parametrize(

@@ -168,9 +168,6 @@ def not_run(name: str, why: str) -> Step:
     return Step(name, "not_assessable", f"not run: {why}", {})
 
 
-# --- the case set --------------------------------------------------------------
-
-
 def label_suffix(role: str, label: str | float | None) -> str:
     """The id suffix of a preflight case: -L<level>, -T<value>, -F, -E."""
     if role == "level":
@@ -318,9 +315,6 @@ def deck_for(spec: CaseSpec, problem: ModuleType, solver: Solver) -> str:
 
 def _pilot_key(spec: CaseSpec) -> tuple[int, str | None]:
     return spec.index, spec.variant
-
-
-# --- the steps -----------------------------------------------------------------
 
 
 def step_deck_regression(
@@ -630,7 +624,7 @@ def step_space(record: Mapping[str, Any], defn: Definition) -> Step:
             detail,
         )
     # The review keys go with every verdict, so an acceptance whose review
-    # occurred beside a failure is never reported unused (review finding 4).
+    # occurred beside a failure is never reported unused.
     keys = tuple(sorted(review_keys))
     if fails:
         return Step("space", "fail", "; ".join(fails), detail, keys)
@@ -847,7 +841,7 @@ def step_frame(
         )
     assert frame_case.response is not None
     # The stored clock is every stride-th frame of the probe export: the
-    # judged error is that clock's, whatever the factor (review finding 2).
+    # judged error is that clock's, whatever the factor.
     stride = round(1.0 / p.frame_factor)
     try:
         errors = interpolation_errors(frame_case, stride)
@@ -1244,9 +1238,6 @@ def step_verification(report: Any, defn: Definition) -> Step:
     )
 
 
-# --- the stamp and the report --------------------------------------------------
-
-
 def _json_safe(value: Any) -> Any:
     """Plain JSON: tuples to lists, numpy scalars to Python, non-finite to null."""
     if isinstance(value, dict):
@@ -1425,9 +1416,6 @@ def write_outputs(pre: Path, stamp: Mapping[str, Any]) -> None:
     (pre / "report.md").write_bytes(render_report(stamp).encode("utf-8"))
 
 
-# --- the driver ----------------------------------------------------------------
-
-
 def _line(step: Step) -> str:
     return f"  {step.name}: {step.verdict} - {step.summary}"
 
@@ -1436,7 +1424,7 @@ def _stale_cases(pre: Path, hashes: Mapping[str, str]) -> list[str]:
     """Cases in the preflight folder generated under other definition hashes.
 
     A changed ``dataset.toml``, ``problem.py`` or imported sibling invalidates
-    every run there, whether or not the decks changed (review finding 1).
+    every run there, whether or not the decks changed.
     """
     stale: list[str] = []
     if not pre.is_dir():

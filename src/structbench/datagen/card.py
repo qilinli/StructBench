@@ -25,7 +25,7 @@ writes nothing and exits 1 when the file differs from its render. Exit codes:
 definition, a card without the markers).
 
 The part renderers are pure functions of records, so they are tested without
-a solver (plan of 2026-11-18).
+a solver.
 """
 
 from __future__ import annotations
@@ -180,9 +180,6 @@ def template_card(name: str) -> str:
 def blank_card(text: str) -> str:
     """The card with every generated part emptied."""
     return render_card(text, dict.fromkeys(PARTS, ""))
-
-
-# --- the records -----------------------------------------------------------------
 
 
 def _sha256(path: Path) -> str:
@@ -347,9 +344,6 @@ def load_records(
     )
 
 
-# --- formatting ------------------------------------------------------------------
-
-
 def _num(value: Any) -> str:
     if isinstance(value, bool) or not isinstance(value, (int, float)):
         return str(value)
@@ -376,9 +370,6 @@ def _absent(what: str, r: Records, stage: str) -> str:
             "from the definition alone."
         )
     return f"The sweep holds no {what}: `{stage}` has not been run on it."
-
-
-# --- the parts -------------------------------------------------------------------
 
 
 def part_variables(r: Records) -> str:

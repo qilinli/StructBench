@@ -70,9 +70,6 @@ def _fixture_state() -> np.ndarray:
 LABELS_BY_FIELD = COMBINED_HARDENING_STATE_CHANNELS
 
 
-# --- item 1: the deck ---------------------------------------------------------
-
-
 def test_the_combined_hardening_material_card():
     text = deck.material_combined_hardening(
         "M",
@@ -139,9 +136,6 @@ def test_the_cyclic_example_writes_the_fixtures_deck():
     assert not problem.feasible({**params, "alpha0": 400.0})  # outside the surface
 
 
-# --- item 2: the export, the canonical file, the channel ---------------------------
-
-
 def test_the_real_export_stores_the_backstress_as_the_solver_wrote_it():
     case = _fixture_case()
     solid = case.response.element["solid"]
@@ -185,9 +179,6 @@ def test_the_deck_reader_says_what_it_did_not_read():
     ):
         assert token in facts.unparsable, token
     assert facts.materials[0].canonical_model is None
-
-
-# --- item 3: the law -------------------------------------------------------------
 
 
 def test_the_combined_hardening_law_validates_its_parameters():
@@ -261,9 +252,6 @@ def test_the_isotropic_decoders_refuse_a_combined_law():
         state = np.zeros((2, 3, 9))
 
     assert _case_law_rows(_Spec(), _Trajectory(), "cpu") is None
-
-
-# --- item 4: the property ----------------------------------------------------------
 
 
 def test_the_yield_property_is_measured_about_the_backstress():

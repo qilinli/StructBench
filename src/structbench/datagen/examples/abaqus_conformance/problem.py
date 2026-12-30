@@ -16,7 +16,7 @@ from structbench.core import Case
 from structbench.datagen.mesh import QuadMesh, structured_quad_mesh
 from structbench.solvers.abaqus import deck
 
-ACROSS_RADIUS = 12  # elements across the radius at level 1
+ACROSS_RADIUS = 12
 WALL_REACH = 10.0  # the wall spans r in [-0.1 R, WALL_REACH R]
 HARDENING_TO = 10.0  # the yield table's last plastic strain
 

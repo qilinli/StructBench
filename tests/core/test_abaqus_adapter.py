@@ -292,9 +292,6 @@ def test_an_end_frame_equal_to_float32_storage_is_a_duplicate(tmp_path):
     )
 
 
-# --- the energy ledger -----------------------------------------------------
-
-
 def _with(a, **terms):
     """`a` with Assembly history terms set to (0, v, v) in mJ."""
     t = a["step/S/frame_times"]
@@ -370,8 +367,8 @@ def test_several_reference_nodes_keep_their_labels(tmp_path):
 
 
 def test_stress_not_at_one_integration_point_per_element_is_refused(tmp_path):
-    """Review (final) I1: no integration points, or repeated labels, is not
-    one point per element -- a nodal stress must not pass as a point value."""
+    """No integration points, or repeated labels, is not one point per element;
+    a nodal stress must not pass as a point value."""
     a = _arrays()
     key = f"field/S/S/{_INST}"
     a[f"{key}/data"] = np.repeat(a[f"{key}/data"], 4, axis=1)
@@ -385,9 +382,9 @@ def test_stress_not_at_one_integration_point_per_element_is_refused(tmp_path):
 
 
 def test_the_stored_total_energy_is_the_ledgers_total(tmp_path):
-    """Review (final) I4: ETOTAL subtracts the external work; the ledger's
-    total and the canonical `total_energy` both mean the energy content, so
-    `stored_globals_match_ledger` compares like with like when ALLWK != 0."""
+    """ETOTAL subtracts the external work; the ledger's total and the canonical
+    `total_energy` both mean the energy content, so `stored_globals_match_ledger`
+    compares like with like when ALLWK != 0."""
     a = _with(_arrays(), ALLCD=0.0, ALLPW=3.0)
     case = _case(tmp_path, a)
     ledger = abaqus_ledger(tmp_path / "toy.npz", source_units="t-mm-s")
@@ -397,7 +394,7 @@ def test_the_stored_total_energy_is_the_ledgers_total(tmp_path):
 
 
 def test_assembly_history_names_every_term_on_the_frame_clock(tmp_path):
-    """Plan 2b: the preflight's conformance step reads the terms itself."""
+    """The preflight's conformance step reads the terms itself."""
     from structbench.solvers.abaqus._adapter import (
         LEDGER_CLOSED_TERMS,
         assembly_history,

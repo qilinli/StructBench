@@ -79,9 +79,8 @@ def _bind(sim, seed: int = 0):
 
 
 def test_spec_table_is_this_table():
-    """One-authoritative-table tripwire (review finding): this file's local
-    HE/HS copy must equal the registered Taylor spec hook — a typo edit to
-    either is caught here instead of passing the whole suite."""
+    """This file's local HE/HS copy must equal the registered Taylor spec hook.
+    A typo edit to either is caught here instead of passing the whole suite."""
     from structbench.benchmarks import get_benchmark
 
     curve = get_benchmark("taylor_impact_2d").hardening_curve
@@ -243,9 +242,9 @@ def test_hinge_helper_values_and_gradients():
 def test_structured_checkpoint_round_trip(tmp_path):
     """A structured checkpoint reloads into an identically-built sim with
     identical decode outputs; a sim built against a DIFFERENT hardening
-    table must reject the checkpoint LOUDLY (review finding: buffers are
-    overwritten by load_state_dict, silently diverging from the registry
-    table otherwise)."""
+    table must reject the checkpoint loudly. ``load_state_dict`` overwrites
+    the buffers, so a mismatch would otherwise diverge from the registry
+    table."""
     torch.manual_seed(0)
     sim = _sim()
     ckpt = tmp_path / "sh.pt"

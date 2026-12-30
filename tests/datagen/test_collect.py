@@ -73,7 +73,7 @@ def test_each_run_becomes_a_whitelisted_record(tmp_path):
 
 
 def test_an_aborted_run_is_recorded_too(tmp_path):
-    """Review Focus 1: a failed case must not vanish from the evidence."""
+    """A failed case must not vanish from the evidence."""
     sweep = tmp_path / "toy_sweep"
     _case(sweep, "T-0000", status="failed", npz=False)
     records = collect.collect_sweep(sweep, ABAQUS)

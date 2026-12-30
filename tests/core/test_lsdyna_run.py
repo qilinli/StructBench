@@ -178,8 +178,6 @@ def test_a_missing_card_with_a_default_stays_unknown() -> None:
     assert facts.plane_strain is None
 
 
-# --- what the input asks the solver to write (E5, E6, E7) ---------------------
-
 _ENERGY = "\n".join(
     [
         "*CONTROL_ENERGY",
@@ -243,8 +241,6 @@ def test_a_deck_that_hides_its_content_establishes_no_requests() -> None:
     hidden = _read(_deck("*INCLUDE", "other.k"))
     assert hidden.evidence_request_audit == EvidenceRequestAudit.unassessed_input()
 
-
-# --- card layouts for the notch sweep's materials ------------------------------
 
 _CONCRETE = "\n".join(
     [

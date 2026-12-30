@@ -318,9 +318,6 @@ def test_the_minimal_definition_generates(tmp_path):
     assert (tmp_path / "work/toy/TOY-pilot-0001/TOY-pilot-0001.inp").is_file()
 
 
-# --- the preflight gate ------------------------------------------------------
-
-
 def test_production_splits_are_refused_without_a_passing_stamp(tmp_path, capsys):
     ds, work = _dataset(tmp_path), tmp_path / "work"
     assert _run(ds, work, gate=True) == 2

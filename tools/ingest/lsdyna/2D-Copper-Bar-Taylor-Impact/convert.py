@@ -18,10 +18,10 @@ file, ``tools/ingest/lsdyna/2D-Copper-Bar-Taylor-Impact/convert.py``::
 
     python SCRIPT --dry-run      # list discovered cases, read nothing
     python SCRIPT --case 60/100  # convert one case
-    python SCRIPT --out D:/out   # choose the output directory
+    python SCRIPT --out DIR      # choose the output directory
 
 ``--dry-run`` lists discovered cases without reading any d3plot, so it triggers
-no OneDrive hydration. A full batch reads every d3plot family (~340 MB each).
+does not read d3plot contents. A full batch reads every d3plot family (~340 MB each).
 """
 
 from __future__ import annotations
@@ -77,7 +77,7 @@ def discover_runs(data_root: Path) -> list[Run]:
     """Find ``lsdyna/20<geom>/<vel>/`` runs that hold a d3plot and a deck.
 
     Directory enumeration and existence checks only -- it does not read d3plot
-    contents, so it does not trigger OneDrive hydration.
+    contents.
     """
     runs: list[Run] = []
     for geom_dir in sorted((data_root / "lsdyna").glob("20*")):

@@ -62,8 +62,8 @@ def observed_order(change: float, fine_ratio: float, coarse_ratio: float) -> flo
         change = r_f^p (r_c^p - 1) / (r_f^p - 1),
 
     ``r_f`` and ``r_c`` the refinement ratios of the finer and the coarser
-    pair. This is the relation Celik et al. (2008, J. Fluids Eng. 130,
-    078001) iterate as a fixed point, for a ratio of one sign. Its logarithm
+    pair. This is the observed-order relation for unequal ratios, for a
+    ratio of one sign. Its logarithm
     rises strictly with p from ``ln(ln r_c / ln r_f)`` at p = 0, so the root
     is bracketed and found by bisection; a ``change`` at or below that limit
     has no positive order and is refused.

@@ -238,7 +238,7 @@ def _rigid_planes(
             continue
         # The wall normal runs from its tail to its head. That the head side is
         # the admissible one is confirmed on real data, where the body must sit
-        # at positive distance (stage-1 hand-run acceptance).
+        # at positive distance.
         planes.append(
             RigidPlane(
                 (tail[0], tail[1], tail[2]),
@@ -500,8 +500,6 @@ def read_input_facts(deck_text: str, *, source_units: str) -> InputFacts:
         ),
     )
 
-
-# --- the run record (E2-E5) ---------------------------------------------------
 
 #: Global-statistics labels that are ledger terms, in the solver-neutral
 #: vocabulary of ``core.evidence.LEDGER_TERMS``.

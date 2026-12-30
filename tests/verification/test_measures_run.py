@@ -99,9 +99,6 @@ def _get(result: CaseMeasurements, name: str) -> Measurement:
     return next(m for m in result.measurements if m.quantity == name)
 
 
-# --- the indicator ------------------------------------------------------------
-
-
 def test_an_impact_reads_zero_at_the_start_not_one() -> None:
     total = np.array([2.0, 2.03, 2.14])
     r = energy_residual(total, np.zeros(3), np.array([2.0, 1.5, 0.1]))
@@ -120,9 +117,6 @@ def test_a_driven_system_from_rest_is_scaled_by_the_work_put_in() -> None:
 
 def test_nothing_happening_is_a_zero_residual_not_a_division_by_zero() -> None:
     assert energy_residual(np.zeros(3), np.zeros(3), np.zeros(3)).tolist() == [0.0] * 3
-
-
-# --- the measures -------------------------------------------------------------
 
 
 def test_a_run_with_no_case_is_measured_on_its_record() -> None:
@@ -240,9 +234,6 @@ def test_an_incomplete_identity_is_counted() -> None:
     assert _get(_measure(thin, _facts()), "solver_identity_complete").value == 3.0
 
 
-# --- judged -------------------------------------------------------------------
-
-
 def test_the_energy_rows_of_an_unscoped_particle_run_get_no_verdict() -> None:
     case = _measure(_run(n_errors=2), _facts())
     (report,) = judge(DatasetMeasurements(None, None, "0", {}, (case,))).cases
@@ -270,9 +261,6 @@ def test_a_meshed_explicit_run_is_shown_the_sourced_level_but_not_judged() -> No
     )
     assert gain.unratified_level.startswith("<= 0.01 {explicit, lagrangian_mesh}")
     assert gain.value == pytest.approx(0.14 / 2.04)
-
-
-# --- closures -----------------------------------------------------------------
 
 
 def _moving_case(speeds: tuple[float, ...], times: tuple[float, ...]) -> Case:
@@ -375,9 +363,6 @@ def test_a_meshed_part_is_beyond_the_kinetic_closure_for_now() -> None:
     assert absence is not None and absence.reason is AbsenceReason.UNSUPPORTED
 
 
-# --- stored globals against the ledger ----------------------------------------
-
-
 def _with_globals(case: Case, **channels: tuple[float, ...]) -> Case:
     """The same case, carrying stored global channels."""
     assert case.response is not None
@@ -461,8 +446,6 @@ def test_a_stored_channel_the_ledger_does_not_carry_is_skipped() -> None:
     assert row.value == pytest.approx(0.0)
     assert row.detail["channel"] == "kinetic_energy"
 
-
-# --- zero-energy modes (hourglass energy) ---------------------------------------
 
 #: An under-integrated solid part, so the zero-energy-mode rows apply.
 _HOURGLASSING = {"parts": (PartTraits(1, 2, "solid", True),)}

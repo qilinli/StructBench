@@ -211,8 +211,7 @@ def _aux_deviatoric_stress_2d(
     The trace is removed from the 6-component Voigt Cauchy stress. Under
     plane strain (``s_yz = s_zx = 0``, ``s_zz = -(s_xx + s_yy)``) these three
     components carry the full deviator, so von Mises recovers exactly as
-    ``sqrt(3/2 s:s)`` — the composed-stress route of the complete-state plan
-    (C1). For non-plane-strain cases the three components are still valid
+    ``sqrt(3/2 s:s)``. For non-plane-strain cases the three components are still valid
     deviator entries but no longer determine the tensor.
 
     Parameters
@@ -422,7 +421,6 @@ _AUX_FIELDS: dict[str, AuxFieldInfo] = {
     ),
 }
 
-#: Backwards-compatible view used by pre-0059 call sites/tests.
 _AUX_EXTRACTORS: dict[str, AuxExtractor] = {
     name: info.extractor for name, info in _AUX_FIELDS.items()
 }

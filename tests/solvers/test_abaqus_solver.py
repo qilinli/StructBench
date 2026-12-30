@@ -1,4 +1,4 @@
-"""``AbaqusSolver`` and the audit its reader makes (ADR-0082, Phase 2).
+"""``AbaqusSolver`` and the audit its reader makes (ADR-0082).
 
 No Abaqus is needed: exports are written in the layout ``odb_export.py``
 writes, and a Python stub stands in where a command is run.
@@ -29,8 +29,6 @@ from structbench.solvers import default_registry
 from structbench.solvers.abaqus import _run, abaqus_solver
 
 _FIXTURES = Path(__file__).parents[1] / "core" / "fixtures"
-
-# --- the registry -------------------------------------------------------------
 
 
 @pytest.mark.parametrize("name", ["abaqus", "Abaqus", " ABAQUS "])
@@ -66,8 +64,6 @@ def test_building_the_registry_loads_no_heavy_package() -> None:
     )
     assert out.stdout.strip() == "[]"
 
-
-# --- the input: what it asks for, and its initial state -----------------------
 
 _HEAD = """*HEADING
 toy
@@ -241,8 +237,6 @@ def test_none_stated_and_hidden_are_told_apart() -> None:
     assert hidden == InitialStateFacts(velocity=None, hardening=None)
 
 
-# --- the run's own files ------------------------------------------------------
-
 _STA = (
     " Abaqus/Standard 2025                  DATE 01-Jan-2026 TIME 09:00:00\n"
     "   1     1   1     0     1     1  1.00       1.00       1.000     \n"
@@ -336,9 +330,6 @@ def test_a_folder_with_no_files_is_read_as_no_evidence(tmp_path: Path) -> None:
     assert (evidence.identity, evidence.termination, evidence.ledger) == (None,) * 3
 
 
-# --- the canonical case -------------------------------------------------------
-
-
 def test_a_case_needs_its_export_and_its_input(tmp_path: Path) -> None:
     folder = _case_dir(tmp_path)
     converter = abaqus_solver().converter
@@ -377,9 +368,6 @@ def test_a_real_run_starts_from_the_state_its_input_states() -> None:
     assert facts.initial_state.hardening == ((1, 0.01),)
     strain = case.response.element["solid"]["effective_plastic_strain"]
     assert strain[0, 0] == pytest.approx(0.01)
-
-
-# --- the runner ---------------------------------------------------------------
 
 
 def _runner():
@@ -451,8 +439,6 @@ def test_an_executable_is_resolved_on_the_path() -> None:
     assert _runner().resolve_executable("no-such-abaqus") is None
 
 
-# --- the exporter -------------------------------------------------------------
-
 _RECORD_ARGV = (
     "import json, pathlib, sys\n"
     "pathlib.Path(__file__).with_name('argv.json').write_text(json.dumps(sys.argv))\n"
@@ -509,9 +495,6 @@ def test_a_case_is_exported_once_its_npz_exists(tmp_path: Path) -> None:
     folder = _case_dir(tmp_path)
     assert exporter.is_exported(folder) and exporter.is_exported(folder, "T-0000")
     assert not exporter.is_exported(folder, "T-0001")
-
-
-# --- the conformance run ------------------------------------------------------
 
 
 def _conformance():
@@ -586,8 +569,6 @@ def test_a_run_with_no_readable_export_is_not_assessable(tmp_path: Path) -> None
     assert broken.status == "not_assessable" and "T-0000.npz" in broken.summary
     assert str(tmp_path) not in broken.summary
 
-
-# --- the archive --------------------------------------------------------------
 
 _DAT = (
     "1\n\n   Abaqus 2025                                  Date 01-Jan-2026\n"
@@ -703,9 +684,6 @@ def test_an_experimental_solvers_raw_files_are_kept_by_default(tmp_path: Path) -
     odb = _prunable(tmp_path)
     assert _vouch(tmp_path, odb, "experimental") is not None
     assert _vouch(tmp_path, odb, "experimental", allow_experimental=True) is None
-
-
-# --- shared use ---------------------------------------------------------------
 
 
 def test_one_solver_serves_many_threads(tmp_path: Path) -> None:

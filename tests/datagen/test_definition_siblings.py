@@ -47,7 +47,7 @@ def test_pilot_levels_are_unique_and_numeric_ones_increase(tmp_path, pilot, expe
 
 
 def test_load_problem_records_the_siblings_it_imported_and_their_hash(tmp_path):
-    """Review finding 4: the stamp must cover what problem.py imports."""
+    """The stamp must cover what problem.py imports."""
     ds = write_definition(tmp_path / "d", problem=WITH_HELPER)
     (ds / "helpers.py").write_bytes(b"SCALE = 1.0\n")
     problem = definition.load_problem(ds)

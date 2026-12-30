@@ -42,11 +42,11 @@ Run with the project venv from the repo root. ``SCRIPT`` below stands for
     uv run python SCRIPT --dry-run          # list 221 cases, read nothing
     uv run python SCRIPT --case NB-B-320-Aa-8   # convert one bend case
     uv run python SCRIPT --case NB-I-320-Bullet-a-40  # convert one impact case
-    uv run python SCRIPT --out D:/out       # override: everything into one flat dir
+    uv run python SCRIPT --out DIR         # override: everything into one flat dir
 
-``--dry-run`` lists discovered cases without reading any d3plot, so it triggers
-no OneDrive hydration. A full batch hydrates 221 d3plot families (tens of GB)
-from OneDrive; use ``--case`` for spot conversions; re-runs skip existing outputs.
+``--dry-run`` lists discovered cases without reading any d3plot. A full batch
+reads 221 d3plot families (tens of GB); use ``--case`` for spot conversions;
+re-runs skip existing outputs.
 """
 
 from __future__ import annotations
@@ -76,7 +76,6 @@ _CANONICAL_ROOT = _STRUCTBENCH_DATA / "canonical"
 
 _LOG = logging.getLogger("convert")
 
-# --- Enumeration grid constants ---
 
 #: Known data quirk (see module docstring): this run's own Beam1.k is an
 #: LS-PrePost state export with no material cards; its case converts with
@@ -140,12 +139,11 @@ def discover_runs(data_root: Path) -> list[Run]:
     directory is missing (expect 0).
 
     Directory enumeration and existence checks only -- this function does not
-    read d3plot contents, so it does not trigger OneDrive hydration.
+    read d3plot contents.
     """
     runs: list[Run] = []
     missing_grid_cells = 0
 
-    # --- Bend family (ConstantVelocity) ---
     for span in _SPANS:
         span_dir = data_root / "ConstantVelocity" / f"80{span}"
         for L in _BEND_L:
@@ -164,7 +162,6 @@ def discover_runs(data_root: Path) -> list[Run]:
                             "SKIP %s: d3plot or deck missing in %s", case_id, run_dir
                         )
 
-    # --- Impact family (InitialVelocity) ---
     for shape in _IMPACT_SHAPES:
         for span in _SPANS:
             span_dir = data_root / "InitialVelocity" / shape / f"80{span}"
@@ -183,7 +180,6 @@ def discover_runs(data_root: Path) -> list[Run]:
                             "SKIP %s: d3plot or deck missing in %s", case_id, run_dir
                         )
 
-    # --- Probe family (2DGeneralizibility) ---
     gen_root = data_root / "2DGeneralizibility"
     if gen_root.exists():
         for probe_dir in sorted(p for p in gen_root.iterdir() if p.is_dir()):

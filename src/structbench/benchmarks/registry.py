@@ -558,7 +558,7 @@ class BenchmarkSpec:
                 )
         # ADR-0064: a malformed hardening curve must fail at spec
         # construction, not inside torch.bucketize (which returns wrong
-        # intervals SILENTLY on unsorted knots — review finding).
+        # intervals silently on unsorted knots).
         if self.hardening_curve is not None:
             peeq_knots, sy_knots = self.hardening_curve
             if len(peeq_knots) < 2 or len(peeq_knots) != len(sy_knots):

@@ -65,9 +65,6 @@ def _record(case):
     return json.loads((case / "run.json").read_text(encoding="utf-8"))
 
 
-# --- run ------------------------------------------------------------------------
-
-
 def test_the_run_record_names_the_solver_and_the_stand_in(tmp_path, script):
     case = write_toy_case(tmp_path / "sweep", "T-0")
     assert [r.status for r in _run(tmp_path / "sweep", script)] == ["completed"]
@@ -168,9 +165,6 @@ def test_a_job_that_ends_by_itself_is_not_cleaned_up(tmp_path, script):
     assert not (case / "cleaned").exists()
 
 
-# --- follow ---------------------------------------------------------------------
-
-
 def test_follow_converts_without_an_executable(tmp_path, script, capsys):
     sweep = tmp_path / "sweep"
     write_toy_case(sweep, "T-0")
@@ -201,9 +195,6 @@ def test_a_case_that_ends_as_the_runner_leaves_is_converted(tmp_path, script):
     )
     assert report.converted == ["T-0", "T-1"] and report.failed == {}
     assert report.rounds == 2
-
-
-# --- the whole path, and pruning --------------------------------------------------
 
 
 def _prepared(tmp_path, script, registry):
@@ -293,9 +284,6 @@ def test_a_raw_file_is_pruned_only_against_its_conversion_receipt(
     assert f"refused {CASES[0]}: {CASES[0]}.raw: not the file" in out
     assert f"refused {CASES[1]}: {CASES[1]}.h5: its sha256 is not" in out
     assert len(list(sweep.glob("*/*.raw"))) == 2
-
-
-# --- preflight ------------------------------------------------------------------
 
 
 def test_the_preflight_plans_a_conformance_run_only_where_one_is_needed(tmp_path):

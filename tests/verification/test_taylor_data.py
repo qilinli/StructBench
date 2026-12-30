@@ -1,4 +1,4 @@
-"""Stage-1 acceptance on the real Taylor archive (ADR-0066) — runs only with data.
+"""Acceptance on the real Taylor archive (ADR-0066); runs only with data.
 
 Set ``STRUCTBENCH_DATA_ROOT`` to the ``taylor_impact_2d`` canonical folder
 (the convention of ``tests/benchmarks/test_card_data.py``). The expected
@@ -6,7 +6,7 @@ numbers are those ``tools/state_probe`` recorded for ``T-20-60-100`` before
 this instrument existed: the instrument must reproduce them.
 
 Set ``STRUCTBENCH_TAYLOR_RUN_DIR`` to the *raw run folder* of ``T-20-100-100``
-for the stage-2 facts, hand-read from that run's text files before the reader
+for the raw-run facts, hand-read from that run's text files before the reader
 existed. Raw run folders are private; only numbers are asserted here.
 """
 

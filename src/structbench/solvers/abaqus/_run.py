@@ -251,8 +251,6 @@ def read_abaqus_run_evidence(
     )
 
 
-# --- the solver input -------------------------------------------------------
-
 #: Element-code prefixes this reader will classify. Only codes a real deck
 #: was observed to use are mapped; anything else is refused by name rather
 #: than guessed from its letters.
@@ -359,7 +357,7 @@ _ALL_ENERGY_OUTPUTS = frozenset(
     | {"ALLVD", "ALLWK", "ETOTAL", "ALLCW", "ALLDMD", "ALLMW", "ALLPW"}
 )
 #: History requests whose variables are the solver's choice, not the input's:
-#: what they write is not established (conformance, open point 2).
+#: what they write is not established.
 _CHOSEN_BY_SOLVER = frozenset({"PRESELECT", "ALL"})
 #: Cards that give a material a way to fail, the only way an Explicit element
 #: is deleted; `*Section Controls, element deletion=YES` states it outright.
@@ -555,7 +553,7 @@ def _request_audit(
     any other analysis is ``unsupported``, whatever its input hides. Per-part
     (E6) and per-interface (E7) requests are not part of it: how an Abaqus
     input asks for them is not established
-    (docs/datagen/abaqus-conformance.md, open point 4).
+    (docs/datagen/abaqus-conformance.md).
 
     A miss the reader cannot confirm is not counted as missing: an energy
     output a preselected history request may write (``SOLVER_CHOSEN_HISTORY``),

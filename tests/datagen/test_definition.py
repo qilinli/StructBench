@@ -219,9 +219,6 @@ def test_a_dimension_that_contradicts_the_symmetry_is_refused(
         definition.load_definition(_with_dimension(tmp_path, symmetry, stated))
 
 
-# --- which solver databases are kept ----------------------------------------
-
-
 def _with_retention(tmp_path, *lines):
     toml = MINIMAL_TOML + "\n[retention]\n" + "\n".join(lines) + "\n"
     return write_definition(tmp_path / "d", toml=toml)
@@ -258,8 +255,6 @@ def test_retention_must_be_a_table(tmp_path):
         definition.load_definition(ds)
 
 
-# --- the solver -------------------------------------------------------------
-
 _TOY = Solver(name="toysolver", display_name="Toy")
 
 
@@ -289,8 +284,6 @@ def test_a_solver_states_whether_it_is_experimental():
     assert notice is not None and "solver 'toysolver' is experimental" in notice
     assert definition.experimental_notice(default_registry().require("abaqus")) is None
 
-
-# --- the preflight's probe fields ------------------------------------------
 
 _FIXED_CLOCK = "[fixed]\nE = 1000.0\nframe_interval = 1.0\nn_intervals = 20"
 _GAPS = 'accepted_gaps = ["solver_identity_complete"]'
@@ -328,10 +321,10 @@ def test_bad_pilot_probe_fields_are_refused(tmp_path, extra, message):
 
 
 def test_a_probe_key_may_not_be_sampled_or_pinned_by_any_split(tmp_path):
-    """Review finding 3: the preflight scales the production value it finds in
-    [fixed]; a split that samples, pins or points the key elsewhere -- a probe
-    split included, the pilot split above all -- would make the pilots stand
-    for a production that never runs that way."""
+    """The preflight scales the production value it finds in [fixed]; a split
+    that samples, pins or points the key elsewhere -- a probe split included,
+    the pilot split above all -- would make the pilots stand for a production
+    that never runs that way."""
     toml = MINIMAL_TOML.replace(
         "[fixed]\nE = 1000.0", "[fixed]\nE = 1000.0\ndt_scale = 0.5"
     )
@@ -390,9 +383,6 @@ def test_contact_force_global_drops_the_global_prefix(tmp_path):
     )
     p = definition.load_definition(write_definition(tmp_path / "d", toml=toml)).pilot
     assert p.contact_force_global == "reaction_force_2_reference_node"
-
-
-# --- the dataset's declarations with their reasons -------------------------------
 
 
 def _pilot_with(tmp_path, extra, name="d"):

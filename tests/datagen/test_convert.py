@@ -117,7 +117,7 @@ def test_main_prints_the_counts(tmp_path, capsys):
 
 
 def test_a_case_the_schema_refuses_does_not_stop_the_sweep(tmp_path):
-    """Review (final) I3: SchemaError is not a ValueError."""
+    """SchemaError is not a ValueError."""
     sweep = tmp_path / "toy_sweep"
     bad = _case(sweep, "T-0000")
     _case(sweep, "T-0001")

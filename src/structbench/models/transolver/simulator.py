@@ -630,7 +630,7 @@ class TransolverSimulator(CaseBoundSimulator):
     def load(self, path: str | Path) -> None:
         """Load a checkpoint; verify its hardening table matches the spec's.
 
-        ADR-0064 review finding: ``load_state_dict`` overwrites the
+        ``load_state_dict`` overwrites the
         ``_hardening_*`` buffers with the CHECKPOINT's table. If the
         benchmark's registry curve is ever corrected, the decode
         (checkpoint values) and every analysis instrument (registry

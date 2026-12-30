@@ -76,9 +76,6 @@ def test_restriction_refuses_2d_triangles():
         cv.Restriction(xy, conn[:, :3], xy, conn)
 
 
-# --- a ladder whose two ratios differ -------------------------------------------
-
-
 def _ladder(order, spacings, limit=1.0, c=0.01):
     return {f"{1 / h:g}": limit + c * h**order for h in spacings}
 

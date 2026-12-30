@@ -68,8 +68,7 @@ _DAT_FAIL = "\n".join(
         " ***ERROR: 640 elements are missing elastic property reference. The elements",
         "          are listed below. This message continues onto a third marker line.",
         # INVENTED: no observed Abaqus file repeats the marker on a continuation
-        # line (fail_test/Bad.dat indents them unmarked). Kept only to prove the
-        # stated count is preferred over marker counting.
+        # line. Kept only to prove the stated count is preferred over marker counting.
         " ***ERROR: an invented third marker, to make the two counts differ",
         "          THE PROGRAM HAS DISCOVERED     2 FATAL ERRORS",
         "",
@@ -157,8 +156,6 @@ def test_a_clean_run_reports_zero_rather_than_an_absence() -> None:
     assert evidence.n_errors == 0
     assert evidence.n_warnings == 0
 
-
-# --- the authoritative counts live in the .msg, not the .dat ------------------
 
 _MSG_WITH_COUNTS = "\n".join(
     [
