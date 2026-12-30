@@ -422,7 +422,7 @@ def test_landing_page_folds_protocol_rationale_but_index_does_not():
 
 # _results_registry is unit-tested directly below, then its wiring into both
 # renderers (immediately before "## Baseline details") is covered further down
-# by the section-ordering and config-path-exists regression tests (Task 3).
+# by the section-ordering and config-path-exists regression tests.
 
 
 def test_results_registry_empty_state_is_verbatim():

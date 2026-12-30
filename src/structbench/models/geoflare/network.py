@@ -9,7 +9,7 @@ tokens, then every point's own key vector is REUSED as a query to decode
 those ``M`` tokens back out per point -- two standard attention calls,
 ``O(NM)`` instead of ``O(N^2)``. The cross-attention half is GALE's
 geometry context pathway (:class:`structbench.models.geoflare.context
-.MultiScaleContext`, Task 3), retained unchanged, mixed with the
+.MultiScaleContext`), retained unchanged, mixed with the
 FLARE-encode/decode output via a single learnable scalar gate. Both halves
 and the mix are pinned to the upstream ``GALE_FA`` module. See
 :class:`GaleFlareAttention` for the exact math.
@@ -55,7 +55,7 @@ utility precedent, per this task's brief) rather than redefining them --
 ``_segments`` is private-by-convention to its own module (``PRINCIPLES.md``:
 the ``_``-prefix boundary), and this cross-module import is a deliberate,
 brief-directed exception to that convention, not an oversight; ADR-0045
-(Task 8) is the place of record for it.
+is the place of record for it.
 """
 
 from __future__ import annotations
@@ -70,14 +70,8 @@ from structbench.models.transolver.network import (
     timestep_embedding,
 )
 
-# Upstream ``GALE_FA``/``FLARE`` comment, quoted in spirit: "recommended
-# by the FLARE authors to use scale=1 if dim_head<=8 else dim_head**-0.5
-# but we use 1.0 because the recommended scaling is not tested yet."
-# StructBench follows the reference's actual behaviour (the flat 1.0),
-# not its own commented-out recommendation --
-# faithfully reproducing a known, flagged upstream deviation from the
-# FLARE paper's own guidance, applied at all three attention sites (FLARE
-# encode, FLARE decode, GALE cross-attention).
+# Scale 1.0 at FLARE encode, FLARE decode, and GALE cross-attention.
+# The recommended dim_head scaling is untested; changing this changes the trained attention.
 _SCALE = 1.0
 
 

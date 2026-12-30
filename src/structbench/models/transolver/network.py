@@ -501,7 +501,7 @@ class TransolverNet(nn.Module):
         self.preprocess = build_mlp_2layer(node_in, hidden_dim * 2, hidden_dim)
         # thuml Irregular_Mesh: added UNCONDITIONALLY (unlike the Structured
         # variants, where it is nested inside an `if fx is None` branch and
-        # so is dead code on their fx-conditioned tasks). Grounding SS3.3.
+        # so is dead code on their fx-conditioned tasks).
         self.placeholder = nn.Parameter((1 / hidden_dim) * torch.rand(hidden_dim))
         self.blocks = nn.ModuleList(
             [

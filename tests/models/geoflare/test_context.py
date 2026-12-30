@@ -187,7 +187,7 @@ def test_geometric_feature_processor_tanh_bounds_large_preactivation() -> None:
 def test_geometric_feature_processor_zero_pad_propagates_no_nan() -> None:
     # (e) Zero-pad propagation: 3 points, k=4 > n=3, so slot index 3 is
     # STRUCTURALLY zero-padded for every query row (ball_query's
-    # eff_k = min(k, n) contract, Task 2) regardless of radius. Deliberately
+    # eff_k = min(k, n) contract) regardless of radius. Deliberately
     # NOT the "one real neighbour, rest padding" shape: with 3 distinct
     # non-origin points, 3 different (non-degenerate) neighbour slots carry
     # real, DIFFERENT-valued coordinates -- if only one slot were nonzero

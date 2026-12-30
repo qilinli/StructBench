@@ -11,7 +11,7 @@ from ...datasets.canonical import CaseTrajectory
 from ...datasets.sph_mesh import synthesize_lattice_mesh
 from ...eval import QoiFn, cracked_fraction, midspan_deflection_peak
 
-# Part-id roles from Task 7 ingestion (authoritative).
+# Part-id roles from ingestion. Swapping these ids labels pins as concrete.
 CONCRETE_TYPE: int = 1
 PIN_TYPE: int = 2
 SUPPORT_TYPE: int = 3

@@ -404,9 +404,9 @@ class TransolverConfig:
         plastic-strain monotonicity and a traceless deviator hold by
         construction. ``"corner_mean"`` is the unconstrained two-site arm:
         the element state is the mean of the corner nodes' predicted state
-        channels. The direct return map did not train on a metal (plan 3a
-        note 2026-11-08: stress derived from predicted kinematics amplifies
-        displacement error by ``E / std sigma``), so the admissible arm is
+        channels. The direct return map did not train on a metal (stress
+        derived from predicted kinematics amplifies displacement error by
+        ``E / std sigma``), so the admissible arm is
         tested in two further forms that read no predicted kinematics
         (ADR-0075 clause 3 note, 2026-11-08): ``"admissible_coords"`` reads
         the corner mean of the network's state slice as coordinates in which
@@ -1355,7 +1355,7 @@ def _validate_two_site(
     if getattr(model, "flow_map_structured_heads", False):
         raise ConfigError(
             f"[model] two_site_decoder={decoder!r} is incompatible with "
-            "flow_map_structured_heads=true (ADR-0075 plan 3a scope)"
+            "flow_map_structured_heads=true (ADR-0075)"
         )
     if getattr(model, "flow_map_pushforward", False):
         # ADR-0075 note 2026-11-11: the two-hop chain of ADR-0063 for the
@@ -1377,7 +1377,7 @@ def _validate_two_site(
     if getattr(model, "flow_map_consistency_hinge", 0.0) != 0.0:
         raise ConfigError(
             f"[model] two_site_decoder={decoder!r} is incompatible with "
-            "flow_map_consistency_hinge (ADR-0075 plan 3a scope)"
+            "flow_map_consistency_hinge (ADR-0075)"
         )
     if spec is None:
         return

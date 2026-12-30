@@ -34,7 +34,7 @@ ENERGY_TERMS = (
 #: preflight's conformance run uses (every term the solver has).
 STANDARD_ENERGY_REQUEST = "*ENERGY OUTPUT\n" + ", ".join(ENERGY_TERMS) + "\n"
 ALL_ENERGY_REQUEST = "*ENERGY OUTPUT, VARIABLE=ALL\n"
-_PER_LINE = 16
+_PER_LINE = 16  # labels per data line in a set; a different width writes a deck Abaqus rejects
 
 
 def num(x: float) -> str:

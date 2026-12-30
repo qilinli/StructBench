@@ -1513,7 +1513,7 @@ def test_build_transolver_simulator_sizes_net_and_binds_kinematic_types():
 
 
 def _transolver_smoke_spec(train_ids, val_id, n_frames):
-    """Registry-free mesh BenchmarkSpec for the Task 5 wiring smoke test.
+    """Registry-free mesh BenchmarkSpec for the Transolver wiring smoke test.
 
     Mirrors ``_mesh_local_spec`` but supports multiple TRAIN case ids and a
     VAL case id distinct from every TRAIN id: ``_train_transolver`` is
@@ -1757,7 +1757,7 @@ def test_evaluate_transolver_family_needs_no_stats_file(tmp_path, monkeypatch):
 #: Tiny architecture so a checkpoint builds fast; matches `_mesh_local_spec`'s
 #: input_frames=2 and node_type_size high enough for the (1,)-kinematic
 #: fixture. Relaxed radii/neighbors (standardized-coordinate units, exactly
-#: the Task 5 simulator tests' `_TINY_GEOMETRY`) so tiny synthetic meshes
+#: the Transolver simulator tests' `_TINY_GEOMETRY`) so tiny synthetic meshes
 #: reliably find ball-query neighbours at this scale.
 SMALL_GEOFLARE = {
     "input_frames": 2,
@@ -1894,7 +1894,7 @@ def test_evaluate_geoflare_family_needs_no_stats_file(tmp_path, monkeypatch):
 
 
 def _geoflare_smoke_spec(train_ids, val_id, n_frames):
-    """Registry-free mesh BenchmarkSpec for the Task 6 wiring smoke test.
+    """Registry-free mesh BenchmarkSpec for the GeoFLARE wiring smoke test.
 
     Mirrors ``_transolver_smoke_spec``: ``_train_geoflare`` is exercised
     directly here (bypassing ``train()``'s own trajectory loading), so the

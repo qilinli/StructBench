@@ -397,7 +397,7 @@ class TransolverSimulator(CaseBoundSimulator):
             if flow_map_structured_heads:
                 raise ValueError(
                     "two_site_decoder is incompatible with "
-                    "flow_map_structured_heads (ADR-0075 plan 3a scope)"
+                    "flow_map_structured_heads (ADR-0075)"
                 )
             if n_state != n_aux:
                 raise ValueError(

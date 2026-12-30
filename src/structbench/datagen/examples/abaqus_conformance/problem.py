@@ -16,7 +16,7 @@ from structbench.core import Case
 from structbench.datagen.mesh import QuadMesh, structured_quad_mesh
 from structbench.solvers.abaqus import deck
 
-ACROSS_RADIUS = 12
+ACROSS_RADIUS = 12  # level 1; a later level multiplies this count, so treating 12 as the production mesh breaks nesting
 WALL_REACH = 10.0  # the wall spans r in [-0.1 R, WALL_REACH R]
 HARDENING_TO = 10.0  # the yield table's last plastic strain
 
