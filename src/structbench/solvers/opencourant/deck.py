@@ -87,26 +87,10 @@ def _is_multiple(whole: float, part: float) -> bool:
 class RodImpact:
     """A rod, its material, its mesh and its clock, in g, mm and ms.
 
-    Parameters
-    ----------
-    n_r, n_z : int
-        Elements across the radius and along the length.
-    yield_stress, hardening : float
-        The flow stress is ``yield_stress + hardening * p`` at plastic strain ``p``.
-        A yield stress the run never reaches makes the rod elastic.
-    v0 : float
-        Speed towards the wall.
-    end_time, output_interval : float
-        The last output instant, a whole number of output intervals.
-    time_step : float
-        The fixed step. It must stay below the stable one for the whole run.
-        OpenCourant writes on a uniform clock only when it and ``output_interval``
-        are exact binary fractions and the interval is a whole number of steps.
-        On other clocks a frame can come a step late, and the last can be missing.
-    initial_gap : float
-        How far below the rod the wall is at the start, 1 um unless given. With no
-        gap the wall stops the rod's face before OpenCourant writes the first frame,
-        which then lacks the start velocity there and its kinetic energy.
+    Flow stress is ``yield_stress + hardening * p``. OpenCourant writes a uniform
+    clock only when ``time_step`` and ``output_interval`` are exact binary
+    fractions. A zero ``initial_gap`` lets the wall stop the face before the
+    first frame.
     """
 
     radius: float
