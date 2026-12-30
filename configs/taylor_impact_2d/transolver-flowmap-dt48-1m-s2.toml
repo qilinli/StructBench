@@ -1,8 +1,7 @@
 # taylor_impact_2d — ADR-0062 BUDGET fleet arm FM-DT48-1M, seed 2:
 # a dt<=48 specialist at 1M steps (16.3 epochs of the 122,472-pair family),
 # CANONICAL m=48 — checkpoint selection and standard artifacts optimize the
-# capability point itself. Pre-registered in
-# scratch/2026-09-08-flowmap-budget-fleet-prereg.md (BINDING).
+# capability point itself.
 
 [run]
 benchmark = "taylor_impact_2d"

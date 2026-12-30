@@ -1,4 +1,4 @@
-"""Edges of the convergence engine found by the plan 2a review: zeros, NaN, a
+"""Edges of the convergence engine: zeros, NaN, a
 flat first step, and elements the restriction cannot own."""
 
 import math

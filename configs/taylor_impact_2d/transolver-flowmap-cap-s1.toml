@@ -1,7 +1,7 @@
 # taylor_impact_2d — ADR-0064 structured-heads-fleet arm CAP: capacity probe (hidden 256) — the residual gap tracks the oracle,
 # which may be trunk-limited (ADR-0049 big-arm cost precedent ~1.4x).
 # Base = PFKN recipe verbatim (ADR-0063 chains + kin noise 0.66/0.03, canonical m=5).
-# Seed 1. Pre-registered in scratch/2026-09-12-structured-heads-fleet-prereg.md (BINDING).
+# Seed 1.
 
 [run]
 benchmark = "taylor_impact_2d"

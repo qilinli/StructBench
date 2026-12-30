@@ -2,7 +2,6 @@
 # the Markov ablation — FM-FULL minus the two conditioning scalars
 # (flow_map_anchor_time=false, impact_velocity_feature=false): the model
 # conditions on (anchor state, dt, static geometry) alone. C3 closure test.
-# Pre-registered in scratch/2026-09-08-flowmap-fleet-prereg.md (BINDING).
 
 [run]
 benchmark = "taylor_impact_2d"

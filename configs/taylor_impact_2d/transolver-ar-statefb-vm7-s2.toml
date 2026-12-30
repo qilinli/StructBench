@@ -1,8 +1,7 @@
 # Taylor 2D — vm-route fleet arm VM7, seed 2:
 # regressed von Mises as a 7th aux channel alongside the 6-channel state.
 # Base = transolver-ar-statefb-nhigh (stability-fleet winner, noise 0.15).
-# Pre-registered in scratch/2026-09-04-vm-route-fleet-prereg.md; NOT a
-# leaderboard row.
+# NOT a leaderboard row.
 
 [run]
 benchmark = "taylor_impact_2d"

@@ -50,7 +50,6 @@ _CANONICAL_MAT = {
     "MAT_ELASTIC": "linear_elastic",
     "MAT_RIGID": "rigid",
     "MAT_NULL": "null",
-    # ADR-0067
     "MAT_CONCRETE_DAMAGE_REL3": "concrete_damage",
     "MAT_PLASTIC_KINEMATIC": "elastic_plastic_kinematic",
 }

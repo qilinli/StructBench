@@ -21,7 +21,7 @@ def _check(dataset_dir):
 
 def test_the_example_declares_its_probes_and_the_documented_defaults():
     """The scaffold is the example: what a new dataset starts from must be the
-    documented contract (plan 2b)."""
+    documented contract."""
     from structbench.datagen import definition
 
     defn = definition.load_definition(template.EXAMPLES / ABAQUS.template.example_name)
@@ -37,7 +37,7 @@ def test_the_example_declares_its_probes_and_the_documented_defaults():
     assert defn.qoi.tolerance == (0.01, 0.01)
     # three pilot levels, so the space step can extrapolate (review finding 12)
     assert defn.levels.pilot == ("1", "2", "4") and defn.levels.production == "1"
-    # acceleration is reported, not judged, and says why (plan 3a)
+    # acceleration is reported, not judged, and says why
     assert dict(p.frame_reported) == {
         "node/acceleration": "the second time derivative of a frame-sampled "
         "explicit response; reported, not scored"

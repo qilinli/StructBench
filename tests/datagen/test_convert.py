@@ -1,4 +1,4 @@
-"""Tests for convert.py: a sweep's exports -> canonical HDF5 cases (plan 2, Task 5)."""
+"""Tests for convert.py: a sweep's exports -> canonical HDF5 cases."""
 
 import importlib.util
 import json

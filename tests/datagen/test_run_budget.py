@@ -1,4 +1,4 @@
-"""The runner's budget (plan 2b): the free-space margin, the clean stop, the estimate line."""  # noqa: E501
+"""The runner's budget: the free-space margin, the clean stop, the estimate line."""
 
 import json
 import sys

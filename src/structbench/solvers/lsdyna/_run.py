@@ -268,9 +268,8 @@ def _parts(cards: list[_Card], tokens: set[str]) -> tuple[PartTraits, ...]:
                 continue
             section = None if row[1] is None else int(row[1])
             kind = kinds.get(section, "unknown") if section is not None else "unknown"
-            # Whether a meshed element formulation is under-integrated needs a
-            # table this reader does not have yet; it arrives, from the manual,
-            # with the first meshed dataset.
+            # Under-integration stays unknown: this reader has no table, so a
+            # guessed flag would mark a formulation it has not verified.
             parts.append(PartTraits(int(row[0]), int(row[2]), kind, None))  # type: ignore[arg-type]
     return tuple(parts)
 

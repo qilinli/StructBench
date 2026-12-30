@@ -139,7 +139,7 @@ class Step:
     summary: str
     detail: dict[str, Any]
     #: The "<step>.<name>" keys behind a review verdict, which a dataset may
-    #: accept with a reason ([pilot].accepted_reviews; plan 3a).
+    #: accept with a reason ([pilot].accepted_reviews).
     reviews: tuple[str, ...] = ()
 
 
@@ -589,8 +589,7 @@ def step_space(record: Mapping[str, Any], defn: Definition) -> Step:
             if x.get("status") != "monotone" or err is None:
                 # No observed order. A person may accept that only when the
                 # quantity barely moves across the levels -- within its own
-                # tolerance; beyond it, it does not converge (plan 3a review,
-                # finding 3).
+                # tolerance; beyond it, it does not converge.
                 moves = (
                     "an unknown amount"
                     if spread is None or not math.isfinite(spread)
@@ -855,7 +854,7 @@ def step_frame(
     except ValueError as exc:
         return Step("frame", "not_assessable", str(exc), {})
     # Judged: every stored field but those the dataset reports, each with its
-    # reason (plan 3a); a declared key the case does not store is noted, not
+    # reason; a declared key the case does not store is noted, not
     # silently accepted.
     declared = dict(p.frame_reported)
     judged = sorted(k for k in errors if k not in declared)
@@ -894,7 +893,7 @@ def step_frame(
     }
     if not any(k.startswith("node/") for k in judged):
         # The clock exists to resolve the motion: a frame step that judges no
-        # node field has judged nothing it is for (plan 3a review, finding 1).
+        # node field has judged nothing it is for.
         return Step(
             "frame",
             "not_assessable",
@@ -1076,7 +1075,7 @@ def step_budget(
     completed: Mapping[str, str | None] | None = None,
 ) -> Step:
     """What production still has to generate, against the free space and the
-    margin (plan 3a).
+    margin.
 
     The pilots give a rate, not a size: bytes per mesh node and wall time per
     element, each the median over the production-level pilots; the rate is
@@ -1133,7 +1132,7 @@ def step_budget(
     ]
     # A completed run counts only if it ran the deck the current definition
     # writes; a run of another definition's deck must be made again, and
-    # generate would find it locked (plan 3a review, finding 2).
+    # generate would find it locked.
     ran_decks = dict(completed or {})
     remaining: list[CaseSpec] = []
     for s in planned:
@@ -1573,7 +1572,7 @@ def preflight(
     exporter's own (tests: a fake solver script in place of both). ``rejudge``
     re-evaluates the steps on the runs already in the preflight folder, with
     no solver, when the current definition reproduces every deck byte for byte
-    and the units are unchanged (plan 3a); the stamp records the definition
+    and the units are unchanged; the stamp records the definition
     hashes the runs were generated under.
     """
     dataset_dir = Path(dataset_dir).resolve()

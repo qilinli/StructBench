@@ -2,7 +2,6 @@
 # the in-pipeline dt=1 specialist (max_dt=1, noise 0) — the nearest mainline
 # counterpart to the TC oracle probe (same dt=1 training mass, noise-free);
 # anchors readout 3's disambiguation ladder and the m=1 family endpoint.
-# Pre-registered in scratch/2026-09-08-flowmap-fleet-prereg.md (BINDING).
 
 [run]
 benchmark = "taylor_impact_2d"

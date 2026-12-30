@@ -290,7 +290,7 @@ def test_a_solver_states_whether_it_is_experimental():
     assert definition.experimental_notice(default_registry().require("abaqus")) is None
 
 
-# --- the preflight's probe fields (plan 2b) ---------------------------------
+# --- the preflight's probe fields ------------------------------------------
 
 _FIXED_CLOCK = "[fixed]\nE = 1000.0\nframe_interval = 1.0\nn_intervals = 20"
 _GAPS = 'accepted_gaps = ["solver_identity_complete"]'
@@ -392,7 +392,7 @@ def test_contact_force_global_drops_the_global_prefix(tmp_path):
     assert p.contact_force_global == "reaction_force_2_reference_node"
 
 
-# --- the dataset's declarations with their reasons (plan 3a) ----------------------
+# --- the dataset's declarations with their reasons -------------------------------
 
 
 def _pilot_with(tmp_path, extra, name="d"):

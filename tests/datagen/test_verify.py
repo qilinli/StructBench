@@ -1,4 +1,4 @@
-"""Tests for verify.py: evidence, measurement and verdicts for a sweep (Task 8)."""
+"""Tests for verify.py: evidence, measurement and verdicts for a sweep."""
 
 import importlib.util
 import json

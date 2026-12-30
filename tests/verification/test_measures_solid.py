@@ -1,4 +1,4 @@
-"""Constitutive and new rows on a meshed ``solid`` block (plan 2, Task 7).
+"""Constitutive and new rows on a meshed ``solid`` block.
 
 A synthetic 2D case in the shape the Abaqus adapter writes: one ``solid``
 block of two elements, one material of class ``elastic_plastic_isotropic``

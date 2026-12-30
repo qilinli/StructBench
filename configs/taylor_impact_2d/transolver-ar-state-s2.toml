@@ -1,6 +1,5 @@
 # Taylor 2D — state-helpfulness pair arm (b) OUTPUT-ONLY, seed 2.
-# Pre-registered in scratch/2026-09-04-state-pair-prereg.md (BINDING
-# readouts/branches); NOT a leaderboard row. Base recipe = the
+# NOT a leaderboard row. Base recipe = the
 # registered AR representative transolver-n02-vh-big verbatim; the only
 # changes are the ADR-0059 state target block and (arm c) aux_input.
 

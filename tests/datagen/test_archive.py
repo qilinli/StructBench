@@ -1,4 +1,4 @@
-"""Tests for archive.py: finished cases -> the data tree; ODB retention (Task 10).
+"""Tests for archive.py: finished cases -> the data tree; ODB retention.
 
 Temporary folders only. The data tree is never listed, only written at the
 paths the plan names.

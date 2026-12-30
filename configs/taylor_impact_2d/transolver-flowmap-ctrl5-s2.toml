@@ -1,8 +1,7 @@
 # taylor_impact_2d — ADR-0063 repair-fleet arm CTRL, seed 2:
 # the dt15 recipe with CANONICAL m=5 and NO repair — the selection-matched
 # baseline every repair arm reads against (dt15-100k selected at m=15; the
-# CTRL-vs-dt15 delta is reported FIRST). Pre-registered in
-# scratch/2026-09-10-anchor-contraction-fleet-prereg.md (BINDING).
+# CTRL-vs-dt15 delta is reported FIRST).
 
 [run]
 benchmark = "taylor_impact_2d"

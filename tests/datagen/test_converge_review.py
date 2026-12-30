@@ -1,4 +1,4 @@
-"""converge: what the plan 2a review found -- the declared production level across
+"""converge: the declared production level across
 roots, zero QoIs, level order from JSON, word labels, exit codes."""
 
 import json

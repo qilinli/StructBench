@@ -1,9 +1,8 @@
 """``ball_query`` / ``standardize_coords`` (ADR-0041 step 3; ADR-0045).
 
-Semantics pinned to NVIDIA PhysicsNeMo's torch-fallback ball query (see
-``scratch/2026-08-09-geoflare-grounding.md`` S10): nearest-first top-k,
-absolute coordinates, zero-padded rows past however many neighbours
-qualify within ``radius``.
+Semantics pinned to NVIDIA PhysicsNeMo's torch-fallback ball query:
+nearest-first top-k, absolute coordinates, zero-padded rows past however
+many neighbours qualify within ``radius``.
 """
 
 import torch

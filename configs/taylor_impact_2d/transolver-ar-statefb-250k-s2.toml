@@ -1,8 +1,7 @@
 # Taylor 2D — vm-route fleet arm 250K, seed 2:
 # training_steps = 250k — is the composed-vm gap budget-limited?
 # Base = transolver-ar-statefb-nhigh (stability-fleet winner, noise 0.15).
-# Pre-registered in scratch/2026-09-04-vm-route-fleet-prereg.md; NOT a
-# leaderboard row.
+# NOT a leaderboard row.
 
 [run]
 benchmark = "taylor_impact_2d"

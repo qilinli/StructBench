@@ -1,7 +1,6 @@
 # taylor_impact_2d — ADR-0063 repair-fleet arm KN-10, seed 1:
 # structured anchor-kinematic noise at 1.0x the measured error magnitudes
 # (pos 0.66 mm common-mode, vel 0.03 mm/frame differential). Canonical m=5.
-# Pre-registered in scratch/2026-09-10-anchor-contraction-fleet-prereg.md.
 
 [run]
 benchmark = "taylor_impact_2d"

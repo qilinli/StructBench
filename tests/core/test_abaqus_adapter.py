@@ -1,4 +1,4 @@
-"""Tests for the Abaqus adapter: abaqus-npz/1 -> canonical case (plan 2, Task 5).
+"""Tests for the Abaqus adapter: abaqus-npz/1 -> canonical case.
 
 The npz is synthetic, written in exactly the layout `odb_export.py` writes
 (docs/datagen/abaqus-conformance.md, "The abaqus-npz/1 intermediate"): one CAX4R element
@@ -292,7 +292,7 @@ def test_an_end_frame_equal_to_float32_storage_is_a_duplicate(tmp_path):
     )
 
 
-# --- the energy ledger (plan 2, Task 6) -------------------------------------
+# --- the energy ledger -----------------------------------------------------
 
 
 def _with(a, **terms):

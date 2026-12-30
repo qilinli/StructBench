@@ -114,7 +114,7 @@ class Pilot:
     settling_margin: float = 0.25
     contact_force_global: str | None = None
     #: Stored fields the frame step reports rather than judges, each with the
-    #: reason (plan 3a); empty means every stored field is judged.
+    #: reason; empty means every stored field is judged.
     frame_reported: Mapping[str, str] = field(default_factory=dict)
     #: Reviews a person accepts, "<step>.<name>" -> reason; they rescue a
     #: review, never a fail or a missing measurement.

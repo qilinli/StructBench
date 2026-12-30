@@ -1,8 +1,8 @@
 # taylor_impact_2d — ADR-0064 structured-heads-fleet arm AUXN: aux-noise re-dose at the MEASURED per-channel hand-off structure
-# (batch-std-relative units, scratch/stage3/handoff_dose_derivation.json); kinematic
+# (batch-std-relative units); kinematic
 # dose UNCHANGED. Adverse prior: uniform aux noise measured inert (FM-N0).
 # Base = PFKN recipe verbatim (ADR-0063 chains + kin noise 0.66/0.03, canonical m=5).
-# Seed 2. Pre-registered in scratch/2026-09-12-structured-heads-fleet-prereg.md (BINDING).
+# Seed 2.
 
 [run]
 benchmark = "taylor_impact_2d"

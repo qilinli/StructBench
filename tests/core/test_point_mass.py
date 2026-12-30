@@ -97,8 +97,6 @@ def test_the_drop_mass_example_writes_the_fixtures_deck():
 
 def test_the_reader_does_not_take_the_point_mass_for_the_parts_kind():
     facts = read_abaqus_input_facts(DECK, source_units="t-mm-s")
-    # The mass element stands after the continuum block in this deck: it used
-    # to decide the part's kind and to hide the formulation.
     assert [(p.discretisation, p.under_integrated) for p in facts.parts] == [
         ("solid", True)
     ]

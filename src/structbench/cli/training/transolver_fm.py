@@ -75,7 +75,7 @@ def _anchor_kinematic_noise(
     """ADR-0063 knob 2: structured Gaussian noise on the anchor position pair.
 
     The component structure is measurement-dictated (anchor-pair error
-    correlation 0.991, `scratch/stage3/anchor_subchannel.json`): a
+    correlation 0.991): a
     COMMON-MODE draw (``noise_pos``, mm) added to BOTH pair frames corrupts
     the anchor displacement while cancelling exactly in the FD velocity,
     and a DIFFERENTIAL draw (``noise_vel``, mm/frame) added to the ``t0-1``

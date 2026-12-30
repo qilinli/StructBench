@@ -1,8 +1,7 @@
 # taylor_impact_2d — ADR-0062 BUDGET fleet arm FM-500K, seed 2:
 # the flowmap-full recipe verbatim at 5x budget (500k steps = 2.25 epochs
 # of the 222,285-pair family; 100k saw 0.9). Coverage-return probe for the
-# broad model. Pre-registered in
-# scratch/2026-09-08-flowmap-budget-fleet-prereg.md (BINDING). val_every
+# broad model. val_every
 # raised to 10k to keep ~50 self-anchored validation rollouts.
 
 [run]

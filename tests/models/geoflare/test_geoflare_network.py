@@ -1,8 +1,7 @@
 """``GaleFlareAttention`` / ``GeoFlareBlock`` / ``GeoFlareNet`` (ADR-0041; ADR-0045).
 
 FLARE encode/decode + GALE cross-attention math pinned against the
-upstream ``GALE_FA`` reference (see
-``scratch/2026-08-09-geoflare-grounding.md`` SS3-SS4, SS10).
+upstream ``GALE_FA`` reference.
 
 No segment-leak pin lives in the ``GaleFlareAttention``-only tests below:
 unlike ``PhysicsAttentionIrregularMesh``, ``GaleFlareAttention`` takes no

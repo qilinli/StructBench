@@ -464,8 +464,8 @@ def _lr_at(step: int, train_cfg: TrainConfig) -> float:
 def _lr_at_cosine(step: int, train_cfg: TrainConfig) -> float:
     """Cosine anneal lr_init → LR_SCHEDULE_FLOOR over training_steps (ADR-0044).
 
-    Steps-port of the Transolver reference's per-epoch CosineAnnealingLR
-    (grounding §4.1); the exponential `_lr_at` stays the CGN/MGN schedule.
+    Steps-port of the Transolver reference's per-epoch CosineAnnealingLR.
+    The exponential `_lr_at` stays the CGN/MGN schedule.
     """
     frac = min(step / max(1, train_cfg.training_steps), 1.0)
     span = train_cfg.lr_init - LR_SCHEDULE_FLOOR

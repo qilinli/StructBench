@@ -1,4 +1,4 @@
-"""converge: a probe split may anchor groups that have no production run (plan 2b)."""
+"""converge: a probe split may anchor groups that have no production run."""
 
 import pytest
 from _datagen_fixtures import write_definition

@@ -19,8 +19,7 @@ script that imports the installed package. DeformingPlate is refused: its
 source states no data licence, so StructBench points to the DeepMind bucket
 rather than rehosting (ADR-0042).
 
-Usage — build, then publish with the ``hf`` CLI (huggingface_hub >= 1.0;
-the maintainer's dated, machine-specific runbooks live in ``scratch/``)::
+Usage — build, then publish with the ``hf`` CLI (huggingface_hub >= 1.0)::
 
     python tools/build_hf_bundle.py --benchmark taylor_impact_2d \
         --data-root <...>/canonical/taylor_impact_2d \

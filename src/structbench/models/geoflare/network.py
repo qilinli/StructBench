@@ -11,8 +11,7 @@ those ``M`` tokens back out per point -- two standard attention calls,
 geometry context pathway (:class:`structbench.models.geoflare.context
 .MultiScaleContext`, Task 3), retained unchanged, mixed with the
 FLARE-encode/decode output via a single learnable scalar gate. Both halves
-and the mix are pinned to the upstream ``GALE_FA`` module (grounding
-``scratch/2026-08-09-geoflare-grounding.md`` SS3-SS4, SS10) -- see
+and the mix are pinned to the upstream ``GALE_FA`` module. See
 :class:`GaleFlareAttention` for the exact math.
 
 **Attention is MANUAL, not ``F.scaled_dot_product_attention``.** The house
@@ -40,11 +39,11 @@ concatenated points (a ball query would find "neighbours" across unrelated
 meshes), and it is expensive relative to a GALE_FA block (dominated by
 ``torch.cdist``/``topk`` ball queries, not by the ``O(NM)`` attention).
 Since the context must already be rebuilt per example, and it is reused
-UNCHANGED by every block in the stack (grounding SS4.5, "same context
-every layer"), the simplest correct shape is to loop segments ONCE around
-the entire ``preprocess -> blocks -> decoder`` pipeline, rather than
-threading segments through every individual attention call the way
-``TransolverNet`` does. At ``deforming_plate`` scale (``N`` ~1.3k nodes per
+UNCHANGED by every block in the stack, the simplest correct shape is to
+loop segments ONCE around the entire ``preprocess -> blocks -> decoder``
+pipeline, rather than threading segments through every individual
+attention call the way ``TransolverNet`` does. At ``deforming_plate``
+scale (``N`` ~1.3k nodes per
 example), the per-block attention cost this forgoes reusing is small next
 to the context-construction cost it cannot avoid paying per example
 regardless -- simplicity over reusing the inner-loop pattern for its own
@@ -71,11 +70,11 @@ from structbench.models.transolver.network import (
     timestep_embedding,
 )
 
-# Upstream ``GALE_FA``/``FLARE`` comment (grounding SS4.1 c4, quoted
-# verbatim in spirit): "recommended by the FLARE authors to use scale=1 if
-# dim_head<=8 else dim_head**-0.5 but we use 1.0 because the recommended
-# scaling is not tested yet." StructBench follows the reference's actual
-# behaviour (the flat 1.0), not its own commented-out recommendation --
+# Upstream ``GALE_FA``/``FLARE`` comment, quoted in spirit: "recommended
+# by the FLARE authors to use scale=1 if dim_head<=8 else dim_head**-0.5
+# but we use 1.0 because the recommended scaling is not tested yet."
+# StructBench follows the reference's actual behaviour (the flat 1.0),
+# not its own commented-out recommendation --
 # faithfully reproducing a known, flagged upstream deviation from the
 # FLARE paper's own guidance, applied at all three attention sites (FLARE
 # encode, FLARE decode, GALE cross-attention).
@@ -83,7 +82,7 @@ _SCALE = 1.0
 
 
 class GaleFlareAttention(nn.Module):
-    """GALE_FA, single-example (grounding SS4.1-SS4.2, SS10).
+    """GALE_FA, single-example.
 
     Three attention passes per call, all sharing the same ``(heads,
     dim_head)`` projection width and the same manual
@@ -148,8 +147,8 @@ class GaleFlareAttention(nn.Module):
         inner_dim = heads * dim_head
 
         # Plain torch.randn, std ~1.0 -- NOT trunc_normal_/orthogonal_, and
-        # never re-initialized by any global pass (grounding SS4.3 c22: no
-        # explicit weight init upstream). GeoFlareNet must not add one.
+        # never re-initialized by any global pass. There is no explicit
+        # weight init upstream. GeoFlareNet must not add one.
         self.q_global = nn.Parameter(torch.randn(heads, slice_num, dim_head))
         self.in_project_x = nn.Linear(dim, inner_dim)
         self.self_k = nn.Linear(dim_head, dim_head)
@@ -226,7 +225,7 @@ class GaleFlareAttention(nn.Module):
 
 
 class GeoFlareBlock(nn.Module):
-    """One pre-LN GALE_FA block: attention + FFN, both residual (grounding SS4.4).
+    """One pre-LN GALE_FA block: attention + FFN, both residual.
 
     ``fx = attn(ln_1(fx), context) + fx``; ``fx = ffn(fx) + fx``, where
     ``ffn`` is its OWN ``LayerNorm -> Linear -> GELU -> Linear`` stack
@@ -248,8 +247,7 @@ class GeoFlareBlock(nn.Module):
     dim_head:
         Per-head channel width for THIS block's attention -- computed by
         the caller as ``hidden_dim // heads``, independent of the context
-        pathway's own ``dim_head_ctx`` (grounding SS10: "TWO different
-        dim_heads").
+        pathway's own ``dim_head_ctx``.
     context_dim:
         Last-dim width of the geometry context tensor consumed by
         cross-attention.
@@ -335,8 +333,7 @@ class GeoFlareNet(nn.Module):
         pathway and every block.
     slice_num:
         Number of FLARE global queries / context slice tokens (dual
-        purpose, per the upstream reference -- grounding SS4.3 c17,
-        c19).
+        purpose, per the upstream reference).
     mlp_ratio:
         FFN hidden-width multiplier inside each block.
     dropout:
@@ -407,7 +404,7 @@ class GeoFlareNet(nn.Module):
         # The BLOCK's own dim_head -- deliberately NOT
         # self.context_builder.dim_head_ctx (n_hidden // n_heads); the two
         # are numerically different at every non-degenerate config
-        # (grounding SS10: 40 vs 32 at defaults).
+        # (40 vs 32 at defaults).
         dim_head_block = effective // n_heads
         self.blocks = nn.ModuleList(
             [
@@ -431,7 +428,7 @@ class GeoFlareNet(nn.Module):
         # uses plain PyTorch defaults everywhere, including q_global's
         # torch.randn (std ~1.0) -- an .apply(trunc_normal_(std=0.02)) pass
         # would rescale q_global by ~50x, a large unintended change to the
-        # learned global queries (grounding SS9 gap 5, ADR-0045).
+        # learned global queries (ADR-0045).
 
     def forward(
         self,

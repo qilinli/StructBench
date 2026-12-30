@@ -308,7 +308,7 @@ def abaqus_export_to_case(
     (etype,) = types
 
     # Nodes: those with field output, which leaves out a rigid body's
-    # reference node (decision 2).
+    # reference node.
     field_nodes = a[f"field/{step}/U/{inst}/node_labels"]
     mesh_nodes, xyz = a[f"mesh/{inst}/node_labels"], a[f"mesh/{inst}/node_coords"]
     # Raises unless every field node is meshed.

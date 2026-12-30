@@ -1,8 +1,7 @@
 """``ContextTokenizer`` / ``GeometricFeatureProcessor`` / ``MultiScaleContext``.
 
 Semantics pinned to NVIDIA PhysicsNeMo's ``ContextProjector`` /
-``MultiScaleFeatureExtractor`` / ``build_context`` (see
-``scratch/2026-08-09-geoflare-grounding.md`` S10): clamped temperature
+``MultiScaleFeatureExtractor`` / ``build_context``: clamped temperature
 ``[0.5, 5]``, slice-norm eps ``1e-2``, code-faithful part order
 ``[scale_1, scale_2, geometry]``.
 """

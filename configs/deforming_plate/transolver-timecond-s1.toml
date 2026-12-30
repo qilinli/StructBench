@@ -35,7 +35,7 @@ dropout = 0.0
 node_type_size = 9
 noise_std = 0.0          # inert under time-conditioning (no rollout; ADR-0054)
 normalizer_warmup_steps = 1000
-weight_decay = 1e-5      # AdamW, thuml reference (grounding §4.1)
+weight_decay = 1e-5      # AdamW, thuml reference
 max_grad_norm = 0.1      # global-norm clip, thuml reference
 
 history_frames = 0              # REQUIRED 0 for time-conditioning (ADR-0054/0053)

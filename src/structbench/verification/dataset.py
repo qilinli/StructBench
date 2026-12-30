@@ -3,8 +3,7 @@
 What a benchmark's spec or a dataset's ``[declaration]`` says, applied to every
 case file, with each case's solver input read by the reader for *its* solver.
 This is the dataset-level entry the ``datacheck`` CLI and ``structbench-datagen
-verify`` share; it lived in ``cli/datacheck.py`` until ADR-0071's part two
-moved it here so that ``datagen`` need not import ``cli``.
+verify`` share, so ``datagen`` need not import ``cli``.
 """
 
 from __future__ import annotations

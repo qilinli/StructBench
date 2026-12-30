@@ -1,4 +1,4 @@
-"""`datacheck measure --declaration`: an unregistered sweep (plan 2, Task 8).
+"""`datacheck measure --declaration`: an unregistered sweep.
 
 A private sweep has no registry entry until its paper is out, so it declares
 what a benchmark card would in its own ``sweep.toml``.

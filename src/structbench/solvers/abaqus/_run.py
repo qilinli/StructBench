@@ -15,10 +15,10 @@ So the reader takes three optional texts. It reads only whitelisted patterns
 and returns numbers, enum values and version tokens — never text from the
 files (ADR-0066 clause 3).
 
-Everything here was derived from observed output, not from the Keywords
-Reference. Where a pattern is not recognised the reader records a token in
-``unparsable`` and leaves the field ``None``; it never guesses, because a
-guess about a run is what ADR-0068 exists to prevent.
+Everything here was derived from observed output. Where a pattern is not
+recognised the reader records a token in ``unparsable`` and leaves the field
+``None``; it never guesses, because a guess about a run is what ADR-0068
+exists to prevent.
 """
 
 from __future__ import annotations
@@ -78,11 +78,9 @@ _INCREMENT = re.compile(r"^\s+(\d+)\s+(\d+)\s+\d+\s+\d+\s+\d+\s+\d+\s", re.MULTI
 #: because a marker count cannot separate the severities the solver does.
 _ERROR_MARK = re.compile(r"^\s*\*{3}ERROR\b", re.MULTILINE)
 _WARNING_MARK = re.compile(r"^\s*\*{3}WARNING\b", re.MULTILINE)
-#: The message file's ANALYSIS SUMMARY states the run's own totals, and it is
-#: the authoritative source: the printed output carries no such summary at all
-#: (``grep MESSAGES Cantilever.dat`` finds nothing), so reading only the
-#: printed file let a run with analysis errors report zero and PASS a ratified
-#: must-be-zero requirement.
+#: The message file's ANALYSIS SUMMARY states the run's own totals. The printed
+#: output carries no such summary, so reading only the printed file let a run
+#: with analysis errors report zero and PASS a must-be-zero requirement.
 _MSG_ERRORS = re.compile(r"^\s*(\d+)\s+ERROR MESSAGES\b", re.MULTILINE)
 _MSG_WARNINGS = re.compile(r"^\s*(\d+)\s+WARNING MESSAGES\b", re.MULTILINE)
 
@@ -255,11 +253,9 @@ def read_abaqus_run_evidence(
 
 # --- the solver input -------------------------------------------------------
 
-#: Element-code prefixes this reader will classify. Abaqus has hundreds of
-#: element types and their naming lives in the Keywords Reference, which has
-#: not been sourced (ADR-0068 clause 8). Only codes a real deck was observed
-#: to use are mapped; anything else is refused by name rather than guessed
-#: from its letters.
+#: Element-code prefixes this reader will classify. Only codes a real deck
+#: was observed to use are mapped; anything else is refused by name rather
+#: than guessed from its letters.
 _ELEMENT_KINDS: dict[str, str] = {"C3D": "solid", "CAX": "solid", "CPE": "solid"}
 #: Codes whose reduced integration is established: one integration point per
 #: element, non-zero ALLAE (2026-09-24 conformance run). Any other code reads

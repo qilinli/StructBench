@@ -1,7 +1,6 @@
 # Taylor 2D — ADR-0061 stability fleet arm NLOW, seed 2:
 # N-low: state-input noise 0.05 (batch-std-relative).
-# Pre-registered (AMENDED 17-run design) in
-# scratch/2026-09-04-stability-fleet-prereg.md; NOT a leaderboard row.
+# NOT a leaderboard row.
 # Base = transolver-ar-statefb verbatim; only the ADR-0061 knobs change.
 
 [run]

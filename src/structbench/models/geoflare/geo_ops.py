@@ -21,8 +21,7 @@ documented upstream as returning neighbours in an ARBITRARY order
 (hash-grid traversal with an early break; upstream explicitly disclaims
 relying on the exact order) -- StructBench pins the deterministic torch
 fallback's nearest-first order as its own declared semantics, not the
-Warp backend's. See ``scratch/2026-08-09-geoflare-grounding.md`` S10 for
-the verified citation trail.
+Warp backend's.
 """
 
 from __future__ import annotations

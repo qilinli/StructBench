@@ -13,10 +13,8 @@ def test_the_conformance_documents_live_under_docs_and_nothing_names_the_old_fil
     assert not (
         ROOT / "tools" / "ingest" / "lsdyna" / "STANDARD_INPUT_BLOCK.md"
     ).is_file()
-    # Both blocks moved (Abaqus 2026-09-27, LS-DYNA 2026-09-29), so neither code
-    # nor a living document may name the old file. ADRs keep a "(moved ...; was
-    # ...)" note as records, and historical plans under docs/plans keep their
-    # text; neither is scanned.
+    # Living documents and code must not name the old file. ADRs and
+    # historical plans keep their records and are not scanned.
     files = [
         *ROOT.glob("src/**/*.py"),
         *ROOT.glob("tests/**/*.py"),

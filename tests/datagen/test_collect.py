@@ -1,4 +1,4 @@
-"""Tests for collect_run_evidence.py: a sweep's run records -> one JSON (Task 6).
+"""Tests for collect: a sweep's run records -> one JSON.
 
 Invented text only. The printed file carries an invented licence line; the
 record written must not.

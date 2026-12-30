@@ -1,7 +1,6 @@
 # taylor_impact_2d — Stage-3 state fleet arm DEV, seed 2:
 # V1 deviator head (C1): vm COMPUTED from the 3-component deviator.
-# Pre-registered in scratch/2026-09-03-stage3-fleet-prereg.md (binding
-# diagnostics/branches); NOT a leaderboard row (different target block).
+# NOT a leaderboard row (different target block).
 # Base recipe = the registered TC row (transolver-timecond-iv) verbatim;
 # the ONLY change is the aux target block below (ADR-0059 train.aux_fields).
 # The faithful thuml structural (Plasticity) template: history-free,

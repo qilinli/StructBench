@@ -60,7 +60,7 @@ def test_temperature_learnable_init() -> None:
 
 def test_reference_parameter_count() -> None:
     # Pins the reference architecture (L=8, C=128, H=8, M=64, ratio=1,
-    # node_in=18, out=4) against the structural formula from grounding §2-§3.
+    # node_in=18, out=4) against the structural formula.
     net = TransolverNet(node_in=18, out_size=4)
     n = sum(p.numel() for p in net.parameters())
     c, h, dh, m, node_in, out = 128, 8, 16, 64, 18, 4

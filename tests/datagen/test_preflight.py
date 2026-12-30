@@ -1,4 +1,4 @@
-"""The preflight (plan 2b): its case set, its steps on records, the stamp, the report."""  # noqa: E501
+"""The preflight: its case set, its steps on records, the stamp, the report."""
 
 import hashlib
 import importlib.util
@@ -731,7 +731,7 @@ def test_judge_sweep_returns_the_report_that_validate_sweep_prints(tmp_path):
     assert verify.validate_sweep(sweep, dataset, ABAQUS) == 1
 
 
-# --- the review's findings (plan 2b fix pass) ----------------------------------
+# --- the review's findings -----------------------------------------------------
 
 
 def _closed_arrays():
@@ -834,7 +834,7 @@ def test_the_stamp_carries_no_absolute_path(tmp_path):
     assert str(tmp_path) not in step.summary and "broken.npz" in step.summary
 
 
-# --- accepted reviews (plan 3a, Task 3) -------------------------------------------
+# --- accepted reviews -------------------------------------------------------------
 
 
 def test_step_space_names_its_reviews(tmp_path):
@@ -926,7 +926,7 @@ def test_the_stamp_lists_accepted_unaccepted_and_unused_reviews(tmp_path):
     assert preflight.passed(again, stamp["accepted_reviews"]) is stamp["passed"]
 
 
-# --- the plan 3a review's findings -------------------------------------------------
+# --- the review's findings ---------------------------------------------------------
 
 
 def test_the_frame_step_needs_a_judged_node_field(tmp_path):

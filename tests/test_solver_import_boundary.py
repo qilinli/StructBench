@@ -24,7 +24,6 @@ _COMPOSITION_ROOTS = {"cli/datacheck.py", "datagen/_wiring.py"}
 _PROBLEM = re.compile(r"datagen/examples/[^/]+/problem\.py")
 _DECK = re.compile(r"structbench\.solvers\.[a-z0-9]+\.deck")
 _NEVER_IN_SOLVERS = {"torch", "torch_geometric", "scipy"}
-#: Where the parsers were before ``solvers/`` (ADR-0082).
 _OLD_PARSERS = {
     f"structbench.core.io.{name}"
     for name in ("abaqus", "abaqus_run", "lsdyna", "lsdyna_run")

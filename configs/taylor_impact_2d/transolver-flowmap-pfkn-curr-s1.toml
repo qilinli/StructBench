@@ -2,8 +2,7 @@
 # GraphCast-style GENERATION curriculum on the winner: chains deepen
 # 1 -> 4 detached re-anchor generations in equal 50k phases (ADR-0063
 # amendment). Target regime = m=1 (144 hand-offs; the one regime the
-# one-generation chain can't rehearse). ~24h wall. Pre-registered in
-# scratch/2026-09-10-pfkn-followup-fleet-prereg.md (BINDING).
+# one-generation chain can't rehearse). ~24h wall.
 
 [run]
 benchmark = "taylor_impact_2d"

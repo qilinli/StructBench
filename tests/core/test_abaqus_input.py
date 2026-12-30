@@ -245,7 +245,7 @@ def test_a_node_lookahead_that_lands_on_a_keyword_is_not_read_as_coordinates() -
     assert "include" in facts.unparsable  # `input=` hides content, like *Include
 
 
-# --- 2D decks as the Abaqus pipeline writes them (plan 2, Task 4) -----------
+# --- 2D decks as the Abaqus pipeline writes them ---------------------------
 
 _FLAT_2D = """*HEADING
 toy

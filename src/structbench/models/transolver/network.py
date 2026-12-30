@@ -16,9 +16,7 @@ deslice) and the pre-LN block of Eq (6); every code-only detail (learnable
 per-head slice temperature, orthogonal-then-overwritten init, ``mlp_ratio=1``
 no-expansion FFN, the unconditional placeholder vector, and the
 ``fx_mid``-vs-``x_mid`` aggregation subtlety) is faithful to the released
-irregular-mesh variant, not just the paper. See
-``scratch/2026-08-08-transolver-grounding.md`` SS2-SS3 for the verified
-citation trail.
+irregular-mesh variant, not just the paper.
 
 The one piece of novel engineering here (not present upstream, where the
 irregular-mesh variant only ever ran at batch=1) is ragged-``N`` batching:
@@ -225,7 +223,7 @@ class PhysicsAttentionIrregularMesh(nn.Module):
         self.in_project_slice = nn.Linear(dim_head, slice_num)
         # "Principled initialization" per the paper; overwritten by
         # TransolverNet's later global trunc_normal_ pass — kept anyway to
-        # faithfully reproduce the released ordering (grounding SS3.3).
+        # faithfully reproduce the released ordering.
         nn.init.orthogonal_(self.in_project_slice.weight)
         self.to_q = nn.Linear(dim_head, dim_head, bias=False)
         self.to_k = nn.Linear(dim_head, dim_head, bias=False)
@@ -422,7 +420,7 @@ def _init_weights(module: nn.Module) -> None:
     LAST (after all submodules, including ``in_project_slice``'s
     ``orthogonal_`` init, already exist) so it overwrites that orthogonal
     init — a released-code ordering quirk, reproduced faithfully rather than
-    "corrected" (grounding SS3.3, ADR-0044).
+    "corrected" (ADR-0044).
 
     Parameters
     ----------

@@ -1,8 +1,7 @@
 # taylor_impact_2d — ADR-0063 follow-up arm PFKN-700K, seed 2:
 # the break-even winner (PFKN) budget-scaled 7x — the repair fleet's
 # branch-2 routing (gap closure flat in m => budget, not chain depth).
-# 42h wall (2.8x chain cost), inside the 2-day ceiling. Pre-registered in
-# scratch/2026-09-10-pfkn-followup-fleet-prereg.md (BINDING).
+# 42h wall (2.8x chain cost), inside the 2-day ceiling.
 
 [run]
 benchmark = "taylor_impact_2d"

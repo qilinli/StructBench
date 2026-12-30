@@ -207,7 +207,7 @@ def test_missing_anchors_have_no_home_yet() -> None:
 
 
 def test_a_missing_declaration_blocks_the_row() -> None:
-    # The yield rows fall back to the input's table (plan 2, Decision 4);
+    # The yield rows fall back to the input's table;
     # the coverage row still needs the declared one.
     row = gate(
         get_quantity("yield_table_covers_range"),

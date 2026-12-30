@@ -1,8 +1,7 @@
 # taylor_impact_2d — ADR-0063 repair-fleet arm PF, seed 1:
 # anchor-pushforward chains (knob 1): two-hop (t0, t1, t2) samples; step A
 # teacher-forced, re-anchor on DETACHED predictions (house clamps), step B
-# contraction loss. ~3x step cost. Canonical m=5. Pre-registered in
-# scratch/2026-09-10-anchor-contraction-fleet-prereg.md (BINDING).
+# contraction loss. ~3x step cost. Canonical m=5.
 
 [run]
 benchmark = "taylor_impact_2d"

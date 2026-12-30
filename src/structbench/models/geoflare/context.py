@@ -9,8 +9,7 @@ callers loop segments the same way ``TransolverNet`` does for
 - :class:`ContextTokenizer` -- PhysicsNeMo's ``ContextProjector``: the
   classic Transolver-style slice tokenizer (project, slice-softmax,
   weighted aggregation) reused purely as a TOKENIZER here, with no
-  self-attention among the resulting tokens (grounding
-  ``scratch/2026-08-09-geoflare-grounding.md`` SS4.6/S10) -- contrast
+  self-attention among the resulting tokens. Contrast
   ``models/transolver/network.py``'s ``PhysicsAttentionIrregularMesh``,
   which attends among its slice tokens. Deliberately differs from that
   sibling port in two numeric details -- per-family fidelity to each
@@ -47,7 +46,7 @@ from structbench.models.geoflare.geo_ops import ball_query, standardize_coords
 
 
 class ContextTokenizer(nn.Module):
-    """PhysicsNeMo's ``ContextProjector``, single-example (grounding S10).
+    """PhysicsNeMo's ``ContextProjector``, single-example.
 
     Projects ``N`` points into ``slice_num`` tokens per head via a learned
     soft assignment, with no attention among the resulting tokens -- used
@@ -67,7 +66,7 @@ class ContextTokenizer(nn.Module):
     dropout:
         Accepted for constructor-signature parity with the upstream
         reference; unused here -- a pure tokenizer has no
-        attention/dropout site (grounding SS4.6: "no attention inside").
+        attention/dropout site.
     """
 
     def __init__(
@@ -86,7 +85,7 @@ class ContextTokenizer(nn.Module):
         self.in_project_fx = nn.Linear(dim, inner_dim)
         # NO orthogonal init (contrast PhysicsAttentionIrregularMesh's
         # in_project_slice) -- PhysicsNeMo's ContextProjector does not
-        # orthogonal-init this layer (grounding S4.3 c22).
+        # orthogonal-init this layer.
         self.in_project_slice = nn.Linear(dim_head, slice_num)
         # (H, 1, 1): broadcasts against the head-first (H, N, S) logits
         # computed in forward(). Upstream's own layout is batch-first
@@ -117,9 +116,9 @@ class ContextTokenizer(nn.Module):
         temperature = torch.clamp(self.temperature, 0.5, 5.0)  # CLAMPED
         w = torch.softmax(logits / temperature, dim=-1)  # (H, N, S)
         norm = w.sum(dim=1) + 1e-2  # (H, S); eps 1e-2
-        # Equivalent to the reference's matmul-with-permutes aggregation
-        # (grounding SS8/C8) -- documented as einsum-equivalent, never as a
-        # byte-level port of that matmul call.
+        # Equivalent to the reference's matmul-with-permutes aggregation.
+        # Documented as einsum-equivalent, never as a byte-level port of
+        # that matmul call.
         token = torch.einsum("hns,hnd->hsd", w, fx_mid) / norm.unsqueeze(-1)
         return token
 
@@ -184,7 +183,7 @@ class GeometricFeatureProcessor(nn.Module):
 
 
 class MultiScaleContext(nn.Module):
-    """Full per-example GALE context assembly (grounding S10).
+    """Full per-example GALE context assembly.
 
     Produces a ``[scale_1, scale_2, geometry]`` context tensor (part order
     is CODE-faithful, see module docstring) plus a ``[scale_1_local,

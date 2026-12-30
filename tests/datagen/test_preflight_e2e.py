@@ -1,4 +1,4 @@
-"""The preflight end to end against the fake solver (plan 2b, Task 7)."""
+"""The preflight end to end against the fake solver."""
 
 import json
 import os
@@ -67,7 +67,7 @@ def _records(pre: Path) -> dict[str, bytes]:
 def test_rejudge_after_a_tolerance_change_runs_nothing_and_records_both_hashes(
     tmp_path,
 ):
-    """Plan 3a, Task 5: the same evidence, judged under the current definition."""
+    """The same evidence, judged under the current definition."""
     ds, work = _dataset(tmp_path), tmp_path / "work"
     assert _preflight(ds, work) == 0
     pre = work / "e2e" / "preflight"

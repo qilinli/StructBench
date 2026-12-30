@@ -1,4 +1,4 @@
-"""follow (plan 2b): export and convert finished cases while a run proceeds."""
+"""follow: export and convert finished cases while a run proceeds."""
 
 import json
 import sys

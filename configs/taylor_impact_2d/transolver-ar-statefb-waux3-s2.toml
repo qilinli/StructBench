@@ -1,8 +1,7 @@
 # Taylor 2D — vm-route fleet arm WAUX3, seed 2:
 # w_aux = 3.0 — shift loss weight toward the state block (composed-vm tuning).
 # Base = transolver-ar-statefb-nhigh (stability-fleet winner, noise 0.15).
-# Pre-registered in scratch/2026-09-04-vm-route-fleet-prereg.md; NOT a
-# leaderboard row.
+# NOT a leaderboard row.
 
 [run]
 benchmark = "taylor_impact_2d"

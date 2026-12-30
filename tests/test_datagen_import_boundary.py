@@ -1,5 +1,5 @@
 """``structbench.datagen`` imports ``core``, ``datasets``, ``verification`` and
-``validation`` only (ADR-0071, plan 2a) -- never ``cli``, ``benchmarks``, ``eval``
+``validation`` only (ADR-0071) -- never ``cli``, ``benchmarks``, ``eval``
 or ``models``. The resolver is the verification boundary test's, so relative
 imports count.
 

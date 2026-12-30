@@ -1,7 +1,6 @@
 # taylor_impact_2d — ADR-0062 flow-map fleet arm FM-DT15, seed 2:
 # FM-FULL with flow_map_max_dt = 15 — the matched-dt specialization check
 # (prereg branch 3); eval m in (1,5,15) only, canonical m=15.
-# Pre-registered in scratch/2026-09-08-flowmap-fleet-prereg.md (BINDING).
 
 [run]
 benchmark = "taylor_impact_2d"

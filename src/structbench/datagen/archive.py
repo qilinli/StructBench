@@ -74,10 +74,9 @@ class Copy:
 def inputs_only(case: Case, seed_frames: int) -> Case:
     """The case with its response cut to the first ``seed_frames`` frames.
 
-    What a withheld split publishes (ADR-0074 clause 1; open-evaluation plan
-    §6): the specimen, the scenario, the solver input and the seed a model
-    observes, and none of the frames it is scored on. A stub case (no
-    response) is returned as is.
+    What a withheld split publishes (ADR-0074 clause 1): the specimen, the
+    scenario, the solver input and the seed a model observes, and none of the
+    frames it is scored on. A stub case (no response) is returned as is.
     """
     if case.response is None:
         return case

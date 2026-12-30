@@ -1,8 +1,7 @@
 # taylor_impact_2d — ADR-0063 repair-fleet arm PFKN, seed 1:
 # the joint arm — pushforward chains + the 1.0x structured noise on the
 # step-A (GT) anchor; the step-B self-anchor stays raw (ADR-0063
-# composition). Canonical m=5. Pre-registered in
-# scratch/2026-09-10-anchor-contraction-fleet-prereg.md (BINDING).
+# composition). Canonical m=5.
 
 [run]
 benchmark = "taylor_impact_2d"

@@ -2,8 +2,7 @@
 # the flowmap-dt15 recipe at COVERAGE-MATCHED budget: 1.4M steps = 66
 # epochs of the 43,470-pair dt<=15 family — the same per-task coverage at
 # which FM-DT1 reached the probe ceiling. The steep-region test at
-# deployable m. Pre-registered in
-# scratch/2026-09-08-flowmap-budget-fleet-prereg.md (BINDING).
+# deployable m.
 
 [run]
 benchmark = "taylor_impact_2d"
