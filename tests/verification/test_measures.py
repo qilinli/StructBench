@@ -702,7 +702,7 @@ def test_an_input_that_hides_what_it_asks_for_is_the_inputs_gap() -> None:
     assert row.absence.missing == {EvidenceItem.E1}
 
 
-@pytest.mark.parametrize("solver", ["lsdyna", "abaqus", "other", None])
+@pytest.mark.parametrize("solver", ["lsdyna", "abaqus", "opencourant", None])
 def test_the_row_does_not_depend_on_the_solvers_name(solver: str | None) -> None:
     facts = _facts(solver=solver)
     row = _get(_run(facts=facts), "input_requests_required_evidence")

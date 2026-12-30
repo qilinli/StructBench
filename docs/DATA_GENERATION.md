@@ -20,12 +20,13 @@ before a licence or a cluster is involved.
 
     pip install -e ".[datagen]"      # from a checkout; adds scipy
 
-The solver is not a dependency. Today the one solver the stages drive is
-Abaqus/Explicit (ADR-0068), found on the path or named with `--solver-exe`
-(`--abaqus` is the older name of that option, for Abaqus alone); only
-`preflight`, `run`, `export` and `follow` need it. The definition names the
-solver, and each sweep records it, so no stage asks for it. `--solver ID` says
-it for a sweep whose records do not.
+The solver is not a dependency. The stages drive Abaqus/Explicit (ADR-0068)
+and, as an experimental solver (ADR-0079), OpenCourant. Each is found on the
+path or named with `--solver-exe` (`--abaqus` is the older name of that
+option, for Abaqus alone); only `preflight`, `run`, `export` and `follow`
+need it. OpenCourant has no export step: `convert` reads its files directly.
+The definition names the solver, and each sweep records it, so no stage asks
+for it. `--solver ID` says it for a sweep whose records do not.
 
 ## The definition
 

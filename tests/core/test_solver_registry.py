@@ -33,12 +33,14 @@ class _Runner:
 
 ABAQUS = Solver("abaqus", "Abaqus", status="admitted", input_reader=_Reader())
 LSDYNA = Solver("lsdyna", "LS-DYNA", status="admitted", deck_extension=".k")
-DUMMY = Solver("dummy", "Dummy", aliases=("dum", "Dummy Solver"))
+OPENCOURANT = Solver(
+    "opencourant", "OpenCourant", aliases=("openradioss", "OpenRadioss Solver")
+)
 
 
 @pytest.fixture
 def registry() -> SolverRegistry:
-    return SolverRegistry([LSDYNA, DUMMY, ABAQUS])
+    return SolverRegistry([LSDYNA, OPENCOURANT, ABAQUS])
 
 
 @pytest.mark.parametrize(
@@ -90,12 +92,12 @@ def test_the_runner_names_the_deck_when_there_is_one() -> None:
 def test_datagen_needs_a_runner_evidence_a_converter_and_an_archiver() -> None:
     slots = ("runner", "evidence_reader", "converter", "archiver")
     full = dataclasses.replace(
-        DUMMY, **{slot: cast(Any, object()) for slot in slots}
+        OPENCOURANT, **{slot: cast(Any, object()) for slot in slots}
     )
     assert full.supports_datagen
     for slot in slots:
         assert not dataclasses.replace(full, **{slot: None}).supports_datagen
-    assert SolverRegistry([ABAQUS, full]).datagen_names() == ("dummy",)
+    assert SolverRegistry([ABAQUS, full]).datagen_names() == ("opencourant",)
 
 
 def test_get_accepts_names_and_aliases_and_get_exact_only_the_id(
@@ -103,12 +105,12 @@ def test_get_accepts_names_and_aliases_and_get_exact_only_the_id(
 ) -> None:
     for name in ("lsdyna", "LS-DYNA", "ls dyna"):
         assert registry.get(name) is LSDYNA
-    for name in ("dum", "DUM", "Dummy Solver", "Dummy"):
-        assert registry.get(name) is DUMMY
+    for name in ("openradioss", "OpenRadioss", "OpenRadioss Solver", "OpenCourant"):
+        assert registry.get(name) is OPENCOURANT
         assert name in registry
-    assert registry.get_exact("dummy") is DUMMY
-    assert registry.get_exact("dum") is None
-    assert registry.get_exact("Dummy") is None
+    assert registry.get_exact("opencourant") is OPENCOURANT
+    assert registry.get_exact("openradioss") is None
+    assert registry.get_exact("OpenCourant") is None
 
 
 @pytest.mark.parametrize("name", ["COMSOL", "abaqus2", "", "--", None])
@@ -122,8 +124,8 @@ def test_an_unknown_solver_resolves_to_nothing(
 
 def test_require_names_what_is_registered(registry: SolverRegistry) -> None:
     assert registry.require("abaqus") is ABAQUS
-    with pytest.raises(KeyError, match="abaqus, dummy, lsdyna"):
-        registry.require("dum")
+    with pytest.raises(KeyError, match="abaqus, lsdyna, opencourant"):
+        registry.require("openradioss")
 
 
 def test_an_input_reader_resolves_only_for_a_solver_that_has_one(
@@ -135,22 +137,22 @@ def test_an_input_reader_resolves_only_for_a_solver_that_has_one(
 
 
 def test_solvers_are_listed_by_name_and_by_admission(registry: SolverRegistry) -> None:
-    assert registry.list_solvers() == (ABAQUS, DUMMY, LSDYNA)
+    assert registry.list_solvers() == (ABAQUS, LSDYNA, OPENCOURANT)
     assert tuple(registry) == registry.list_solvers()
     assert len(registry) == 3
-    assert registry.names() == ("abaqus", "dummy", "lsdyna")
+    assert registry.names() == ("abaqus", "lsdyna", "opencourant")
     assert registry.admitted_names() == ("abaqus", "lsdyna")
-    assert registry.experimental_names() == ("dummy",)
+    assert registry.experimental_names() == ("opencourant",)
 
 
 @pytest.mark.parametrize(
     "clash",
     [
         Solver("abaqus", "Abaqus again"),
-        Solver("dum", "DUM"),
-        Solver("extra", "Extra", aliases=("Abaqus",)),
-        Solver("extra", "Extra", aliases=("DUM",)),
-        Solver("extra", "LS-DYNA"),
+        Solver("openradioss", "OpenRadioss"),
+        Solver("other", "Other", aliases=("Abaqus",)),
+        Solver("other", "Other", aliases=("openradioss",)),
+        Solver("other", "LS-DYNA"),
     ],
     ids=["same id", "id is an alias", "alias is an id", "same alias", "display name"],
 )
@@ -166,16 +168,18 @@ def test_with_solver_leaves_the_original_registry_alone() -> None:
     one = empty.with_solver(ABAQUS)
     assert (len(empty), len(one)) == (0, 1)
 
-    admitted = dataclasses.replace(DUMMY, status="admitted")
-    before = one.with_solver(DUMMY)
+    admitted = dataclasses.replace(OPENCOURANT, status="admitted")
+    before = one.with_solver(OPENCOURANT)
     after = before.with_solver(admitted, replace=True)
-    assert before.get("dum") is DUMMY
-    assert after.get("dum") is admitted
+    assert before.get("openradioss") is OPENCOURANT
+    assert after.get("openradioss") is admitted
     assert after.names() == before.names()
 
 
 def test_a_launch_spec_is_hashable_and_a_probes_detail_is_read_only() -> None:
-    spec = LaunchSpec(("dum", "-i", "c1"), Path("c1"), env=(("OMP_NUM_THREADS", "1"),))
+    spec = LaunchSpec(
+        ("starter", "-i", "c1"), Path("c1"), env=(("OMP_NUM_THREADS", "1"),)
+    )
     assert spec in {spec}
 
     source = {"increments": 10}
