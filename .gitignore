@@ -10,7 +10,6 @@ runs/
 /models/
 
 # SLURM job stdout -> scratch/logs/ (under the already-ignored scratch/; not tracked).
-# The legacy root-level logs/ dir was removed 2026-08-17 (see CORRECTIONS).
 logs/
 
 # Python

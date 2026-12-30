@@ -1,16 +1,5 @@
-# wave_propagation_1d — GeoFLARE AUTOREGRESSIVE, seed 1 (2026-08-27 wave
-# multi-method fleet). The fluid-convention scheme (ADR-0045 adaptation, k=1
-# next-step + velocity history + injected noise) as the scheme-axis control for
-# the wave GeoFLARE time-conditioned pair: same architecture, same 50k budget,
-# autoregressive rollout at eval. Family knobs are the ADR-0045 references
-# (n_hidden 256 / 6 layers, GALE_FA backend; radii in standardized-coordinate
-# units, ADR-0045 gap 8), mirroring the taylor geoflare-n02-vh arm.
-# history_frames=5 appends the window's finite-difference velocities (CGN
-# random-walk window noise + GNS adjusted-next target, ADR-0049) and
-# noise_std=0.06 transfers the wave-validated CGN noise (blessed x1-s1 recipe)
-# — an untuned transfer, flagged as such (the 2026-08-21 wave Transolver-AR
-# control diverged under exactly this transfer; see the transolver-ar-n02
-# insurance arm). Not yet run.
+# noise_std=0.06: the 2026-08-21 wave Transolver-AR control diverged under
+# exactly this transfer.
 
 [run]
 benchmark = "wave_propagation_1d"

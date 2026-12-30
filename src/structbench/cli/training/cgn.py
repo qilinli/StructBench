@@ -268,7 +268,7 @@ def train(
     # declaration unless the config sets train.aux_fields (variant fleets).
     # This is the single point where the aux block enters the training/val
     # pipeline, so the loss, in-training validation, and normalization all
-    # follow it. Supersedes (and retires) the env-gated E-X swap screens.
+    # follow it.
     aux_field = train_cfg.aux_fields or spec.aux_field
     # Record the RESOLVED selection in config.json (ADR-0059) so evaluate()
     # and post-hoc tooling read the channels the run actually trained on,

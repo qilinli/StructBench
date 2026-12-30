@@ -189,12 +189,11 @@ assets/            # figures embedded in the docs + landing pages
 
 ## Roadmap
 
-<!-- Living todo list (the single planning home; ROADMAP.md is retired).
-     Conventions: done = [x] + strikethrough + (date); ad-hoc additions land
-     in Inbox and get triaged into a milestone; when a milestone ships, its
-     crossed-out block may be compressed to one line. Reasoning lives in
-     docs/decisions/, not here. Platform work only: the maintainer's research
-     plans stay outside the repository (ADR-0065). -->
+<!-- Living todo list. Conventions: done = [x] + strikethrough + (date);
+     ad-hoc additions land in Inbox and get triaged into a milestone; when a
+     milestone ships, its crossed-out block may be compressed to one line.
+     Reasoning lives in docs/decisions/, not here. Platform work only: the
+     maintainer's research plans stay outside the repository (ADR-0065). -->
 
 *Last revised: 2026-12-27.*
 
@@ -347,9 +346,6 @@ than one case scalar yet, so no registered number has moved.*
         maintainer's triage register names them).
 
 ### Inbox — untriaged, add freely
-
-<!-- Completed inbox items are removed at each release; their record lives in
-     git history and the ADRs they cite. -->
 
 - [ ] ADR-0075, the two-site state — owed: the AR scheme under the
       two-site decoder, and a chain deeper than two hops (the two-hop chain
