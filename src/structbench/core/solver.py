@@ -135,8 +135,8 @@ class RunEvidenceReader(Protocol):
     ``datagen/run.py``). When ``include_ledger=False``, skip heavy ledger files
     (e.g. ``.npz`` or multi-hundred-MB ``.dat``) and read only fast termination,
     identity, and diagnostic records. When ``archived=True``, tolerate
-    intentionally omitted/pruned heavy outputs (e.g. missing CalculiX ``.frd``
-    EOF sentinel on archived or pruned cases).
+    intentionally omitted/pruned heavy outputs (e.g. missing animation files
+    on archived or pruned cases).
     """
 
     def read_run_evidence(
@@ -190,9 +190,8 @@ class JobRunner(Protocol):
     def resolve_executable(self, executable: str) -> str | None:
         """Resolve native executable (``shutil.which``) or virtual specifier.
 
-        For CalculiX ``docker:<image>``, verifies the ``docker`` binary,
-        daemon reachability (``docker info``), and local image presence
-        (``docker image inspect``) before any worker thread spawns.
+        For a ``docker:<image>`` executable, verifies the ``docker`` binary
+        is present before any worker thread spawns.
         """
         ...
 
@@ -275,8 +274,8 @@ class CaseArchiver(Protocol):
 
         Default-refuses ``solver_status == "experimental"`` unless
         ``allow_experimental=True`` and requires cryptographic verification
-        (Abaqus ``.npz`` manifest ``odb_sha256``; CalculiX conversion receipt
-        matching every raw artifact SHA-256 and verified archived ``.h5``).
+        (Abaqus ``.npz`` manifest ``odb_sha256``; a direct-read conversion
+        receipt matching every raw artifact SHA-256 and the archived ``.h5``).
         """
         ...
 
