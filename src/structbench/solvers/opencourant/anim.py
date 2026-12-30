@@ -57,14 +57,14 @@ class _Reader:
     def hierarchy(self) -> None:
         (subsets,) = self.counts(1)
         for _ in range(subsets):
-            self.take(50 + 4)  # name and parent
-            for _ in range(4):  # child subsets, then 2D, 3D and 1D parts
+            self.take(50 + 4)
+            for _ in range(4):
                 (count,) = self.counts(1)
                 self.take(4 * count)
         materials, properties = self.counts(2)
         for count in (materials, properties):
-            self.take(50 * count)  # names
-            self.take(4 * count)  # ids
+            self.take(50 * count)
+            self.take(4 * count)
 
 
 def _connectivity(reader: _Reader, count: int, width: int, nodes: int) -> Ints:
@@ -88,7 +88,7 @@ def read_animation(path: Path) -> Animation:
     time = float(reader.floats(1)[0])
     if time < 0.0 or not math.isfinite(time):
         raise ValueError("Invalid animation time")
-    reader.take(3 * 81)  # titles
+    reader.take(3 * 81)
     mass, numbered, solids, lines, hierarchy, *extra = reader.counts(10)
     if (
         mass > 1
@@ -102,9 +102,9 @@ def read_animation(path: Path) -> Animation:
     reader.take(12 * skews)
     coords = reader.floats(3 * nodes).reshape(nodes, 3)
     face_nodes = _connectivity(reader, faces, 4, nodes)
-    reader.take(faces)  # face status
-    reader.take((4 + 50) * parts)  # last face and name per part
-    reader.take(6 * nodes)  # packed normals
+    reader.take(faces)
+    reader.take((4 + 50) * parts)
+    reader.take(6 * nodes)
     reader.field_names(nodal)
     reader.field_names(surface)
     reader.floats(nodes * nodal + faces * surface)
@@ -115,7 +115,7 @@ def read_animation(path: Path) -> Animation:
         reader.floats(faces + nodes)
     node_id = reader.ints(nodes)
     face_id = reader.ints(faces)
-    reader.take(12 * parts)  # subset, material and property ids
+    reader.take(12 * parts)
     if (node_id < 0).any():
         raise ValueError("Negative animation node id")
     real = node_id > 0
@@ -137,7 +137,6 @@ def read_animation(path: Path) -> Animation:
         raise ValueError("Invalid solid status")
     reader.take((4 + 50) * parts)
     element_scalars = reader.fields(scalars, elements, 1)
-    # The binary order is already xx, yy, zz, xy, yz, zx.
     element_tensors = reader.fields(tensors, elements, 6)
     if mass:
         reader.floats(elements)

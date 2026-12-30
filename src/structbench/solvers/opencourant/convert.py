@@ -42,19 +42,16 @@ _AXISYMMETRY_RTOL = 1e-4
 _GEOMETRY_RTOL = 1e-6
 #: Largest shear out of the ``(r, z)`` plane [Pa]. The same rod reaches 1.2e-3.
 _MAX_OUT_OF_PLANE_SHEAR = 2e5
-#: Tolerance on a frame's time against the deck's clock.
 _INTERVAL_RTOL = 1e-5
 #: Tolerance on the mass and the energy ``T01`` starts with, against the deck's mesh
 #: and the first frame. Single precision leaves 3.3e-8.
 _START_RTOL = 1e-5
 
-#: Animation vectors -> (canonical name, unit-factor key).
 _VECTORS = {
     "Displacement": ("displacement", "length"),
     "Velocity": ("velocity", "velocity"),
     "Acceleration": ("acceleration", "acceleration"),
 }
-#: Animation element fields -> (canonical name, unit-factor key).
 _SOLID = {
     "Stress": ("stress", "stress"),
     "Plastic Strain": ("effective_plastic_strain", "strain"),
@@ -65,8 +62,7 @@ class _Frame(NamedTuple):
     """One animation file on the ``(r, z)`` mesh, in the deck's units."""
 
     time: float
-    node: dict[str, Floats]  # each of _VECTORS it holds -> (n_nodes, 2)
-    #: Each of _SOLID it holds. Stress is (n_elem, 6): rr zz tt rz and two zeros.
+    node: dict[str, Floats]
     solid: dict[str, Floats]
 
 
@@ -116,7 +112,7 @@ def _read_frame(
     if len(cells) != len(frame.element_id) or not frame.alive.all():
         raise ValueError(f"{path.name} does not hold the deck's elements, all intact")
     corners = np.hstack([wedge.front[wedge.quads], wedge.back[wedge.quads]])
-    bricks = corners[:, [0, 1, 5, 4, 3, 2, 6, 7]]  # as the deck lists them
+    bricks = corners[:, [0, 1, 5, 4, 3, 2, 6, 7]]
     if not np.array_equal(frame.node_id[frame.connectivity[cells]], bricks):
         raise ValueError(f"{path.name}: an element does not join the deck's nodes")
 
@@ -134,7 +130,6 @@ def _read_frame(
                 f"{path.name}: the coordinates are not the deck's mesh displaced"
             )
 
-    # The wedge is centred on +x, so at mid-angle x is radial and y is hoop.
     xx, yy, zz, xy, yz, zx = frame.tensors["Stress"][cells].T
     shear = max(np.abs(xy).max(), np.abs(yz).max()) * stress_factor
     if shear > _MAX_OUT_OF_PLANE_SHEAR:
@@ -191,7 +186,7 @@ def _read_globals(
     kinetic = energy["kinetic"] + energy["kinetic_rotation"]
     mass = history.globals["mass"][0] * revolution * to_si["mass"]
     density = deck.facts.materials[0].density
-    assert density is not None  # the reader refuses a deck without it
+    assert density is not None
     expected = _mass_and_energy(
         wedge.coords * to_si["length"],
         wedge.quads,
@@ -209,7 +204,7 @@ def _read_globals(
 
     # Sampled before it is differentiated: the slope between finer samples is not
     # the mean force between frames.
-    impulse = history.walls[deck.wall_ids[0]][samples, 2]  # FNZ, on the wall
+    impulse = history.walls[deck.wall_ids[0]][samples, 2]
     return {
         "kinetic_energy": kinetic[samples],
         "internal_energy": energy["internal"][samples],

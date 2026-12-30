@@ -53,7 +53,7 @@ def _case_failures(case_dir: Path, source_units: str) -> list[str]:
         OpenCourantCaseConverter().convert_to_case(
             case_dir, source_units=source_units, dimension=2, case_id=case_dir.name
         )
-    except Exception as exc:  # a run that cannot be read is a finding about it
+    except Exception as exc:
         why = str(exc).replace(str(case_dir), "…")
         return [f"the run does not convert: {type(exc).__name__}: {why}"]
     return []

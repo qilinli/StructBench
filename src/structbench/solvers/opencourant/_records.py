@@ -14,8 +14,8 @@ from structbench.core import InputFacts
 Floats = NDArray[np.float64]
 Ints = NDArray[np.int64]
 
-#: The 23 global variables of a T01 sample, in file order. The last has no name in
-#: OpenCourant's own CSV: it is the energy stores' sum less the external work.
+#: The last of the 23 globals is the energy stores' sum less the external
+#: work. Dropping it as unnamed loses ``net_total``.
 T01_GLOBALS = (
     *("internal", "kinetic", "momentum_x", "momentum_y", "momentum_z", "mass"),
     *("time_step", "kinetic_rotation", "external_work", "spring", "contact"),
@@ -33,12 +33,11 @@ class Wedge:
     and ``+half_angle`` (back), so ``x`` is radial and ``y`` is hoop at mid-angle.
     """
 
-    half_angle: float  # [rad]
-    front: Ints  # (n_nodes,) labels, ascending
-    back: Ints  # (n_nodes,) each front node's partner; an axis node is its own
-    coords: Floats  # (n_nodes, 2) of ``front``
-    element_id: Ints  # (n_elem,) labels, ascending
-    #: (n_elem, 4) rows of ``front``: inner bottom, outer bottom, outer top, inner top
+    half_angle: float
+    front: Ints
+    back: Ints
+    coords: Floats
+    element_id: Ints
     quads: Ints
 
     @property
@@ -55,22 +54,22 @@ class Deck:
     """
 
     facts: InputFacts
-    wedge: Wedge | None  # None when the specimen is not a supported wedge
-    part_ids: tuple[int, ...]  # the specimen's parts; tools and walls are not in it
-    wall_ids: tuple[int, ...]  # /RWALL
-    field_interval: float | None  # /ANIM/DT
-    history_interval: float | None  # /TFILE
-    fixed_dt: float | None  # /DTIX
+    wedge: Wedge | None
+    part_ids: tuple[int, ...]
+    wall_ids: tuple[int, ...]
+    field_interval: float | None
+    history_interval: float | None
+    fixed_dt: float | None
 
 
 @dataclass(frozen=True, eq=False)
 class History:
     """The ``T01`` file."""
 
-    time: Floats  # (n,)
-    globals: Mapping[str, Floats]  # every name in T01_GLOBALS -> (n,)
-    parts: Mapping[int, Mapping[str, Floats]]  # part id -> global's name -> (n,)
-    walls: Mapping[int, Floats]  # wall id -> (n, 6) impulses, normal then tangential
+    time: Floats
+    globals: Mapping[str, Floats]
+    parts: Mapping[int, Mapping[str, Floats]]
+    walls: Mapping[int, Floats]
 
 
 @dataclass(frozen=True, eq=False)
@@ -78,11 +77,11 @@ class Animation:
     """One ``Annn`` file: solids only, display nodes (id 0) left out."""
 
     time: float
-    node_id: Ints  # (n_nodes,)
-    coords: Floats  # (n_nodes, 3), deformed
-    vectors: Mapping[str, Floats]  # name -> (n_nodes, 3)
-    element_id: Ints  # (n_elem,)
-    connectivity: Ints  # (n_elem, 8) rows of ``node_id``
-    alive: NDArray[np.bool_]  # (n_elem,)
-    scalars: Mapping[str, Floats]  # name -> (n_elem,)
-    tensors: Mapping[str, Floats]  # name -> (n_elem, 6), xx yy zz xy yz zx
+    node_id: Ints
+    coords: Floats
+    vectors: Mapping[str, Floats]
+    element_id: Ints
+    connectivity: Ints
+    alive: NDArray[np.bool_]
+    scalars: Mapping[str, Floats]
+    tensors: Mapping[str, Floats]

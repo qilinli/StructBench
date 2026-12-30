@@ -17,8 +17,8 @@ from structbench.core import Case
 from structbench.datagen.mesh import QuadMesh, structured_quad_mesh
 from structbench.solvers.opencourant.deck import RodImpact
 
-ACROSS_RADIUS = 2  # elements across the radius at level 1
-PRODUCTION = "1"  # the level of a case that names none; levels.production
+ACROSS_RADIUS = 2
+PRODUCTION = "1"
 
 
 def _rod(params: dict[str, Any]) -> RodImpact:

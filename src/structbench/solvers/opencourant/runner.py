@@ -15,18 +15,14 @@ from structbench.core import LaunchSpec
 
 from ._files import ENGINE_HEADER, ENGINE_SUFFIX, STARTER_SUFFIX
 
-#: ``docker:<image>`` in an executable's place runs that image's programs.
 _DOCKER = "docker:"
 _STARTER = "starter"
 _ENGINE = "engine"
-#: A starter as its builds are named: ``starter``, ``starter_linux64_gf_sp``,
-#: ``starter_win64.exe``. A script such as ``starter_fake.sh`` is a stand-in.
 _STARTER_NAME = re.compile(r"starter(_\w+)?(\.exe)?", re.ASCII | re.IGNORECASE)
 _DOCKER_NAME = re.compile(r"docker(\.exe)?", re.IGNORECASE)
 #: The option for the number of threads, its value being the next argument. The
 #: starter refuses ``-nt=<n>`` as an unknown one.
 _THREAD_FLAG = re.compile(r"--?(nt|nthread)", re.IGNORECASE)
-#: An OCI image reference: ``[registry[:port]/]repository[:tag][@digest]``.
 _HOST_PART = r"[A-Za-z0-9](?:[A-Za-z0-9-]*[A-Za-z0-9])?"
 _PATH_PART = r"[a-z0-9]+(?:(?:\.|__?|-+)[a-z0-9]+)*"
 _IMAGE = re.compile(
@@ -35,9 +31,7 @@ _IMAGE = re.compile(
     r"(?::[A-Za-z0-9_][A-Za-z0-9_.-]{0,127})?"
     r"(?:@(?:sha256:[0-9a-f]{64}|sha512:[0-9a-f]{128}))?"
 )
-#: A name that is safe as a file and inside a container's name.
 _CASE_ID = re.compile(r"[A-Za-z0-9][A-Za-z0-9_-]{0,37}")
-#: The script's ``$0``, which marks a recorded command as this module's.
 _LABEL = "opencourant"
 #: Arguments: starter, engine, case id, then the options both programs get. The
 #: engine deck is cut here, so a case that is never launched keeps no extra file.
@@ -58,7 +52,6 @@ sed -n '/^{ENGINE_HEADER}/,$p' "./$deck" > "$engine_deck" || {{
 "$starter" -i "$deck" "$@"
 exec "$engine" -i "$engine_deck" "$@"
 """
-#: The programs are on the image's ``PATH``, or else in its install folder.
 _CONTAINER_SCRIPT = (
     "PATH=$PATH:${OPENCOURANT_PATH:-${OPENRADIOSS_PATH:-/opt/OpenCourant}}/exec\n"
     + _SCRIPT
@@ -161,7 +154,7 @@ class OpenCourantRunner:
         image = _image(executable)
         starter = executable if image is None else _STARTER
         engine = _engine_beside(starter)
-        if engine is None:  # a stand-in
+        if engine is None:
             deck = self.deck_filename(case_id)
             return LaunchSpec((executable, *solver_args, "-i", deck), cwd=case_dir)
         threads = (

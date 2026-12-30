@@ -42,7 +42,6 @@ def _ints(stream: BytesIO, count: int) -> tuple[int, ...]:
 
 
 def _object_ids(stream: BytesIO, count: int, *, allow_zero: bool = False) -> list[int]:
-    # Each object has an integer label and a 40-byte title.
     labels = [struct.unpack(">i40x", _record(stream, 44))[0] for _ in range(count)]
     if len(set(labels)) != count or min(labels) < (0 if allow_zero else 1):
         raise ValueError("Invalid or repeated T01 object ID")
@@ -54,7 +53,7 @@ def _header(stream: BytesIO) -> tuple[dict[int, tuple[str, ...]], list[int]]:
     (magic,) = struct.unpack(">i80x", _record(stream, 84))
     if magic != 3040:
         raise ValueError(f"Unsupported T01 format {magic}")
-    _record(stream, 80)  # date and solver banner
+    _record(stream, 80)
     n_parts, n_mat, n_geom, n_subsets, n_groups, n_globals = _ints(stream, 6)
     if (
         min(n_parts, n_mat, n_geom) < 1
@@ -82,7 +81,8 @@ def _header(stream: BytesIO) -> tuple[dict[int, tuple[str, ...]], list[int]]:
         materials.add(mat)
         geometries.add(geom)
 
-    # The material table includes a zero-labelled placeholder.
+    # A zero-labelled placeholder is in the table. Refusing it reports
+    # Unknown T01 material.
     if not materials.issubset(_object_ids(stream, n_mat, allow_zero=True)):
         raise ValueError("Unknown T01 material")
     if not geometries.issubset(_object_ids(stream, n_geom)):

@@ -27,7 +27,6 @@ _RECEIPT = "convert_receipt.json"
 _RECEIPT_FORMAT = "structbench-convert-receipt/1"
 
 _FOLDER = r"[/\\]+[\w.@+~-]+"
-#: A path below a folder that names a person or a disk. What follows may hold spaces.
 _PERSONAL = (
     r"(?:(?<![A-Za-z])[A-Za-z]:)?"
     rf"(?:{_FOLDER})*[/\\]+(?:[Uu]sers|home|Volumes|media|mnt)[/\\]+[^/\\\s\"']"
@@ -50,9 +49,7 @@ _LOCAL_PATH = re.compile(
     rf"|{_PERSONAL}[^\r\n]*?(?=:(?:[/\\\s]|$)|[\r\n]|$)"
     rf"|{_ABSOLUTE}(?:{_FOLDER})+"
 )
-#: A record's string that is a path, or a mount, from its first character on.
 _WHOLE_PATH = re.compile(rf"\A{_ABSOLUTE}[/\\][^\r\n]*?(?=:[/\\]|\Z)")
-#: The host's row in a listing's hardware table: ``<host> <CPU>, <n> MHz, <n> MB RAM``.
 _HOST_ROW = re.compile(
     r"^([ \t]*)\S+(?=[ \t][^\r\n]*\bMHz\b[^\r\n]*\bRAM\b)", re.MULTILINE
 )
@@ -124,7 +121,7 @@ class OpenCourantArchiver:
         )
         try:
             converted, _ = _read_receipt(case_dir)
-        except (OSError, ValueError):  # not converted; pruning asks for the reason
+        except (OSError, ValueError):
             converted = {}
         frames = {path.name for path in animation_paths(case_dir, case_id)}
         frames |= {name for name in converted if _is_animation(name, case_id)}
@@ -143,7 +140,7 @@ class OpenCourantArchiver:
             try:
                 record = json.loads(text)
             except ValueError:
-                pass  # a damaged record is cleared as plain text
+                pass
             else:
                 cleared = _redact_json(record)
                 if cleared == record:
@@ -192,7 +189,7 @@ class OpenCourantArchiver:
                 return f"{path.name} is not a regular file"
         try:
             case = read_case(canonical)
-        except Exception as exc:  # a file that cannot be read vouches for nothing
+        except Exception as exc:
             return f"{canonical.name}: no canonical case to read ({type(exc).__name__})"
         if case.metadata.case_id != case_id:
             return f"{canonical.name}: holds case {case.metadata.case_id!r}"

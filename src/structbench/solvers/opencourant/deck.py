@@ -13,19 +13,16 @@ from dataclasses import dataclass
 
 from ._files import ENGINE_HEADER, RUN_NAME, join_decks
 
-#: How near the wall a node must start to be able to touch it [mm].
 _WALL_SEARCH = 0.2
-#: What the gap to the wall must stay below, as a share of the rod's length.
 _MAX_GAP_SHARE = 0.01
 #: Steps the run goes on after ``end_time``. ``T01`` lacks its last sample without.
 _EXTRA_STEPS = 4
-_PER_LINE = 10  # labels per data line in a group
+_PER_LINE = 10
 _RULER = (
     "#---1----|----2----|----3----|----4----|----5----|"
     "----6----|----7----|----8----|----9----|---10----|\n"
 )
 
-# Written as they are in every deck. A blank or zero field takes the default.
 _CONTROL = f"""\
 /ANALY
 #    N2D3D             IPARITH      ISUB
@@ -130,7 +127,7 @@ class RodImpact:
         lowest_y = -self.radius * math.sin(self._half_angle)
         for name, reach in (
             *(("length", self.length), ("radius", self.radius)),
-            ("radius", lowest_y),  # its sign takes a column
+            ("radius", lowest_y),
         ):
             if len(_coordinate(reach)) > 20:
                 raise ValueError(f"{name} is too large for a 20-column coordinate")
@@ -199,9 +196,6 @@ class RodImpact:
             f"/DTIX\n{step} {step}\n"
             "/PRINT/-1000\n/VERS/2022\n"
         )
-
-    # ``_card`` tells a real field from an integer one by its type, so a parameter
-    # given as a whole number is made a float first.
 
     def _material(self) -> str:
         return (

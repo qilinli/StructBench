@@ -14,7 +14,6 @@ STARTER_SUFFIX = "_0000.rad"
 ENGINE_SUFFIX = "_0001.rad"
 #: What ``/BEGIN`` and ``/RUN`` name. OpenCourant names files after the starter file.
 RUN_NAME = "STRUCTBENCH"
-#: The line that starts the engine deck.
 ENGINE_HEADER = "#RADIOSS ENGINE"
 
 

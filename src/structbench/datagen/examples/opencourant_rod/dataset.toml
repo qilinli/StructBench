@@ -1,8 +1,3 @@
-# The OpenCourant example: one copper-like rod striking a frictionless rigid wall.
-# Units: g-mm-ms (gram, mm, ms -> N, MPa, mJ). Canonical files are written in SI.
-# The clock is short so one pilot run finishes quickly. Production data would
-# use a longer horizon and a finer mesh.
-
 [dataset]
 name = "opencourant_rod"
 case_prefix = "OCR"
@@ -32,9 +27,9 @@ sigma0 = 200.0
 H = 500.0
 wedge_angle_deg = 2.0
 initial_gap = 1.0e-3
-frame_interval = 0.0009765625   # ms, 2^-10
-n_intervals = 8                # 9 stored frames, to 0.0078125 ms
-time_step = 9.5367431640625e-7  # ms, 2^-20
+frame_interval = 0.0009765625
+n_intervals = 8
+time_step = 9.5367431640625e-7
 
 [variables]
 v0 = [100.0, 200.0]

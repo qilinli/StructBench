@@ -39,7 +39,7 @@ _THREADS = re.compile(
 _CYCLES = r"^ *TOTAL NUMBER OF CYCLES *: *([0-9]{1,18}) *\n"
 _NORMAL_END = re.compile(r"^ *NORMAL TERMINATION *\n(?: *\n)*" + _CYCLES, re.M)
 _REAL = r"[+-]?(?:[0-9]+(?:\.[0-9]*)?|\.[0-9]+)(?:[EeDd][+-]?[0-9]+)?"
-# ecrit.F prints a cycle table in the listing and NC=, T=, DT= on stdout.
+# Cycle times come from both streams. Reading only one misses instants.
 _CYCLE_TIME = re.compile(
     rf"^ *(?:NC= *)?([0-9]{{1,18}}) +(?:T= *)?({_REAL}) +(?:DT=|{_REAL} +[A-Z])",
     re.M,
@@ -174,7 +174,7 @@ def _ledger(
     return EnergyLedger(
         time=time,
         terms={name: tuple((v * joules).tolist()) for name, v in terms.items()},
-        # hist2.F reports spring energy but does not add it to the total.
+        # Spring energy is not in the solver total, so the identity leaves it out.
         identity={"internal": 1, "kinetic": 1, "contact": 1, "zero_energy_mode": 1},
         solver_total=tuple((energy["solver_total"] * joules).tolist()),
     )

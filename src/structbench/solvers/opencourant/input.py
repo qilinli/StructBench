@@ -35,9 +35,7 @@ from structbench.core import (
 from ._files import split_deck
 from ._records import Deck, Floats, Ints, Wedge
 
-#: The input version whose card layouts are read here.
 _VERSION = 2022
-#: How many ids each card that is read carries in its header.
 _STARTER_CARDS = {
     **dict.fromkeys(("BEGIN", "TITLE", "ANALY", "SPMD", "NODE", "END"), 0),
     **dict.fromkeys(("MAT/PLAS_JOHNS", "MAT/LAW2", "MAT/ELAST", "MAT/LAW1"), 1),
@@ -53,7 +51,6 @@ _ENGINE_CARDS = {
     **dict.fromkeys(("ANIM/ELEM/EPSP", "ANIM/ELEM/VONM", "ANIM/ELEM/P"), 0),
     "ANIM/BRICK/TENS/STRESS": 0,
 }
-#: Cards that are a header and nothing else.
 _BARE = ("ANIM/VECT/*", "ANIM/ELEM/*", "ANIM/BRICK/*", "PRINT", "VERS")
 _OTHER_ELEMENTS = {
     *("PENTA6", "TETRA4", "TETRA10", "BRIC20", "SHEL16", "QUAD", "TRIA", "SHELL"),
@@ -62,8 +59,6 @@ _OTHER_ELEMENTS = {
 _MASS_SCALING = ("AMS", "DT/AMS", "DT/NODA/CST")
 _VECTORS = ("DISP", "VEL", "ACC")
 _IMPULSES = ("FNX", "FNY", "FNZ", "FTX", "FTY", "FTZ")
-#: How a token starts when the reader understood what it refuses. Any other token
-#: means that part of the deck was not read.
 _UNDERSTOOD = ("unsupported_", "locked_solid", "initial_velocity", "mass_scaling")
 
 _INCLUDE = re.compile(r"^\s*(#\s*|\*\s*|/)include\b", re.IGNORECASE | re.MULTILINE)
@@ -72,19 +67,14 @@ _INTEGER = re.compile(r"[+-]?[0-9]+")
 _VARIABLE = re.compile(r"[A-Z][A-Z0-9_]*")
 _REAL = re.compile(r"[+-]?([0-9]+\.?[0-9]*|\.[0-9]+)([EeDd][+-]?[0-9]+)?")
 
-#: Geometric tolerance, relative to the specimen's largest coordinate [-].
 _GEOMETRY_RTOL = 1e-6
-_ANGLE_TOL = 1e-6  # [rad]
+_ANGLE_TOL = 1e-6
 #: ``(q_a, q_b)`` that were run and checked. A zero asks for the solver's default.
 _BULK_VISCOSITIES = {(0.0, 0.0), (1.1, 1e-6)}
-#: The hardening law is a straight line, which its values at two strains state.
 _YIELD_STRAINS = (0.0, 10.0)
-#: Whole numbers up to here have an exact float.
 _EXACT_FLOATS = 2**53
-#: Steps that ``deck.py`` lets a run go on after its last output instant.
 _PADDING_STEPS = 4
 _PADDING_RTOL = 1e-9
-#: How far off a whole number of units may be, in units, however short they are.
 _UNIT_TOL = 0.01
 
 
@@ -93,7 +83,7 @@ class _Refused(ValueError):
 
 
 class _Card(NamedTuple):
-    keyword: str  # upper case, without the ids that end its header
+    keyword: str
     ids: tuple[int, ...]
     rows: list[str]
 
@@ -146,7 +136,7 @@ class _Engine(NamedTuple):
     """The engine deck's clocks, in its own time unit."""
 
     end_time: float
-    fields: tuple[float, float, float] | None  # first, interval, last or 0 for none
+    fields: tuple[float, float, float] | None
     history_interval: float | None
     fixed_dt: float | None
     smallest_dt: float  # the run stops below it; 0 for never
@@ -186,7 +176,7 @@ def _cards(text: str) -> list[_Card]:
             continue
         words = line[1:].strip().upper().split("/")
         if words[0] == "RUN":
-            del words[1:2]  # the run's name
+            del words[1:2]
         ids: list[int] = []
         while len(words) > 1 and _ID.fullmatch(words[-1]):
             ids.insert(0, int(words.pop()))
@@ -338,7 +328,7 @@ def _read_wedge(starter: list[_Card], length: float) -> Wedge:
     tolerance = _GEOMETRY_RTOL * np.abs(xyz).max()
     with np.errstate(over="ignore"):
         rz = np.column_stack([np.hypot(xyz[:, 0], xyz[:, 1]), xyz[:, 2]])
-    _to_si(float(np.abs(rz).max()), length)  # the case holds them in SI
+    _to_si(float(np.abs(rz).max()), length)
     on_axis = rz[:, 0] <= tolerance
     rz[on_axis, 0] = 0.0
     angle = np.where(on_axis, 0.0, np.arctan2(xyz[:, 1], xyz[:, 0]))
@@ -347,7 +337,6 @@ def _read_wedge(starter: list[_Card], length: float) -> Wedge:
     if not 0.0 < half_angle < math.pi / 4 or (off_plane > _ANGLE_TOL).any():
         raise _Refused("unsupported_deck_shape")
 
-    # Inner bottom, outer bottom, outer top, inner top, as OpenCourant numbers them.
     front, back = corners[:, [0, 1, 5, 4]], corners[:, [3, 2, 6, 7]]
     partner = np.zeros_like(labels)
     partner[front] = back
@@ -362,7 +351,6 @@ def _read_wedge(starter: list[_Card], length: float) -> Wedge:
         (angle[front] <= 0.0).all()
         and (angle[back] >= 0.0).all()
         and (np.abs(rz[front] - rz[back]) <= tolerance).all()
-        # The faces meet in the axis, where both have the same node.
         and ((front == back) == on_axis[front]).all()
         and (on_axis[front[:, 0]] == on_axis[front[:, 3]]).all()
         and (partner[front] == back).all()
@@ -370,7 +358,6 @@ def _read_wedge(starter: list[_Card], length: float) -> Wedge:
         and (r[:, [0, 3]] < r[:, [1, 2]]).all()
         and (z[:, [0, 1]] < z[:, [3, 2]]).all()
         and (twice_area > 0.0).all()
-        # Two cells that run along an edge the same way overlap.
         and len(np.unique(edges, axis=0)) == len(edges)
         and _fills_a_cylinder(rz[kept], edges, tolerance)
     ):
@@ -459,7 +446,6 @@ def _read_specimen(starter: list[_Card], factors: dict[str, float]) -> _Specimen
     material = _read_material(matter, factors)
     wedge = _read_wedge(starter, factors["length"])
     _check_symmetry(starter, wedge)
-    # The solid has one integration point and a physical stabilisation.
     traits = PartTraits(part.ids[0], material.material_id, "solid", True)
     return _Specimen(wedge, traits, material)
 
