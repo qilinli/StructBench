@@ -202,25 +202,7 @@ class RigidPlane:
 
 @dataclass(frozen=True)
 class EvidenceRequestAudit:
-    """Whether the input asks for the output the run evidence needs (E1).
-
-    The solver's own reader makes the audit, so ``structbench.verification``
-    needs no solver's output vocabulary to report it.
-
-    Parameters
-    ----------
-    status : {"checked", "unassessed_input", "unsupported"}
-        ``"unassessed_input"``: part of the input is hidden from the reader or
-        could not be parsed. ``"unsupported"``: the reader has no audit for
-        this kind of analysis, or can confirm none of the misses it found.
-        Neither carries tokens or counts.
-    missing : frozenset of str
-        Required requests the input does not make, as lower-case tokens.
-    n_required : int
-        How many requests were looked for.
-    n_unconfirmed : int
-        Requests present whose effect the reader could not establish.
-    """
+    """Whether the input asks for the output the run evidence needs (E1)."""
 
     status: Literal["checked", "unassessed_input", "unsupported"]
     missing: frozenset[str] = frozenset()

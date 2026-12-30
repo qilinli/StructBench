@@ -2,7 +2,7 @@
 
 The four hooks the pipeline calls are ``input_deck``, ``mesh``, ``qoi`` and
 (optionally) ``feasible``. Everything the deck contains is written by
-``structbench.datagen.abaqus.deck``; nothing is edited as text. Geometry: r
+``structbench.solvers.abaqus.deck``; nothing is edited as text. Geometry: r
 along 1, z along 2; the impact face is z = 0 and the rod moves in -z.
 """
 
@@ -13,19 +13,20 @@ from typing import Any
 import numpy as np
 
 from structbench.core import Case
-from structbench.datagen.abaqus import deck
+from structbench.datagen.mesh import QuadMesh, structured_quad_mesh
+from structbench.solvers.abaqus import deck
 
 ACROSS_RADIUS = 12  # elements across the radius at level 1
 WALL_REACH = 10.0  # the wall spans r in [-0.1 R, WALL_REACH R]
 HARDENING_TO = 10.0  # the yield table's last plastic strain
 
 
-def mesh(params: dict[str, Any]) -> deck.QuadMesh:
+def mesh(params: dict[str, Any]) -> QuadMesh:
     """Square elements of edge R / (12 * refine); level k nests level 1 exactly."""
     length, radius = float(params["L"]), float(params["D"]) / 2.0
     refine = int(params.get("refine", 1))
     rows = refine * round(ACROSS_RADIUS * length / radius)
-    return deck.structured_quad_mesh(
+    return structured_quad_mesh(
         ACROSS_RADIUS * refine, rows, 0.0, radius, 0.0, length
     )
 

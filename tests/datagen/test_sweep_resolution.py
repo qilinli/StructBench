@@ -16,11 +16,11 @@ from structbench.datagen.provenance import (
 _REGISTRY = SolverRegistry(
     [
         Solver(name="abaqus", display_name="Abaqus", aliases=("abq",)),
-        Solver(name="calculix", display_name="CalculiX"),
+        Solver(name="other", display_name="Other"),
     ]
 )
 _V4_ABAQUS = {"format": PROVENANCE_FORMAT_V4, "solver": "abaqus"}
-_V4_CALCULIX = {"format": PROVENANCE_FORMAT_V4, "solver": "calculix"}
+_V4_OTHER = {"format": PROVENANCE_FORMAT_V4, "solver": "other"}
 _V3 = {"format": "abaqus-provenance/3"}
 
 
@@ -46,9 +46,9 @@ def _named(solver, **more):
 @pytest.mark.parametrize(
     "records, sweep, expected",
     [
-        ([_V4_CALCULIX, _V4_CALCULIX], None, "calculix"),
-        ([], _named("calculix"), "calculix"),
-        ([_V4_CALCULIX], _named("calculix"), "calculix"),
+        ([_V4_OTHER, _V4_OTHER], None, "other"),
+        ([], _named("other"), "other"),
+        ([_V4_OTHER], _named("other"), "other"),
         ([{"format": "abaqus-provenance/1"}], None, "abaqus"),
         ([{"format": "abaqus-provenance/2"}], None, "abaqus"),
         ([_V3], None, "abaqus"),
@@ -73,9 +73,9 @@ def test_a_versioned_abaqus_record_needs_no_deck_beside_it(tmp_path):
 @pytest.mark.parametrize(
     "records, sweep, says",
     [
-        ([_V4_ABAQUS, _V4_CALCULIX], None, "more than one solver.*T-0000.*T-0001"),
-        ([_V3, _V4_CALCULIX], None, "more than one solver"),
-        ([_V3], _named("calculix"), "more than one solver.*sweep.json"),
+        ([_V4_ABAQUS, _V4_OTHER], None, "more than one solver.*T-0000.*T-0001"),
+        ([_V3, _V4_OTHER], None, "more than one solver"),
+        ([_V3], _named("other"), "more than one solver.*sweep.json"),
         ([_V4_ABAQUS | {"solver": "radioss"}], None, "unknown solver 'radioss'"),
         ([_V4_ABAQUS | {"solver": "Abaqus"}], None, "unknown solver 'Abaqus'"),
         ([_V4_ABAQUS | {"solver": "abq"}], None, "unknown solver 'abq'"),
@@ -83,8 +83,8 @@ def test_a_versioned_abaqus_record_needs_no_deck_beside_it(tmp_path):
         ([{"format": PROVENANCE_FORMAT_V4}], None, "names no solver"),
         ([{"format": "abaqus-provenance/4"}], None, "names no solver"),
         ([{"format": "structbench-provenance/5", "solver": "abaqus"}], None, "/5"),
-        ([{"solver": "calculix"}], None, "names no solver"),  # but no format
-        ([_V3 | {"solver": "calculix"}], None, "names no solver"),
+        ([{"solver": "other"}], None, "names no solver"),  # but no format
+        ([_V3 | {"solver": "other"}], None, "names no solver"),
         ([{"format": ["abaqus-provenance/3"]}], None, "names no solver"),
         ([_V3], {"solver": "abaqus"}, "sweep.json: names no solver"),
         ([_V3], {"format": SWEEP_FORMAT}, "sweep.json: names no solver"),
@@ -115,13 +115,13 @@ def test_a_record_that_is_not_json_is_named(tmp_path, name):
 
 def test_an_override_decides_only_where_there_are_no_records(tmp_path):
     root = _sweep(tmp_path)
-    asked = resolve_sweep_solver(root, registry=_REGISTRY, solver_override="calculix")
-    assert asked.name == "calculix"
+    asked = resolve_sweep_solver(root, registry=_REGISTRY, solver_override="other")
+    assert asked.name == "other"
     with pytest.raises(ValueError, match="unknown solver 'radioss'"):
         resolve_sweep_solver(root, registry=_REGISTRY, solver_override="radioss")
     (root / "sweep.json").write_text(json.dumps(_named("abaqus")), encoding="utf-8")
     with pytest.raises(ValueError, match="more than one solver.*asked for"):
-        resolve_sweep_solver(root, registry=_REGISTRY, solver_override="calculix")
+        resolve_sweep_solver(root, registry=_REGISTRY, solver_override="other")
 
 
 def test_the_deck_hash_is_read_under_either_name():

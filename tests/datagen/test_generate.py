@@ -18,18 +18,19 @@ pytest.importorskip("scipy")
 from structbench.datagen import definition, generate  # noqa: E402
 
 TOY_PROBLEM = """
-from structbench.datagen.abaqus import deck
+from structbench.datagen.mesh import structured_quad_mesh
+from structbench.solvers.abaqus import deck
 
 
 def input_deck(params, variant):
-    mesh = deck.structured_quad_mesh(1, 1, 0.0, params["a"], 0.0, 1.0)
+    mesh = structured_quad_mesh(1, 1, 0.0, params["a"], 0.0, 1.0)
     nodes = deck.node_block(mesh.node_labels, mesh.coords)
     return deck.heading(f"toy {variant}") + nodes
 
 
 def mesh(params):
     k = int(params.get("refine", 1))
-    return deck.structured_quad_mesh(k, k, 0.0, params["a"], 0.0, 1.0)
+    return structured_quad_mesh(k, k, 0.0, params["a"], 0.0, 1.0)
 
 
 def qoi(case):

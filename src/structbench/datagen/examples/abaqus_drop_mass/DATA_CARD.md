@@ -126,7 +126,7 @@ Not reference data: a test bed for a rigid body with a point mass and for meshes
 | File | sha256 (LF endings) |
 |---|---|
 | `dataset.toml` | `ef22c0aba7f4030a6741a0ed0890bcc57a143532dfdafb7343f2d29e4ef9be5b` |
-| `problem.py` | `1d9382fdb1848806165fa6f98915e55a13d534e1d690ad2023e200414e1cbcc6` |
+| `problem.py` | `abb32b5b88d5f11cbda3cf15c50171bf0658c857d77add8d4f1561ddefdd1230` |
 | sibling modules of `problem.py` | `e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855` |
 
 No sweep was read, so there is no generated case: this card was rendered from the definition alone.

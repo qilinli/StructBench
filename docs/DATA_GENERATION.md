@@ -94,8 +94,7 @@ def feasible(params: dict) -> bool                           # optional
 ```
 
 - `input_deck` writes the solver input through the solver's writer library
-  (`structbench.solvers.abaqus.deck`; `structbench.datagen.abaqus.deck`, its
-  older path, gives the same functions) and never edits deck text. It must be a
+  (`structbench.solvers.abaqus.deck`) and never edits deck text. It must be a
   pure function of its arguments: the same parameters give the same bytes, in
   this interpreter and in the next.
 - `mesh` returns the mesh `input_deck` uses at the level in

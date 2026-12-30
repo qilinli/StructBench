@@ -33,7 +33,8 @@ TOML = (
 PROBLEM = '''\
 """A toy problem whose displacement converges at second order in the element size."""
 
-from structbench.datagen.abaqus import deck
+from structbench.datagen.mesh import structured_quad_mesh
+from structbench.solvers.abaqus import deck
 
 C = 0.04
 
@@ -44,7 +45,7 @@ def input_deck(params, variant):
 
 def mesh(params):
     k = int(params.get("refine", 1))
-    return deck.structured_quad_mesh(k, k, 0.0, float(params["L"]), 0.0, 1.0)
+    return structured_quad_mesh(k, k, 0.0, float(params["L"]), 0.0, 1.0)
 
 
 def qoi(case):

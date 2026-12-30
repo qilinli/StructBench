@@ -522,7 +522,7 @@ def _conformance():
 
 def test_the_conformance_deck_is_the_deck_writers() -> None:
     pytest.importorskip("scipy")
-    from structbench.datagen.abaqus import deck
+    from structbench.solvers.abaqus import deck
 
     text = _HEAD.format(element="CAX4R") + deck.standard_output(
         1e-6,

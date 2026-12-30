@@ -30,7 +30,7 @@ from structbench.cli.evaluation.rollout import (
 )
 from structbench.core.io import write_case  # noqa: E402
 from structbench.datagen import definition, sampling  # noqa: E402
-from structbench.datagen.abaqus import deck  # noqa: E402
+from structbench.solvers.abaqus import deck  # noqa: E402
 from structbench.datasets.canonical import aux_channel_labels  # noqa: E402
 from structbench.solvers.abaqus import (  # noqa: E402
     ABAQUS_NPZ_FORMAT,

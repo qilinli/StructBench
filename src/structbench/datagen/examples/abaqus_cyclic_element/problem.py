@@ -5,7 +5,7 @@ hardening: its base is held in z, its axis in r, and its top face is driven
 up, down and back by a prescribed displacement, so the stress state is
 uniaxial and uniform. Each case may start from a non-zero equivalent plastic
 strain and backstress. Everything the deck contains is written by
-``structbench.datagen.abaqus.deck``; nothing is edited as text.
+``structbench.solvers.abaqus.deck``; nothing is edited as text.
 """
 
 from __future__ import annotations
@@ -15,13 +15,14 @@ from typing import Any
 import numpy as np
 
 from structbench.core import Case
-from structbench.datagen.abaqus import deck
+from structbench.datagen.mesh import QuadMesh, structured_quad_mesh
+from structbench.solvers.abaqus import deck
 
 
-def mesh(params: dict[str, Any]) -> deck.QuadMesh:
+def mesh(params: dict[str, Any]) -> QuadMesh:
     """``refine`` x ``refine`` square elements; level 1 is one element."""
     edge, refine = float(params["edge"]), int(params.get("refine", 1))
-    return deck.structured_quad_mesh(refine, refine, 0.0, edge, 0.0, edge)
+    return structured_quad_mesh(refine, refine, 0.0, edge, 0.0, edge)
 
 
 def feasible(params: dict[str, Any]) -> bool:

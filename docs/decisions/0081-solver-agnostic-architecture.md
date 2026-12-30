@@ -8,7 +8,7 @@
 **Your call**:
 1. StructBench adopts a `Solver` protocol with a runtime registry and dependency injection across `datagen`, `core`, and `verification`. Reversing means returning to solver-specific imports in pipeline stages and verification.
 2. The protocol and registry live at `core` or a new lower shared layer, never inside `datagen`. Reversing breaks the existing import-boundary rules between `verification` and `datagen`.
-3. The interface is shaped by consumer needs across two initial solvers (Abaqus and CalculiX), with concrete method signatures deferred to a follow-up ADR.
+3. The interface is shaped by consumer needs across two initial solvers (Abaqus and OpenCourant), with concrete method signatures deferred to a follow-up ADR.
 
 ## Context
 
@@ -22,7 +22,7 @@ StructBench's data-generation pipeline (`datagen/`), `core/io/`, and `verificati
 2. **No concrete solver imports in consumers.** `datagen`, `core`, and `verification` receive the solver via injection and never import concrete solver modules directly.
 3. **Layer placement.** The `Solver` protocol and registry live at `core` or a new shared lower layer — not inside `datagen`.
 4. **Consumer-driven shape.** The interface is shaped by what consumers (`datagen`, `core`, `verification`) need, not by mirroring any single solver's workflow.
-5. **Initial solvers.** Abaqus and CalculiX are the initial supported solvers.
+5. **Initial solvers.** Abaqus and OpenCourant are the initial supported solvers.
 6. **Interface deferred.** A follow-up ADR will define the concrete `Solver` interface and method signatures.
 
 ## Consequences

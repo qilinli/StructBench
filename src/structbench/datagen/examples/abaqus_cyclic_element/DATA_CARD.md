@@ -127,7 +127,7 @@ Not reference data: a test bed for the combined-hardening path.
 | File | sha256 (LF endings) |
 |---|---|
 | `dataset.toml` | `4875754acb12895e4c5d92e5075b635097edb4bbe840812514284af8e131adfe` |
-| `problem.py` | `a4c14bc9c8764778f3cb2a99f5f2c58163599ae68c9e07e87046e2ea71a07fcb` |
+| `problem.py` | `8ff3be1b07d596b20bce222a7e19089291751e06e77052b2ae6ad038a2c1b9e6` |
 | sibling modules of `problem.py` | `e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855` |
 
 No sweep was read, so there is no generated case: this card was rendered from the definition alone.

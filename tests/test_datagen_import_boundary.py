@@ -4,9 +4,8 @@ or ``models``. The resolver is the verification boundary test's, so relative
 imports count.
 
 ``structbench.solvers`` is reached from ``_wiring.py``, and a solver's ``deck``
-module from an example's ``problem.py`` and the ``abaqus/deck.py`` shim
-(ADR-0082). Which import each of them may make is the solver boundary test's
-rule, applied here to ``datagen`` alone.
+module from an example's ``problem.py`` (ADR-0082). Which import each of them
+may make is the solver boundary test's rule, applied here to ``datagen`` alone.
 """
 
 from __future__ import annotations
@@ -57,7 +56,6 @@ _PARSER = "import structbench.solvers.abaqus._adapter"
     [
         ("_wiring.py", _REGISTRY, set()),
         ("run.py", _REGISTRY, {"structbench.solvers"}),
-        ("abaqus/deck.py", _DECK, set()),
         ("examples/rod/problem.py", _DECK, set()),
         ("_wiring.py", _DECK, {"structbench.solvers.abaqus.deck"}),
         ("generate.py", _DECK, {"structbench.solvers.abaqus.deck"}),

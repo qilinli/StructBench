@@ -25,7 +25,7 @@ from structbench.benchmarks import (  # noqa: E402
 from structbench.cli.evaluation.rollout import _state_constraint_properties
 from structbench.cli.training.common import _case_law_rows, _law_tuple
 from structbench.datagen import definition, sampling  # noqa: E402
-from structbench.datagen.abaqus import deck  # noqa: E402
+from structbench.solvers.abaqus import deck  # noqa: E402
 from structbench.datasets.canonical import (  # noqa: E402
     _AUX_FIELDS,
     aux_channel_labels,

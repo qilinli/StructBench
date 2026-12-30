@@ -3,7 +3,6 @@
 import numpy as np
 import pytest
 
-from structbench.datagen.abaqus import deck as shim
 from structbench.datagen.mesh import structured_quad_mesh
 from structbench.solvers.abaqus import deck
 
@@ -144,16 +143,3 @@ def test_with_all_energy_widens_the_standard_request_and_nothing_else():
     assert widened.replace("*ENERGY OUTPUT, VARIABLE=ALL\n", standard) == text
     with pytest.raises(ValueError, match="ENERGY OUTPUT"):
         deck.with_all_energy(deck.heading("no step"))
-
-
-def test_the_name_dataset_definitions_import_gives_the_same_writers():
-    """A ``problem.py`` imports ``structbench.datagen.abaqus.deck`` (ADR-0082)."""
-    writers = [
-        name
-        for name, value in vars(deck).items()
-        if name[0] != "_" and getattr(value, "__module__", "") == deck.__name__
-    ]
-    assert len(writers) > 20
-    assert all(getattr(shim, name) is getattr(deck, name) for name in writers)
-    assert shim.STANDARD_ENERGY_REQUEST == deck.STANDARD_ENERGY_REQUEST
-    assert shim.structured_quad_mesh is structured_quad_mesh

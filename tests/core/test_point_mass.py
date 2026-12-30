@@ -20,7 +20,7 @@ import pytest
 pytest.importorskip("scipy")
 
 from structbench.datagen import definition, sampling  # noqa: E402
-from structbench.datagen.abaqus import deck  # noqa: E402
+from structbench.solvers.abaqus import deck  # noqa: E402
 from structbench.solvers.abaqus._adapter import abaqus_export_to_case  # noqa: E402
 from structbench.solvers.abaqus._run import (  # noqa: E402
     abaqus_point_masses,

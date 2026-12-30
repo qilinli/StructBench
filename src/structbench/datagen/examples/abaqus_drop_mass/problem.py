@@ -7,7 +7,7 @@ mass as a point mass and the initial velocity. The cylinder's wall carries a
 small barrel-shaped imperfection, so its quads are not rectangles; the levels
 still nest, because a finer mesh places its nodes by the same function. The
 wall is also in contact with itself (single-surface contact), with friction.
-Everything the deck contains is written by ``structbench.datagen.abaqus.deck``.
+Everything the deck contains is written by ``structbench.solvers.abaqus.deck``.
 """
 
 from __future__ import annotations
@@ -18,14 +18,15 @@ from typing import Any
 import numpy as np
 
 from structbench.core import Case
-from structbench.datagen.abaqus import deck
+from structbench.datagen.mesh import QuadMesh, structured_quad_mesh
+from structbench.solvers.abaqus import deck
 
 ACROSS_RADIUS = 4  # elements across the radius at level 1
 PLATE_REACH = 4.0  # both rigid surfaces span r in [-0.1 R, PLATE_REACH R]
 HARDENING_TO = 10.0  # the yield table's last plastic strain
 
 
-def mesh(params: dict[str, Any]) -> deck.QuadMesh:
+def mesh(params: dict[str, Any]) -> QuadMesh:
     """A structured grid whose radius swells by ``imperfection`` at mid-height.
 
     Node ``(r, z)`` of the straight cylinder moves to ``r (1 + a sin(pi z /
@@ -34,7 +35,7 @@ def mesh(params: dict[str, Any]) -> deck.QuadMesh:
     radius, height = float(params["D"]) / 2.0, float(params["H"])
     refine = int(params.get("refine", 1))
     rows = refine * round(ACROSS_RADIUS * height / radius)
-    grid = deck.structured_quad_mesh(
+    grid = structured_quad_mesh(
         ACROSS_RADIUS * refine, rows, 0.0, radius, 0.0, height
     )
     r, z = grid.coords[:, 0], grid.coords[:, 1]

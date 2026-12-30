@@ -1,10 +1,4 @@
-"""Solver capability protocols, frozen facade, and immutable registry (ADR-0082).
-
-Pure contracts only: imports no concrete solver modules, spawns no
-subprocesses, and stays torch-free and scipy-free. Concrete solver
-implementations live under ``structbench.solvers`` and are wired at composition
-roots via ``structbench.solvers.default_registry()``.
-"""
+"""Solver capability protocols, frozen facade, and immutable registry (ADR-0082)."""
 
 from __future__ import annotations
 
@@ -32,10 +26,7 @@ DEFAULT_SCAFFOLD_FILES: tuple[str, ...] = (
 
 
 def normalise_solver_id(name: str | None) -> str:
-    """Fold case and strip non-alphanumeric separators.
-
-    ``"LS-DYNA"``, ``"ls-dyna"``, ``"  LS-Dyna  "`` -> ``"lsdyna"``.
-    """
+    """Fold case and strip non-alphanumeric separators."""
     return "".join(ch for ch in (name or "").lower() if ch.isalnum())
 
 
@@ -49,12 +40,7 @@ def is_canonical_solver_id(name: str) -> bool:
 
 @dataclass(frozen=True)
 class LaunchSpec:
-    """Pure, hashable specification for spawning and cleaning up a solver run.
-
-    ``datagen/run.py`` owns ``subprocess.Popen`` (with ``start_new_session=True``
-    on POSIX), timeouts, OS signals, parallel container cleanup, and reaping so
-    solver code never manages live process handles.
-    """
+    """Hashable spawn and cleanup commands for one solver run."""
 
     command: tuple[str, ...]
     cwd: Path
@@ -66,13 +52,7 @@ class LaunchSpec:
 
 @dataclass(frozen=True)
 class ConformanceProbeResult:
-    """Solver-neutral measurement of a preflight conformance run (ADR-0066).
-
-    Measurement only: ``preflight.step_conformance`` owns ``IDENTITY_TOLERANCE``
-    and pass/fail judgment. Any non-empty ``extra_failures`` (e.g. Selective
-    Mass Scaling, Selective Spring Scaling, ``.dat``-vs-``stdout`` energy
-    disagreement, or abnormal termination) fails ``step_conformance`` cleanly.
-    """
+    """Solver-neutral measurement of a preflight conformance run (ADR-0066)."""
 
     status: ProbeStatus
     summary: str = ""
@@ -91,29 +71,16 @@ class ConformanceProbeResult:
 
 @dataclass(frozen=True)
 class ArchivePlan:
-    """Solver-owned file buckets in a case directory for archiving.
+    """Solver-owned file buckets in a case directory for archiving."""
 
-    ``datagen/archive.py`` always archives ``provenance.json``, ``run.json``,
-    and ``solver.deck_filename(case_id)`` alongside these buckets.
-    ``run_files`` and ``export_files`` list existing files; ``retained_files``
-    lists the expected heavy raw paths (unfiltered) so ``archive.py`` can
-    report missing retained artifacts accurately while copying/pruning present
-    files.
-    """
-
-    run_files: tuple[Path, ...] = ()  # always archived (logs/status/audit)
-    export_files: tuple[Path, ...] = ()  # intermediate exports (e.g. .npz)
-    retained_files: tuple[Path, ...] = ()  # expected heavy DBs retained on subset
+    run_files: tuple[Path, ...] = ()
+    export_files: tuple[Path, ...] = ()
+    retained_files: tuple[Path, ...] = ()
 
 
 @dataclass(frozen=True)
 class ExampleScaffoldTemplate:
-    """Pure ``ScaffoldTemplate`` naming a directory under ``datagen/examples/``.
-
-    Holds plain strings only so ``structbench.solvers`` never imports or
-    references ``structbench.datagen``; ``datagen/template.py`` resolves the
-    package-data directory via ``importlib.resources``.
-    """
+    """``ScaffoldTemplate`` naming a directory under ``datagen/examples/``."""
 
     example_name: str
     files: tuple[str, ...] = DEFAULT_SCAFFOLD_FILES
@@ -129,15 +96,7 @@ class InputReader(Protocol):
 
 
 class RunEvidenceReader(Protocol):
-    """E2-E5: collects whitelisted ``RunEvidence`` from a case directory.
-
-    Must be stateless and thread-safe (invoked under ``ThreadPoolExecutor`` in
-    ``datagen/run.py``). When ``include_ledger=False``, skip heavy ledger files
-    (e.g. ``.npz`` or multi-hundred-MB ``.dat``) and read only fast termination,
-    identity, and diagnostic records. When ``archived=True``, tolerate
-    intentionally omitted/pruned heavy outputs (e.g. missing CalculiX ``.frd``
-    EOF sentinel on archived or pruned cases).
-    """
+    """E2-E5: collects whitelisted ``RunEvidence`` from a case directory."""
 
     def read_run_evidence(
         self,
@@ -150,12 +109,7 @@ class RunEvidenceReader(Protocol):
 
 
 class CaseConverter(Protocol):
-    """Converts a completed case directory into a validated strict-SI ``Case``.
-
-    Pure in-memory: performs zero filesystem writes (``datagen/convert.py``
-    owns atomic ``.partial.h5 -> .h5`` persistence and conversion receipts) and
-    MUST call ``validate(case)`` before returning.
-    """
+    """Converts a completed case directory into a validated strict-SI ``Case``."""
 
     def is_convertible(self, case_dir: Path, case_id: str | None = None) -> bool: ...
 
@@ -188,12 +142,7 @@ class JobRunner(Protocol):
         ...
 
     def resolve_executable(self, executable: str) -> str | None:
-        """Resolve native executable (``shutil.which``) or virtual specifier.
-
-        For CalculiX ``docker:<image>``, verifies the ``docker`` binary,
-        daemon reachability (``docker info``), and local image presence
-        (``docker image inspect``) before any worker thread spawns.
-        """
+        """Resolve native executable (``shutil.which``) or virtual specifier."""
         ...
 
     def build_run_command(
@@ -271,13 +220,7 @@ class CaseArchiver(Protocol):
         solver_status: SolverStatus,
         allow_experimental: bool = False,
     ) -> str | None:
-        """Return ``None`` iff ALL ``artifacts`` are safe to delete atomically.
-
-        Default-refuses ``solver_status == "experimental"`` unless
-        ``allow_experimental=True`` and requires cryptographic verification
-        (Abaqus ``.npz`` manifest ``odb_sha256``; CalculiX conversion receipt
-        matching every raw artifact SHA-256 and verified archived ``.h5``).
-        """
+        """Return ``None`` iff ALL ``artifacts`` are safe to delete atomically."""
         ...
 
 
@@ -296,11 +239,7 @@ class ScaffoldTemplate(Protocol):
 
 @dataclass(frozen=True)
 class Solver:
-    """Stateless descriptor and 8-slot capability facade for one FEM solver.
-
-    Unsupported capabilities are ``None`` (zero ``NotImplementedError`` stubs).
-    Consumers narrow ``solver.<slot> is not None`` statically under ``mypy``.
-    """
+    """Stateless descriptor and 8-slot capability facade for one FEM solver."""
 
     name: str
     display_name: str
@@ -349,13 +288,7 @@ class Solver:
 
 
 class SolverRegistry:
-    """Immutable, injectable mapping from solver IDs and aliases to ``Solver``.
-
-    No global mutable singleton exists. Composition roots obtain the built-in
-    registry from ``structbench.solvers.default_registry()`` and inject it;
-    tests build isolated ``SolverRegistry([...])`` instances or derive copies
-    via :meth:`with_solver`.
-    """
+    """Immutable mapping from solver IDs and aliases to ``Solver``."""
 
     def __init__(self, solvers: Iterable[Solver] = ()) -> None:
         by_id: dict[str, Solver] = {}

@@ -21,7 +21,6 @@ import pytest
 
 _SRC = pathlib.Path("src")
 _COMPOSITION_ROOTS = {"cli/datacheck.py", "datagen/_wiring.py"}
-_DECK_SHIM = "datagen/abaqus/deck.py"
 _PROBLEM = re.compile(r"datagen/examples/[^/]+/problem\.py")
 _DECK = re.compile(r"structbench\.solvers\.[a-z0-9]+\.deck")
 _NEVER_IN_SOLVERS = {"torch", "torch_geometric", "scipy"}
@@ -71,8 +70,6 @@ def _allowed(where: str, target: str) -> bool:
     if target == "structbench.solvers":
         return where in _COMPOSITION_ROOTS
     if _under(target, "structbench.solvers"):
-        if where == _DECK_SHIM:
-            return target == "structbench.solvers.abaqus.deck"
         return bool(_PROBLEM.fullmatch(where) and _DECK.fullmatch(target))
     return True
 
@@ -148,7 +145,6 @@ def _write(src: pathlib.Path, where: str, code: str) -> None:
         ("solvers/abaqus/exporter.py", "def f():\n    import odbAccess"),
         ("cli/datacheck.py", "from ..solvers import default_registry"),
         ("datagen/_wiring.py", "from structbench.solvers import default_registry"),
-        ("datagen/abaqus/deck.py", "from structbench.solvers.abaqus.deck import num"),
         (
             "datagen/examples/rod/problem.py",
             "from structbench.solvers.abaqus import deck",
@@ -171,7 +167,7 @@ def test_an_allowed_import_passes(tree: pathlib.Path, where: str, code: str) -> 
         (
             "solvers/abaqus/exporter.py",
             "from importlib import resources\n"
-            "HERE = resources.files('structbench.datagen.abaqus')",
+            "HERE = resources.files('structbench.datagen.mesh')",
             "structbench.datagen",
         ),
         (
@@ -203,11 +199,6 @@ def test_an_allowed_import_passes(tree: pathlib.Path, where: str, code: str) -> 
         (
             "datagen/examples/rod/problem.py",
             "from structbench.solvers.abaqus import input",
-            "structbench.solvers.abaqus.input",
-        ),
-        (
-            "datagen/abaqus/deck.py",
-            "from structbench.solvers.abaqus.input import x",
             "structbench.solvers.abaqus.input",
         ),
         ("eval/force.py", "from ..datagen import mesh", "structbench.datagen"),
