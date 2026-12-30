@@ -52,6 +52,26 @@ _LSDYNA_DECK = "\n".join(
 _ABAQUS_DECK = "\n".join(["*Heading", "** Job name: Cantilever", "*Static", "1., 1."])
 
 
+def _opencourant_deck() -> str:
+    from structbench.solvers.opencourant.deck import RodImpact
+
+    return RodImpact(
+        radius=5.0,
+        length=40.0,
+        n_r=2,
+        n_z=8,
+        youngs=124000.0,
+        poisson=0.34,
+        density=0.00896,
+        yield_stress=200.0,
+        hardening=500.0,
+        v0=150.0,
+        end_time=2.0**-8,
+        output_interval=2.0**-10,
+        time_step=2.0**-20,
+    ).input_deck()
+
+
 def _case(deck: str | None, solver: str | None) -> Case:
     provenance = None if solver is None else Provenance(solver, "unknown", "2026-09-24")
     return Case(
@@ -155,7 +175,11 @@ def test_an_unreadable_input_puts_a_platform_reason_on_an_e1_gated_row() -> None
     assert blamed == []
 
 
-_DECKS = {"abaqus": _ABAQUS_DECK, "lsdyna": _LSDYNA_DECK}
+_DECKS = {
+    "abaqus": _ABAQUS_DECK,
+    "lsdyna": _LSDYNA_DECK,
+    "opencourant": _opencourant_deck(),
+}
 
 
 @pytest.mark.parametrize("name", [name for name, _ in _REGISTRY.input_readers()])

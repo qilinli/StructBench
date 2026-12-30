@@ -1,0 +1,71 @@
+# The OpenCourant example: one copper-like rod striking a frictionless rigid wall.
+# Units: g-mm-ms (gram, mm, ms -> N, MPa, mJ). Canonical files are written in SI.
+# The clock is short so one pilot run finishes quickly. Production data would
+# use a longer horizon and a finer mesh.
+
+[dataset]
+name = "opencourant_rod"
+case_prefix = "OCR"
+units = "g-mm-ms"
+solver = "opencourant"
+dimension = 2
+
+[declaration]
+unit_system = "g-mm-ms"
+discretisation = "FEM"
+erosion = false
+fields = [
+    "node/displacement", "node/velocity", "node/acceleration",
+    "solid/stress", "solid/effective_plastic_strain",
+    "global/kinetic_energy", "global/internal_energy", "global/hourglass_energy",
+    "global/total_energy", "global/plastic_dissipation", "global/external_work",
+    "global/reaction_force_2_wall",
+]
+
+[fixed]
+E = 124000.0
+nu = 0.34
+rho = 8.96e-3
+L = 40.0
+D = 10.0
+sigma0 = 200.0
+H = 500.0
+wedge_angle_deg = 2.0
+initial_gap = 1.0e-3
+frame_interval = 0.0009765625   # ms, 2^-10
+n_intervals = 8                # 9 stored frames, to 0.0078125 ms
+time_step = 9.5367431640625e-7  # ms, 2^-20
+
+[variables]
+v0 = [100.0, 200.0]
+
+[splits.train]
+n = 2
+seed = 1
+
+[splits.pilot]
+points = [
+  { v0 = 150.0 },
+]
+categorical = { refine = ["1"] }
+probe = true
+
+[levels]
+refine_key = "refine"
+production = "1"
+pilot = ["1"]
+symmetry = "axisymmetric"
+
+[pilot]
+split = "pilot"
+fine_cases = ["OCR-pilot-0000"]
+min_free_gb = 5.0
+accepted_gaps = ["solver_identity_complete"]
+increment_key = "time_step"
+increment_factors = []
+frame_factor = 0.0
+
+[qoi]
+names = ["final_length", "face_radius"]
+units = ["m", "m"]
+tolerance = [0.01, 0.02]
