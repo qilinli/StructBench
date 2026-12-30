@@ -65,9 +65,6 @@ def test_collate_samples_output_unaffected_by_traj_idx_key():
     assert "traj_idx" not in out
 
 
-# --- ADR-0050/0051 k-frames-per-call: k-frame target span ---
-
-
 def test_window_dataset_kframe_target_shapes_and_count():
     # T=6, input_frames=3, k=2 -> starts t in {3,4} (t+k<=6) -> 2 samples;
     # target span positions[t:t+2] -> (P, k, dim) / (P, k).
@@ -101,9 +98,6 @@ def test_window_dataset_k1_default_matches_pre_0051():
     explicit = WindowDataset([_traj("a", 5)], input_frames=3, target_frames=1)
     assert len(default) == len(explicit) == 3
     assert default[0]["next_position"].shape == (5, 2)  # (P, dim), not (P, 1, dim)
-
-
-# --- ADR-0062: FlowMapPairDataset -----------------------------------------
 
 
 def _pair_traj(T: int = 8, P: int = 4, dim: int = 2, C: int = 2) -> CaseTrajectory:
@@ -168,9 +162,6 @@ def test_flowmap_sample_contract():
     np.testing.assert_array_equal(s["input_aux"].numpy(), tr.aux[t0])
     np.testing.assert_array_equal(s["next_position"].numpy(), tr.positions[t])
     np.testing.assert_array_equal(s["next_aux"].numpy(), tr.aux[t])
-
-
-# --- ADR-0063: FlowMapChainDataset -----------------------------------------
 
 
 def test_flowmap_chain_index_and_contract():

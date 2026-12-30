@@ -54,9 +54,6 @@ def test_deforming_plate_has_no_loading_scalar():
     assert get_benchmark("deforming_plate").loading_scalar is None
 
 
-# --- several case scalars, named by the definition ---
-
-
 CASE = "NB-I-320-Bullet-a-120"
 
 

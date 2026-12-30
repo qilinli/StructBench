@@ -104,9 +104,6 @@ def test_a_split_may_be_marked_as_a_probe():
     assert [s.probe for s in splits] == [True, False]
 
 
-# --- ADR-0074 (open-evaluation plan §6): grid and withheld splits ---
-
-
 def test_grid_enumerates_the_full_factor_grid_in_list_order():
     split = _split(grid={"a": [0.25, 0.75], "b": [12.0, 18.0], "kind": ["x", "y"]})
     assert split.n == 8 and split.grid["kind"] == ("x", "y")

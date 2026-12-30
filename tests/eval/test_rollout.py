@@ -336,9 +336,6 @@ def test_rollout_scored_frames_windows_qois():
     np.testing.assert_allclose(res.qoi_error["last_x"], 0.0, atol=1e-5)
 
 
-# --- ADR-0050/0051 k-frames-per-call: bundled rollout (rank-dispatch) ---
-
-
 class _KFrameConstVelSim:
     """Predicts ``k`` constant-velocity frames as a ``(P, k, dim)`` bundle.
 
@@ -419,9 +416,6 @@ def test_kframe_one_step_scores_first_bundle_frame():
     rmse = one_step_position_rmse(_KFrameConstVelSim(4), traj, input_frames=2)
     assert rmse.shape == (10,)
     np.testing.assert_allclose(rmse, 0.0, atol=1e-5)
-
-
-# --- ADR-0062: flow_map_rollout --------------------------------------------
 
 
 class _AnchorRecorder:

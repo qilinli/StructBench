@@ -28,11 +28,6 @@ tool = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(tool)
 
 
-# --------------------------------------------------------------------------
-# Unit tests: the pure pooled_rmse(pred, true) -> (sse, count) core.
-# --------------------------------------------------------------------------
-
-
 def test_pooled_rmse_known_error_vector():
     """A single node-step with a 3-4-0 position error: sse=25, count=3."""
     true = np.zeros((1, 1, 3), dtype=np.float32)
@@ -95,10 +90,8 @@ def test_pooled_vs_mean_of_case_diverges_on_unequal_node_counts():
     assert abs(pooled - mean_of_case) > 1.0
 
 
-# --------------------------------------------------------------------------
 # File-level test: main() wired through synthetic evaluate()-shaped
 # artifacts + canonical cases, asserting the JSON report and gate verdict.
-# --------------------------------------------------------------------------
 
 
 def _mini_spec(test_ids: list[str]) -> BenchmarkSpec:

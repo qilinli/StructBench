@@ -50,11 +50,6 @@ def test_viz_resolve_missing_config_raises(tmp_path: Path) -> None:
         _resolve_run_spec(tmp_path)
 
 
-# ---------------------------------------------------------------------------
-# split_and_case stem parser — covers all three rollout families
-# ---------------------------------------------------------------------------
-
-
 def _parse(stem: str) -> tuple[str, str]:
     from structbench.viz.__main__ import split_and_case
 
@@ -64,7 +59,6 @@ def _parse(stem: str) -> tuple[str, str]:
 class TestSplitAndCase:
     """split_and_case must parse stems from every benchmark family."""
 
-    # --- Taylor family ---
     def test_taylor_val(self) -> None:
         assert _parse("val-T-20-60-100") == ("val", "T-20-60-100")
 
@@ -74,7 +68,6 @@ class TestSplitAndCase:
     def test_taylor_test_extrap(self) -> None:
         assert _parse("test_extrap-T-20-60-200") == ("test_extrap", "T-20-60-200")
 
-    # --- Notch-beam family ---
     def test_notch_bend_val(self) -> None:
         assert _parse("val-NB-B-320-Ab-16") == ("val", "NB-B-320-Ab-16")
 
@@ -90,14 +83,12 @@ class TestSplitAndCase:
             "C_60_240_V22_extrapolation",
         )
 
-    # --- Wave 1-D family ---
     def test_wave_val(self) -> None:
         assert _parse("val-W1D-300-2") == ("val", "W1D-300-2")
 
     def test_wave_test_extrap(self) -> None:
         assert _parse("test_extrap-W1D-500-8") == ("test_extrap", "W1D-500-8")
 
-    # --- Error path ---
     def test_no_separator_raises(self) -> None:
         with pytest.raises(ValueError, match="does not match"):
             _parse("nocaseid")

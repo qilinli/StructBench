@@ -35,9 +35,6 @@ def test_property_keys_are_the_block_in_render_order():
     )
 
 
-# --- closure -----------------------------------------------------------------
-
-
 def test_closure_of_equal_series_is_one():
     err = np.array([0.1, 0.2, 0.3])
     assert closure_ratio(err, err) == pytest.approx(1.0)
@@ -57,9 +54,6 @@ def test_closure_with_zero_one_step_error_is_nan():
     assert math.isnan(closure_ratio(np.array([0.1, 0.1]), np.zeros(2)))
 
 
-# --- error growth ------------------------------------------------------------
-
-
 def test_error_growth_recovers_an_exponential_rate():
     t = np.arange(20)
     assert error_growth(np.exp(0.1 * t)) == pytest.approx(0.1, abs=1e-9)
@@ -77,9 +71,6 @@ def test_error_growth_drops_zero_frames_and_needs_two():
     assert error_growth(err) == pytest.approx(0.2, abs=1e-9)
     assert math.isnan(error_growth(np.array([0.5])))
     assert math.isnan(error_growth(np.array([0.0, 0.5])))
-
-
-# --- yield bound -------------------------------------------------------------
 
 
 def _stress_at(ratio: float, peeq: np.ndarray) -> np.ndarray:
@@ -113,9 +104,6 @@ def test_yield_rate_is_a_fraction_of_samples():
     )
 
 
-# --- plastic-strain monotonicity ---------------------------------------------
-
-
 def test_peeq_rate_is_zero_on_a_monotone_block():
     peeq = np.cumsum(np.random.default_rng(0).random((6, 5)), axis=0)
     assert peeq_decrease_rate(peeq, 0.0) == 0.0
@@ -126,9 +114,6 @@ def test_peeq_rate_counts_drops_beyond_the_tolerance():
     peeq[3, 2] -= 1.5  # one drop of 0.5 among 25 steps; recovers at frame 4
     assert peeq_decrease_rate(peeq, 1.0) == 0.0
     assert peeq_decrease_rate(peeq, 0.25) == pytest.approx(1.0 / 25.0)
-
-
-# --- state sufficiency -------------------------------------------------------
 
 
 def test_sufficiency_is_one_when_the_predictions_are_exact():
@@ -151,16 +136,10 @@ def test_sufficiency_is_nan_for_a_pair_that_does_not_diverge():
     assert math.isnan(state_sufficiency(x, x, x, x))
 
 
-# --- von Mises ---------------------------------------------------------------
-
-
 def test_numpy_von_mises4_matches_the_torch_helper():
     stress = np.random.default_rng(3).normal(size=(4, 6, 4)) * 100.0
     expected = von_mises4_torch(torch.from_numpy(stress)).numpy()
     np.testing.assert_allclose(von_mises4(stress), expected, rtol=1e-12)
-
-
-# --- a non-finite prediction is undefined, never admissible --------------------
 
 
 def test_yield_rate_is_nan_on_a_non_finite_block():

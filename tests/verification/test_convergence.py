@@ -77,9 +77,6 @@ def fields(xy, conn, frames=3):
     return node, element
 
 
-# --- Richardson ---------------------------------------------------------------
-
-
 def test_second_order_data_give_order_two_and_the_exact_limit():
     # f = 1 + 0.04 (h/h0)^2 on h, h/2, h/4
     x = cv.richardson({"1": 1.04, "2": 1.01, "4": 1.0025}, ratio=2.0)
@@ -107,9 +104,6 @@ def test_data_without_an_order_say_why(values, status):
 def test_richardson_needs_exactly_three_levels():
     with pytest.raises(ValueError, match="three"):
         cv.richardson({"1": 1.0, "2": 1.0}, ratio=2.0)
-
-
-# --- nesting and restriction --------------------------------------------------
 
 
 @pytest.mark.parametrize("k", [2, 4])
@@ -163,9 +157,6 @@ def test_restriction_keeps_trailing_components_and_refuses_a_stranger():
     oxy, oconn = grid(4, 4, 1.2, 1.0)  # wider: children outside every coarse element
     with pytest.raises(cv.NestingError):
         cv.Restriction(cxy, cconn, oxy, oconn)
-
-
-# --- field errors on cases ----------------------------------------------------
 
 
 def _pair(scale_disp=1.0, drop=None):

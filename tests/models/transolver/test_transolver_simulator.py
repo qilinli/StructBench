@@ -193,9 +193,6 @@ def test_scripted_types_must_be_subset_of_kinematic_types():
         TransolverSimulator(scripted_types=(5,), kinematic_types=(1, 3))
 
 
-# --- ADR-0050/0051 prediction-scheme axis (frames_per_call) ---
-
-
 def test_frames_per_call_defaults_to_one():
     # Default is the byte-identical autoregressive scheme.
     assert TransolverSimulator()._k == 1
@@ -309,9 +306,6 @@ def test_kframe_bundled_rollout_moving_kinematic_keeps_pointer_synced():
     np.testing.assert_allclose(res.predicted_positions[:, 2], pos[:, 2], atol=1e-4)
 
 
-# --- ADR-0051 B: impact-velocity scalar loading feature ---
-
-
 def test_impact_velocity_feature_widens_node_in_by_one():
     off = _tiny_sim(impact_velocity_feature=False)
     on = _tiny_sim(impact_velocity_feature=True)
@@ -350,9 +344,6 @@ def test_impact_velocity_feature_predicts_with_bound_scalar():
         gt[0:2].permute(1, 0, 2).contiguous(), torch.tensor([P]), types
     )
     assert nxt.shape == (P, 3) and aux.shape == (P, 1)
-
-
-# --- ADR-0053 time-conditioned scheme ---
 
 
 def test_time_conditioned_node_in_and_property():
@@ -435,9 +426,6 @@ def test_predict_state_at_two_different_times_differ():
     p1, _ = sim.predict_state_at(2, 2 / (T - 1))
     p2, _ = sim.predict_state_at(6, 6 / (T - 1))
     assert not torch.allclose(p1[free], p2[free])
-
-
-# --- several case scalars: one input channel each ---
 
 
 def test_several_case_scalars_widen_node_in_by_their_count():

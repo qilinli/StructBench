@@ -101,10 +101,6 @@ def test_figure_alt_defaults_blank():
     assert BenchmarkFigure(path="assets/x.png", caption="c").alt == ""
 
 
-# --- V&V identity fields and the compliance table (ADR-0065 follow-up 2,
-# plan of 2026-11-08) ---
-
-
 def _full_compliance(status="missing"):
     return tuple(ComplianceRow(item, status, "a reason") for item in STANDARD_ITEMS)
 

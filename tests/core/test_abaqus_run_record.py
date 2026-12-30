@@ -193,8 +193,6 @@ def test_a_clean_message_file_reports_zero_from_its_own_summary() -> None:
     assert evidence.n_errors == 0 and evidence.n_warnings == 0
 
 
-# --- Abaqus/Explicit (format of the 2026-09-24 conformance run; values invented)
-
 _EXPLICIT_HEAD = (
     "Abaqus/Explicit 2025                             DATE 01-Jan-2026  TIME 00:00:00\n"
     " NUMERICAL PRECISION USED FOR THIS Abaqus/Explicit ANALYSIS\n"

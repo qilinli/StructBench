@@ -73,7 +73,7 @@ _CLASSES = (
         monotone=True,
         yield_law="tabulated_j2",
     ),
-    # ADR-0067. The K&C slot holds a scaled damage measure, not plastic
+    # The K&C slot holds a scaled damage measure, not plastic
     # strain: unitless on 0..2, measured exactly so across 22 notch cases,
     # with zero decreasing samples in ~66 million. Its yield surface is
     # pressure-dependent and generated internally from the unconfined
@@ -85,7 +85,7 @@ _CLASSES = (
         monotone=True,
         yield_law="not_assessable",
     ),
-    # ADR-0067. Bilinear kinematic/isotropic hardening: the yield law is
+    # Bilinear kinematic/isotropic hardening: the yield law is
     # stated by `sigy` and `etan`, not by knots, so there is no tabulated
     # curve to compare a stress against.
     MaterialClass(

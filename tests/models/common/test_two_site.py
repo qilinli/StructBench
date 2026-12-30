@@ -221,9 +221,6 @@ def test_decode_rejects_a_wrong_channel_width():
         quad_increment(coords, coords, cells, "shell")
 
 
-# --- The admissible arm in two forms (ADR-0075 clause 3 note, 2026-11-08) ---
-
-
 def _exact_trace(dev: torch.Tensor) -> torch.Tensor:
     """The deviator trace summed in the layout's order: exactly zero means
     zero in floating point, not within a tolerance."""

@@ -390,9 +390,6 @@ def free_flight_seed(
     return replace(trajectory, positions=pos.astype(np.float32))
 
 
-# --- the committed reference record ------------------------------------------
-
-
 def reference_record(
     family: GradientFamily,
     *,

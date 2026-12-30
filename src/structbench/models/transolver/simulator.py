@@ -1430,7 +1430,6 @@ class TransolverSimulator(CaseBoundSimulator):
         pred_norm = pred_norm.reshape(p, k, w)
         return pred_norm, target_norm
 
-    # --- ADR-0054 time-conditioned scheme -----------------------------------
 
     def _kinematic_bc(
         self, gt_position: Tensor, reference_coords: Tensor, kin_mask: Tensor

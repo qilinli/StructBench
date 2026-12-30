@@ -179,9 +179,6 @@ def test_cached_stats_survives_unwritable_cache(tmp_path, monkeypatch):
     np.testing.assert_array_equal(stats.aux_mean, compute_stats([traj]).aux_mean)
 
 
-# --- auxiliary target-space transform (strain-channel study, 2026-07-15) ---
-
-
 def test_aux_transform_round_trips_numpy_and_torch():
     import torch
 

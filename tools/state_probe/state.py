@@ -20,7 +20,6 @@ from numpy.typing import NDArray
 from structbench.benchmarks import get_benchmark
 from structbench.datasets.canonical import n_valid_frames, von_mises_from_voigt
 
-# --- Physical constants -------------------------------------------------
 # Normalisation divisors. Chosen from the deck and the material model, not
 # from dataset statistics: dataset stats move when cases are added, physical
 # constants do not, and the yield bound stays expressible in normalised units.

@@ -70,10 +70,6 @@ from pathlib import Path
 import h5py
 import numpy as np
 
-# ---------------------------------------------------------------------------
-# Paths
-# ---------------------------------------------------------------------------
-
 #: <repo>/tools/ingest/lsdyna/Concrete-Beam-unit-patch/patch_units.py
 #: → repo root is parents[4]; canonical archives per ADR-0031 live at
 #: <repo-parent>/data/StructBench/canonical/<benchmark>/.
@@ -86,9 +82,6 @@ _DEFAULT_ROOTS: tuple[Path, ...] = (
     _CANONICAL_ROOT / "notch_beam_2d_impact",
 )
 
-# ---------------------------------------------------------------------------
-# Dataset paths to scale (all under the HDF5 root)
-# ---------------------------------------------------------------------------
 
 #: SPH element fields that are mass-derived and must be multiplied by 1 000.
 _SPH_FIELDS: tuple[str, ...] = (
@@ -109,11 +102,6 @@ _GLOBAL_FIELDS: tuple[str, ...] = (
 _SCALE_FACTOR = 1_000.0
 
 _LOG = logging.getLogger("patch_units")
-
-
-# ---------------------------------------------------------------------------
-# Per-file logic
-# ---------------------------------------------------------------------------
 
 
 def _patch_file(h5_path: Path, *, dry_run: bool) -> str:
@@ -166,11 +154,6 @@ def _patch_file(h5_path: Path, *, dry_run: bool) -> str:
     return "PATCHED"
 
 
-# ---------------------------------------------------------------------------
-# Derived-cache cleanup
-# ---------------------------------------------------------------------------
-
-
 def _delete_derived(h5_root: Path, *, dry_run: bool) -> int:
     """Delete every file under *h5_root/derived/* and return the count.
 
@@ -193,11 +176,6 @@ def _delete_derived(h5_root: Path, *, dry_run: bool) -> int:
             deleted += 1
 
     return deleted
-
-
-# ---------------------------------------------------------------------------
-# Batch driver
-# ---------------------------------------------------------------------------
 
 
 def _run_batch(roots: list[Path], *, dry_run: bool) -> int:
@@ -231,7 +209,6 @@ def _run_batch(roots: list[Path], *, dry_run: bool) -> int:
                 "  FAIL         %s — %s: %s", h5_path.name, type(exc).__name__, exc
             )
 
-    # --- Derived-cache cleanup ---
     total_deleted = 0
     for root in roots:
         n = _delete_derived(root, dry_run=dry_run)
@@ -245,7 +222,6 @@ def _run_batch(roots: list[Path], *, dry_run: bool) -> int:
             )
         total_deleted += n
 
-    # --- Summary ---
     print()
     if dry_run:
         print(
@@ -267,11 +243,6 @@ def _run_batch(roots: list[Path], *, dry_run: bool) -> int:
         return 1
 
     return 0
-
-
-# ---------------------------------------------------------------------------
-# CLI
-# ---------------------------------------------------------------------------
 
 
 def main(argv: list[str] | None = None) -> int:

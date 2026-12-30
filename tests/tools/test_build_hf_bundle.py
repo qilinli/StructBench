@@ -47,11 +47,6 @@ def _args(**overrides) -> argparse.Namespace:
     return argparse.Namespace(**base)
 
 
-# --------------------------------------------------------------------------
-# Case-id grammars and deck locators.
-# --------------------------------------------------------------------------
-
-
 @pytest.mark.parametrize(
     ("benchmark", "case_id", "expected"),
     [
@@ -125,11 +120,6 @@ def test_deck_path(benchmark, case_id, relative, tmp_path):
     assert tool._deck_path(benchmark, case_id, tmp_path) == tmp_path / relative
 
 
-# --------------------------------------------------------------------------
-# The HF README: front-matter, section separation, citation.
-# --------------------------------------------------------------------------
-
-
 def test_hf_readme_front_matter_and_sections():
     spec = get_benchmark("wave_propagation_1d")
     text = tool._hf_readme(spec, "wave_propagation_1d", "wave-propagation-1d")
@@ -174,11 +164,6 @@ def test_citation_bibtex_reads_citation_cff():
         if line.startswith("doi:")
     )
     assert f"  doi     = {{{doi}}}," in bib
-
-
-# --------------------------------------------------------------------------
-# build(): manifest, held-aside handling, decks, line endings.
-# --------------------------------------------------------------------------
 
 
 def _taylor_tree(

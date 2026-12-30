@@ -43,8 +43,8 @@ command after any interruption. After a change, rebuild, repeat step 2
 (and step 1 when case files changed), and tag the next data version — data
 tags are independent of the code releases.
 
-Reading each ``.h5`` (counts + SHA-256) hydrates OneDrive placeholders —
-run on a fast connection. ``--no-sha256`` and ``--allow-missing`` exist for
+Reading each ``.h5`` (counts + SHA-256) hydrates cloud placeholders.
+Run on a fast connection. ``--no-sha256`` and ``--allow-missing`` exist for
 smoke runs against partial or synthetic data.
 """
 

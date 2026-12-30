@@ -537,7 +537,7 @@ def _train_transolver_fm(
             # anchor actually FED to that query; empty when the knob is off.
             hinge_terms: list[Tensor] = []
             if hinge_knots is not None:
-                # Review finding: a physical floor, not an epsilon — an
+                # A physical floor, not an epsilon: an
                 # all-elastic batch has GT peeq std ~0, and a 1e-6 floor
                 # would amplify the irreversibility term ~1e5x into
                 # clip-saturating spikes that distort the comparator arms.

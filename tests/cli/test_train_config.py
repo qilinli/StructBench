@@ -745,9 +745,6 @@ def test_stability_noise_rejects_negative_values(tmp_path):
             )
 
 
-# --- ADR-0062: anchored flow map ------------------------------------------
-
-
 def _fm_toml(**replacements) -> str:
     """VALID_TRANSOLVER flipped into a valid flow-map config, then patched."""
     s = (
@@ -855,9 +852,6 @@ def test_flowmap_fleet_configs_load():
         assert rc.model.aux_input is True
         canonical = rc.model.flow_map_canonical_interval
         assert canonical in rc.model.flow_map_eval_intervals
-
-
-# --- ADR-0063: anchor-contraction knobs ------------------------------------
 
 
 def test_adr0063_knobs_require_flow_map(tmp_path):
@@ -1022,7 +1016,7 @@ def test_adr0064_structured_requires_state_block(tmp_path):
 
 
 def test_adr0064_hinge_requires_state_block(tmp_path):
-    # Review finding: the hinge slices the canonical channel indices too,
+    # The hinge slices the canonical channel indices too,
     # so it gets the same load-time layout guard as the structured heads.
     cfg = _fm_toml(
         **{"flow_map_consistency_hinge = 0.0": "flow_map_consistency_hinge = 0.1"}

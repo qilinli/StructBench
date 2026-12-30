@@ -230,9 +230,6 @@ def test_trunc_normal_init_applied() -> None:
             assert torch.all(mod.weight == 1.0) and torch.all(mod.bias == 0.0)
 
 
-# --- ADR-0053 time-conditioning (thuml Time_Input scheme) ---
-
-
 def test_timestep_embedding_shape_and_parity() -> None:
     # thuml sinusoidal embedding: (B, dim), cos|sin halves; odd dim gets a
     # trailing zero column.

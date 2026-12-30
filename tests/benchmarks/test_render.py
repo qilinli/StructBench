@@ -176,9 +176,6 @@ def test_committed_index_is_up_to_date():
     assert committed == render_index(_all_specs())
 
 
-# --- per-benchmark landing pages (ADR-0036) ---
-
-
 def test_committed_benchmark_pages_are_up_to_date():
     for name in available_benchmarks():
         page = REPO_ROOT / "docs" / "benchmarks" / f"{name}.md"
@@ -330,9 +327,6 @@ def test_single_metric_group_renders_only_its_tier():
     assert "| CGN baseline | — | 1.50000 |" in text
 
 
-# --- ADR-0055 (amended 2026-08-15): relative L2 is the headline metric ---
-
-
 def _rel_l2_result():
     """A result carrying relative-L2 headline keys, RMSE, and a QoI — the shape
     a registry entry takes once the ADR-0055 amendment's re-eval populates the
@@ -426,7 +420,6 @@ def test_landing_page_folds_protocol_rationale_but_index_does_not():
     assert "docs/benchmarks/taylor_impact_2d.md" in archive
 
 
-# --- results registry + provisional-aware Quickstart selection (ADR-0046, ADR-0055) ---
 # _results_registry is unit-tested directly below, then its wiring into both
 # renderers (immediately before "## Baseline details") is covered further down
 # by the section-ordering and config-path-exists regression tests (Task 3).
@@ -809,9 +802,6 @@ def test_the_archive_readme_says_what_total_energy_is_not():
     assert "kinetic + internal" in bare  # the warning itself is unconditional
 
 
-# --- the V&V identity bullets and the compliance table (ADR-0065 follow-up 2,
-# plan of 2026-11-08) ---
-
 _PRE_PLAN_PAGE_HEADINGS = [
     "## Data at a glance",
     "## Task",
@@ -939,9 +929,6 @@ def test_every_registered_page_carries_a_full_compliance_table():
             assert f"| {label} |" in section, (name, label)
 
 
-# --- the admission list of CONTRIBUTING.md (ADR-0074; open-evaluation plan §10) ---
-
-
 def test_admission_list_has_one_row_per_benchmark_from_the_cards():
     text = render_admission_list(_all_specs())
     rows = [ln for ln in text.splitlines() if ln.startswith("| [")]
@@ -968,8 +955,6 @@ def test_splice_needs_both_markers():
     spliced = splice_admission_list(before, "new\n")
     assert spliced == f"a\n{ADMISSION_START}\n\nnew\n{ADMISSION_END}\nz"
 
-
-# --- ADR-0075 clause 6 (plan 3c): the properties block leads the registry ---
 
 PROPS = "_Properties — reported before accuracy (ADR-0075)_"
 HEAD = "_Headline — pooled relative L2 (↓ better)_"
@@ -1074,8 +1059,6 @@ def test_properties_tier_renders_a_null_property_as_a_dash():
     section = text.split(PROPS, 1)[1].split(HEAD, 1)[0]
     assert "| baseline | — | — | 0.01000 |" in section
 
-
-# --- ADR-0075 clause 5 (plan 3b): the restart family tier ---
 
 RESTART = "_Restart family (ADR-0075 clause 5)_"
 

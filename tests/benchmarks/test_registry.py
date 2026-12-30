@@ -163,9 +163,6 @@ def test_spec_card_aux_declaration_consistency_checked():
         replace(spec, aux_field="axial_stress")
 
 
-# --- ADR-0075 clause 6 (plan 3c): the properties the benchmark defines ---
-
-
 def test_shipped_benchmarks_define_the_two_nodal_properties():
     for name in available_benchmarks():
         assert get_benchmark(name).defined_properties == (
@@ -214,9 +211,6 @@ def test_matched_pairs_are_distinct_known_cases_of_one_split():
         replace(spec, matched_initial_state_pairs=((a, "nope"),))
     with pytest.raises(ValueError, match="same split"):
         replace(spec, matched_initial_state_pairs=((a, spec.splits["train"][0]),))
-
-
-# --- ADR-0075 clause 5 (plan 3b): the restart declaration ---
 
 
 def test_shipped_benchmarks_declare_no_restarts():
@@ -289,9 +283,6 @@ def test_restart_anchors_stay_inside_the_scored_horizon():
     replace(spec, restart_anchors=(bound - 21,), restart_horizons=(20,))
     with pytest.raises(ValueError, match="restart_anchors"):
         replace(spec, restart_anchors=(bound - 20,), restart_horizons=(20,))
-
-
-# --- review minors (plan 3c / 3b) ---
 
 
 def test_matched_pair_must_be_a_pair_not_a_string():

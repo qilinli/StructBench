@@ -242,10 +242,6 @@ def test_scale_constant_value() -> None:
     assert not math.isclose(_SCALE, 4**-0.5)
 
 
-# ---------------------------------------------------------------------------
-# GeoFlareBlock / GeoFlareNet -- integration pins (a), (b), (f).
-# ---------------------------------------------------------------------------
-
 _TINY = dict(n_hidden=16, n_layers=2, n_heads=2, slice_num=4, n_hidden_local=4)
 
 

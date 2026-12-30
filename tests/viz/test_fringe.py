@@ -197,8 +197,6 @@ def test_3d_trajectories_are_projected_to_xy(tmp_path):
     assert out.exists()
 
 
-# --- filled-element fringe (FE meshes) -------------------------------------
-
 from structbench.viz import (  # noqa: E402
     animate_elements,
     element_snapshot,

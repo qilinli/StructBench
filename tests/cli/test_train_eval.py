@@ -1075,9 +1075,6 @@ def test_main_deterministic_flag_is_for_evaluation_and_is_recorded(
     assert pinned["mean"] == plain["mean"]
 
 
-# --- aux target transform + tail weight (strain-channel study, 2026-07-15) ---
-
-
 def test_simulator_inverts_aux_transform_to_raw_units(tmp_path):
     """predict_positions returns raw-unit aux under aux_transform.
 
@@ -1261,8 +1258,6 @@ def test_train_frames_too_small_raises(tmp_path):
             "cpu",
         )
 
-
-# --- mgn family dispatch (Task 4a, ①-c2) ---
 
 #: Tiny architecture so a checkpoint builds fast.
 SMALL_MGN = {
@@ -1491,9 +1486,6 @@ def test_evaluate_mgn_family_rejects_non_mesh_benchmark(tmp_path, monkeypatch):
         evaluate([case_id], data_root, out_dir, "cpu", save_artifacts=False)
 
 
-# --- transolver family training (Task 5, ADR-0041/0044) ---
-
-
 def test_lr_at_cosine_endpoints_and_monotone():
     """Cosine schedule: lr_init at step 0, the floor at training_steps,
     monotone decreasing in between (ADR-0044)."""
@@ -1674,8 +1666,6 @@ def test_train_transolver_wiring_adamw_cosine_clip(tmp_path, monkeypatch):
     assert changed, "no model parameter changed -- gradient flow is broken"
 
 
-# --- transolver family evaluation (Task 6, ADR-0041) ---
-
 #: Tiny architecture so a checkpoint builds fast; matches `_mesh_local_spec`'s
 #: input_frames=2 and node_type_size high enough for the (1,)-kinematic fixture.
 SMALL_TRANSOLVER = {
@@ -1763,8 +1753,6 @@ def test_evaluate_transolver_family_needs_no_stats_file(tmp_path, monkeypatch):
     assert np.isfinite(per_case["rollout_position_rmse"])
     assert np.isfinite(per_case["rollout_aux_rmse"])
 
-
-# --- geoflare family training + evaluation (Task 6, ADR-0041/0044/0045) ---
 
 #: Tiny architecture so a checkpoint builds fast; matches `_mesh_local_spec`'s
 #: input_frames=2 and node_type_size high enough for the (1,)-kinematic
@@ -2066,9 +2054,6 @@ def test_train_geoflare_wiring_adamw_cosine_clip(
     assert changed, "no model parameter changed -- gradient flow is broken"
 
 
-# --- ADR-0075 clause 5 (plan 3b): the restart task family ---
-
-
 def test_restart_mode_rolls_a_kinematic_scheme_out_from_each_anchor(
     tmp_path, monkeypatch
 ):
@@ -2108,9 +2093,6 @@ def test_restart_mode_refuses_a_benchmark_without_restarts(tmp_path):
     data_root, out_dir = _prepared_run(tmp_path, case_ids)
     with pytest.raises(ValueError, match="declares no restarts"):
         evaluate_restart(case_ids, data_root, out_dir, "cpu", split_name="eval")
-
-
-# --- review minors (plan 3c / 3b) ---
 
 
 def test_evaluate_per_case_keys_are_exactly_the_registry_contract(tmp_path):

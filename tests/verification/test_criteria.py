@@ -61,9 +61,6 @@ def _judge_one(
     return judge(data, criteria).cases[0].results[0]
 
 
-# --- the records --------------------------------------------------------------
-
-
 def test_a_criterion_needs_a_bound_a_rationale_and_a_known_quantity() -> None:
     def make(**kw: object) -> Criterion:
         base = {
@@ -129,9 +126,6 @@ def test_the_quantities_shipped_without_a_criterion_are_the_named_ones() -> None
         "yield_ratio_max",
         "plastic_dissipation_late_growth",  # measured only (plan 2)
     }
-
-
-# --- judge --------------------------------------------------------------------
 
 
 def test_a_requirement_passes_or_fails() -> None:

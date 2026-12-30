@@ -26,9 +26,6 @@ def _x(p: int = 5) -> torch.Tensor:
     return torch.randn(p, 16)
 
 
-# --- byte-identical when both flags are off ----------------------------------
-
-
 def test_defaults_are_off():
     a = _attn()
     assert a.adaptive_temperature is False
@@ -57,9 +54,6 @@ def test_slice_weights_are_a_distribution():
         assert (w >= 0).all()
 
 
-# --- adaptive temperature -----------------------------------------------------
-
-
 def test_adaptive_temperature_param_set():
     a = _attn(adaptive_temperature=True)
     assert hasattr(a, "proj_temperature")
@@ -70,9 +64,6 @@ def test_adaptive_temperature_param_set():
     temp = torch.clamp(a.proj_temperature(x_mid) + a.temperature_bias, min=0.01)
     assert temp.shape == (5, 2, 1)
     assert (temp >= 0.01).all()
-
-
-# --- slice reparam: train-only Gumbel (ADR-0057 D2) ---------------------------
 
 
 def test_reparam_is_stochastic_in_train_mode():
@@ -90,9 +81,6 @@ def test_reparam_is_deterministic_and_noop_in_eval_mode():
     x_mid = a.in_project_x(x).reshape(-1, a.heads, a.dim_head)
     ref = torch.softmax(a.in_project_slice(x_mid) / a.temperature, dim=-1)
     assert torch.equal(w1, ref)
-
-
-# --- threading through the full network --------------------------------------
 
 
 def _net(**kw) -> TransolverNet:

@@ -346,9 +346,6 @@ def test_anchor_interface_carries_the_physical_state_unscaled(decoder):
     assert torch.equal(sim._anchor_state, st)
 
 
-# --- The admissible arm in two forms (ADR-0075 clause 3 note, 2026-11-08) ---
-
-
 class _WildNet(torch.nn.Module):
     """Stands in for the network: emits large random values of the right
     width, so the invariants are checked for ANY head output."""
