@@ -24,7 +24,8 @@ from dataclasses import dataclass, field
 from pathlib import Path
 
 from structbench.core.exceptions import StructBenchError
-from structbench.core.io import abaqus_export_to_case, write_case
+from structbench.core.io import write_case
+from structbench.solver import require_exporter, solver_for
 
 
 @dataclass
@@ -53,22 +54,25 @@ def convert_sweep(
     out = out or sweep / "canonical"
     dataset_id = dataset_id or sweep.name
     report = ConvertReport()
+    solver = solver_for("abaqus")
+    if solver is None:
+        raise RuntimeError("Abaqus is not bound")
+    exporting = require_exporter(solver)
     for case_dir in sorted(p for p in sweep.iterdir() if (p / "run.json").is_file()):
         if splits and _load(case_dir / "provenance.json").get("split") not in splits:
             continue
         target = out / f"{case_dir.name}.h5"
         partial = target.with_suffix(".partial.h5")
         completed = _load(case_dir / "run.json").get("status") == "completed"
-        exported = (case_dir / f"{case_dir.name}.npz").is_file()
+        exported = exporting.exporter.is_exported(case_dir, case_dir.name)
         if not (completed and exported) or target.exists():
             report.skipped += 1
             continue
         try:
             prov = _load(case_dir / "provenance.json")
             run = _load(case_dir / "run.json")
-            case = abaqus_export_to_case(
-                case_dir / f"{case_dir.name}.npz",
-                (case_dir / f"{case_dir.name}.inp").read_text(encoding="utf-8"),
+            case = exporting.converter.convert_to_case(
+                case_dir,
                 source_units=prov["units"],
                 dimension=2,
                 case_id=case_dir.name,

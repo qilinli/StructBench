@@ -10,7 +10,7 @@ import ast
 import pathlib
 
 _SRC = pathlib.Path("src")
-_ALLOWED = {"core", "datasets", "verification"}
+_ALLOWED = {"core", "datasets", "verification", "solver"}
 
 
 def _first_party_targets(path: pathlib.Path, src: pathlib.Path) -> set[str]:
@@ -63,7 +63,7 @@ def test_the_resolver_sees_relative_and_absolute_imports(
     }
 
 
-def test_verification_imports_only_core_and_datasets() -> None:
+def test_verification_imports_only_core_datasets_and_solver() -> None:
     modules = sorted((_SRC / "structbench" / "verification").rglob("*.py"))
     assert modules, "verification package not found - run pytest from the repo root"
     offenders = {

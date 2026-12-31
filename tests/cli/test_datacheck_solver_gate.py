@@ -146,8 +146,9 @@ def test_an_unreadable_input_puts_a_platform_reason_on_an_e1_gated_row() -> None
 
 def test_each_reader_stamps_the_solver_name_it_is_dispatched_on() -> None:
     """Misspelling it silently degraded the conformance row for every case."""
-    from structbench.verification.dataset import INPUT_READERS
+    from structbench.solver import bound_solvers
 
-    for key, reader in INPUT_READERS.items():
-        deck = _LSDYNA_DECK if key == "lsdyna" else _ABAQUS_DECK
-        assert reader(deck, source_units="g-mm-ms").solver == key, key
+    for solver in bound_solvers():
+        deck = _LSDYNA_DECK if solver.name == "lsdyna" else _ABAQUS_DECK
+        facts = solver.input_reader.read_input_facts(deck, source_units="g-mm-ms")
+        assert facts.solver == solver.name, solver.name
