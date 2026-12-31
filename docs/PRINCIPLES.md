@@ -89,7 +89,7 @@ A dependency is a long-term commitment, not a convenience. The bar to add one is
 |---------|---------|-----|
 | numpy | Array core; the case schema's arrays are NumPy arrays | ADR-0013 |
 | h5py | Canonical reader/writer for the HDF5 case format | ADR-0013 |
-| lasso-python | LS-DYNA d3plot parsing in the canonical adapter | ADR-0016 |
+| lasso-python | LS-DYNA d3plot parsing in `core/io/lsdyna.py` | ADR-0016 |
 | torch | Autograd + tensors for the reference ML models | ADR-0018 |
 | torch-geometric | `MessagePassing` base class for the CGN; its `radius_graph` was replaced by a native pure-torch implementation (ADR-0020) | ADR-0018, ADR-0020 |
 | matplotlib | FEM-style fringe visualization; optional `viz` extra, never a hard runtime dependency | ADR-0022 |

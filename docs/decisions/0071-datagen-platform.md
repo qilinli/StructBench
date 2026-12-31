@@ -225,3 +225,14 @@ and the archive stage's default retention of about 5 % of `.odb` files with
 `--prune-odb --yes` deleting the rest. D15: clause 1's move of solver-side code
 into `structbench.datagen.abaqus` amends ADR-0010, which now says so. Still
 owed from part three: the card generator and the full guide.
+
+---
+
+**Amendment (2026-12-31).** Clause 1 still places the pipeline in
+`structbench.datagen` and the Abaqus writers and exporter in
+`structbench.datagen.abaqus`. The parser functions remain in `core/io`.
+Solver-side package code also lives under `structbench.solver.<solver>/`.
+Bound solvers are looked up with `solver_for` and `bound_solvers`. LS-DYNA
+is bound as a `ReadOnlySolver`. Abaqus is bound as an `ExportingSolver` and
+is the datagen stage solver. `SOLVERS` and `EXPERIMENTAL_SOLVERS` remain
+the admission tuples. The package depends on no solver install.

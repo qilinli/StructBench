@@ -9,10 +9,10 @@ item is ADR-0066's, and the code that holds it is named beside it.*
 
 ## The shape of the requirement
 
-The instrument never reads a solver's files. It reads three neutral records,
-and a solver is supported exactly as far as plain reader functions can build
-them from its output (ADR-0068 clause 2: the record types are the whole
-interface):
+The instrument never reads a solver's files. It reads three neutral records.
+A bound solver builds those records through its ports. Lookup is `solver_for`.
+A solver is supported as far as those ports can build the records from its
+output:
 
 | Record | Built from | Holds | Defined in |
 |---|---|---|---|
@@ -33,9 +33,11 @@ goes wrong:
    (`source_missing`), or the platform cannot read it yet (`unsupported`).
    The second never counts against a contributor, so it must not be used
    where the first is true (ADR-0068 clause 3).
-3. **A stored input is read only by its own solver's reader**, chosen by the
-   case's declared `Provenance.solver_name`. A case that stores an input and
-   declares no solver is not parsed at all (ADR-0068 clause 4).
+3. **A stored input is read only by its own solver's reader.** `solver_for`
+   chooses that reader from the case's declared `Provenance.solver_name`.
+   Matching folds `name`, `display_name`, and aliases. An unknown name
+   stays `UNSUPPORTED`. A case that stores an input and declares no solver
+   is not parsed at all (ADR-0068 clause 4).
 
 ## The evidence items
 
@@ -90,13 +92,13 @@ at exact multiples of the interval. Which relations between the two intervals
 a solver's reader can place is the conformance page's to say (LS-DYNA: the
 field interval a whole multiple of the ledger's; Abaqus: equal intervals).
 Solvers add frames of their own (a frame at the termination time, a
-duplicated end-of-step frame); the page says which, and what the adapter does
+duplicated end-of-step frame); the page says which, and what the parser does
 with them.
 
 ### What is declared, not read (E10, and the material)
 
 Units are never read from a solver: the dataset declares its system, and the
-adapter converts to SI. What a history variable holds, and which material
+parser converts to SI. What a history variable holds, and which material
 class a model belongs to, are likewise declared once per dataset; a material
 class the platform does not have is a decision record of its own (ADR-0067,
 ADR-0070).

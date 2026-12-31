@@ -134,8 +134,8 @@ Two consequences for the readers:
   differs by a few ulp, at most 1.8e-7 of frame N's largest magnitude). **Its A does
   not:** in every run of a 2026-09-24 sweep it differed from frame N's, by up
   to 64 % of frame N's largest magnitude, sign changes included. Why is not
-  established. Consumers must expect that frame; the canonical adapter keeps
-  frame N (`core/io/abaqus.py`).
+  established. Consumers must expect that frame; the parser keeps frame N
+  (`core/io/abaqus.py`).
 - **Field data are float32 under `double=both`** (npz dtypes; manifest
   precision `DOUBLE_PRECISION`). The analysis runs in double precision; the
   stored fields do not.
@@ -245,7 +245,7 @@ on what the solver accepted and on measured values, not on the manual.
 - **`ALPHA` is not deviatoric.** Under axial stress it reads `(≈0, α, ≈0)`,
   not `(−α/3, 2α/3, −α/3)`: the solver's backstress follows the whole stress,
   and the yield condition that holds is on the deviator of `S − ALPHA`. The
-  adapter stores `ALPHA` as written (`response/element/solid/backstress`,
+  parser stores `ALPHA` as written (`response/element/solid/backstress`,
   six-component Voigt, Pa); a von Mises measure of `S − ALPHA` needs no
   projection.
 - **The initial state.** `*INITIAL CONDITIONS, TYPE=HARDENING` with the data
@@ -357,13 +357,13 @@ measured values.
   `ALLKE` at frame 0 is 50 J to six figures.
 - **In the export** the element is listed under the instance's
   `elements/MASS` with its one node, and the section list gains
-  `Section-<elset>`. It carries no field output. The adapter leaves it out of
+  `Section-<elset>`. It carries no field output. The parser leaves it out of
   the case; `abaqus_run.abaqus_point_masses` reads the value from the case's
   stored input, in kilograms by node label. The input reader does not take it
   for the part's element type, wherever its block stands.
 - **The reference node in the field output.** Placed in the node set of
   `*NODE OUTPUT`, a rigid body's reference node is stored with `U`, `V`, `A`
-  (and `UR3`, `VR3`, `AR3`, single-component fields the adapter ignores) and
+  (and `UR3`, `VR3`, `AR3`, single-component fields the parser ignores) and
   reaches the case as a node no element uses. The mass times its stored
   acceleration is the force on the body: its peak agreed with the peak of
   the base's `RF2` to 0.08 %.
@@ -470,11 +470,13 @@ Established from the conformance exports:
   exporter.
 
 Then the pipeline's `verify` stage reads the three text files of every case
-through `structbench.core.io.abaqus_run.read_abaqus_run_evidence`
-(`structbench.datagen.collect`), measures the canonical cases against the
-dataset's `[declaration]`, judges the record and writes `run_evidence.json`,
-`measurements.json` and `report.md` into `<sweep>/datacheck/` — the same
-whitelisted evidence record the LS-DYNA glue writes by hand:
+through `solver_for("abaqus").evidence_reader.read_run_evidence`
+(`structbench.datagen.collect`). That port still calls
+`structbench.core.io.abaqus_run.read_abaqus_run_evidence`. `verify` measures
+the canonical cases against the dataset's `[declaration]`, judges the record,
+and writes `run_evidence.json`, `measurements.json` and `report.md` into
+`<sweep>/datacheck/`, the same whitelisted evidence record the LS-DYNA glue
+writes by hand:
 
     structbench-datagen verify --sweep <runs>/<name> --dataset <dataset dir> [--split <split>]
 
