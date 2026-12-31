@@ -1,0 +1,150 @@
+************************************************************************
+**                                                                    **
+**                                                                    **
+**                        OpenCourant Starter                         **
+**                                                                    **
+**            Non-linear Finite Element Analysis Software             **
+**                                                                    **
+**                                                                    **
+**                                                                    **
+**               Linux 64 bits, ARM, GFortran compiler                **
+**                      Double Precision Version                      **
+**                                                                    **
+**                                                                    **
+** CommitID: cb760c206e346eff12161a2268b134ef9d48a4ef                 **
+************************************************************************
+** OpenCourant Software                                               **
+** COPYRIGHT (C) 2026 Siemens                                         **
+** Licensed under GNU Affero General Public License.                  **
+** See License file.                                                  **
+************************************************************************
+ 
+rod on a rigid wall, 4x32 wedge
+ .. UNITS SYSTEM                                                                         
+ .. CONTROL VARIABLES                                                                    
+ .. STARTER RUNNING ON    1 THREAD
+ .. MATERIALS                                                                            
+ .. NODES                                                                                
+ .. SKEW SYSTEMS                                                                         
+ .. PROPERTIES                                                                           
+ .. 3D SOLID ELEMENTS                                                                    
+ .. SUBSETS
+ .. ELEMENT GROUPS
+ .. PART GROUPS
+ .. NODE GROUP
+ .. BOUNDARY CONDITIONS                                                                  
+ .. INITIAL VELOCITIES                                                                   
+ .. DOMAIN DECOMPOSITION
+ .. ELEMENT GROUPS                                                                       
+ .. RIGID WALLS                                                                          
+ .. ELEMENT BUFFER INITIALIZATION                                                        
+
+WARNING ID :    312
+** INCOMPATIBLE KINEMATIC CONDITIONS IN MODEL
+DESCRIPTION :  
+    9 INCOMPATIBLE KINEMATIC CONDITIONS IN MODEL
+ .. GEOMETRY PLOT FILE                                                                   
+ .. PARALLEL RESTART FILES GENERATION                                                    
+  
+------------------------------------------------------------------------
+  
+                   ** COMPUTE TIME INFORMATION **
+  
+ EXECUTION STARTED      :      2026/12/29  10:28:25
+ EXECUTION COMPLETED    :      2026/12/29  10:28:25
+  
+ ELAPSED TIME...........=          0.22 s
+                               00:00:00
+  
+------------------------------------------------------------------------
+
+
+
+     TERMINATION WITH WARNING           
+     ------------------                                                                  
+              0 ERROR(S)            
+              1 WARNING(S)          
+
+
+
+
+PLEASE CHECK LISTING FILE FOR FURTHER DETAILS
+
+
+************************************************************************
+**                                                                    **
+**                                                                    **
+**                         OpenCourant Engine                         **
+**                                                                    **
+**            Non-linear Finite Element Analysis Software             **
+**                                                                    **
+**                                                                    **
+**                                                                    **
+**               Linux 64 bits, ARM, GFortran compiler                **
+**                      Double Precision Version                      **
+**                                                                    **
+**                                                                    **
+** CommitID: cb760c206e346eff12161a2268b134ef9d48a4ef                 **
+************************************************************************
+** OpenCourant Software                                               **
+** COPYRIGHT (C) 2026 Siemens                                         **
+** Licensed under GNU Affero General Public License.                  **
+** See License file.                                                  **
+************************************************************************
+ 
+ ROOT: tied_wedge  RESTART: 0001
+ NUMBER OF HMPP PROCESSES     1
+ 29/12/2026
+ NC=       0 T= 0.0000E+00 DT= 9.5367E-07 ERR=  0.0% DM/M= 0.0000E+00
+     ANIMATION FILE: tied_wedgeA001 WRITTEN
+ NC=    1000 T= 9.5367E-04 DT= 9.5367E-07 ERR=  0.0% DM/M= 0.0000E+00
+ ELAPSED TIME=          0.06 s  REMAINING TIME=          0.19 s
+     ANIMATION FILE: tied_wedgeA002 WRITTEN
+ NC=    2000 T= 1.9073E-03 DT= 9.5367E-07 ERR=  0.0% DM/M= 0.0000E+00
+ ELAPSED TIME=          0.11 s  REMAINING TIME=          0.12 s
+     ANIMATION FILE: tied_wedgeA003 WRITTEN
+ NC=    3000 T= 2.8610E-03 DT= 9.5367E-07 ERR=  0.0% DM/M= 0.0000E+00
+ ELAPSED TIME=          0.16 s  REMAINING TIME=          0.06 s
+     ANIMATION FILE: tied_wedgeA004 WRITTEN
+ NC=    4000 T= 3.8147E-03 DT= 9.5367E-07 ERR=  0.0% DM/M= 0.0000E+00
+ ELAPSED TIME=          0.21 s  REMAINING TIME=          0.01 s
+     ANIMATION FILE: tied_wedgeA005 WRITTEN
+     RESTART FILES: tied_wedge_0001_[0001-0001].rst WRITTEN
+  
+                           ** CPU USER TIME **
+  
+  
+                        ** SUMMARY **
+  
+ #PROC  ELEMENT   KINCOND   INTEG     IO        T0        ASM       RESOL    
+   1   .1050E+00 .9173E-02 .7680E-02 .1358E-01 .5693E-02 .8338E-02 .1785E+00
+ 
+                   ** CUMULATIVE CPU TIME SUMMARY **
+  
+ CONTACT SORTING.............: .0000E+00     0.00 % 
+ CONTACT FORCES..............: .6700E-03     0.38 % 
+ ELEMENT FORCES..............: .1050E+00    58.86 % 
+ KINEMATIC COND..............: .9173E-02     5.14 % 
+ INTEGRATION.................: .7680E-02     4.30 % 
+ ASSEMBLING..................: .8338E-02     4.67 % 
+ OTHERS (including I/O)......: .4757E-01    26.65 % 
+ TOTAL.......................: .1785E+00   100.00 % 
+  
+                   ** MEMORY USAGE STATISTICS **
+  
+ TOTAL MEMORY USED .........................:       36 MB
+ MAXIMUM MEMORY PER PROCESSOR...............:       36 MB
+ MINIMUM MEMORY PER PROCESSOR...............:       36 MB
+ AVERAGE MEMORY PER PROCESSOR...............:       36 MB
+  
+                   ** DISK USAGE STATISTICS **
+  
+ TOTAL DISK SPACE USED .....................:          0 MB
+ ANIMATION/H3D/TH/OUTP SIZE ................:          0 MB
+ RESTART FILE SIZE .........................:          0 MB
+  
+ ELAPSED TIME     =          0.22 s
+                          0:00:00
+  
+     NORMAL TERMINATION      
+     TOTAL NUMBER OF CYCLES  :    4101
