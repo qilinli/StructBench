@@ -1,4 +1,4 @@
-"""What an Abaqus run's own files establish (E2-E5)."""
+"""RunEvidenceReader: what an Abaqus run's own files establish."""
 
 from __future__ import annotations
 

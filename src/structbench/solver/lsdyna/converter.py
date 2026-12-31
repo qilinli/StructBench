@@ -1,4 +1,4 @@
-"""An LS-DYNA run's d3plot and keyword input -> a canonical case."""
+"""CaseConverter: an LS-DYNA run's d3plot and keyword input -> a canonical case."""
 
 from __future__ import annotations
 

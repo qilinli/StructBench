@@ -1,4 +1,4 @@
-"""What an LS-DYNA run's own files establish (E2-E5)."""
+"""RunEvidenceReader: what an LS-DYNA run's own files establish."""
 
 from __future__ import annotations
 

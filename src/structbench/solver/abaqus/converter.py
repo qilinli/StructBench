@@ -1,4 +1,4 @@
-"""A completed Abaqus run's export and input -> a canonical case."""
+"""CaseConverter: a completed Abaqus run's export and input -> a canonical case."""
 
 from __future__ import annotations
 
