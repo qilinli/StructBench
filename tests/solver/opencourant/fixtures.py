@@ -1,20 +1,9 @@
-"""The OpenCourant runs the solver's tests share, as flat case folders.
+"""The public copper-rod OpenCourant run shared by the adapter test.
 
-All three are real output of OpenCourant ``cb760c206e34``: a 4x32 copper rod at
-150 m/s as a two-degree wedge, in g, mm and ms. Each folder is named after its case.
-
-``tied_wedge``
-    Ended normally. ``T01`` and ``A001`` to ``A005`` hold t = 0 and four intervals
-    of 2**-10 ms, at a fixed step of 2**-20 ms.
-``truncated_crash``
-    An earlier run of that rod, started on the wall and not 1 um above it. ``T01`` is
-    cut inside its fourth sample and ``runner.log`` inside a line, as a killed run
-    leaves them. It has no listing or animation.
-``error_termination``
-    The part names a material the deck lacks. The starter stops with three errors
-    and the engine never starts.
-
-The container's host name is replaced in the listings. Nothing else is edited.
+Real output of OpenCourant ``cb760c206e34``: a 4×32 copper rod at 150 m/s as a
+two-degree wedge, in g, mm and ms. ``T01`` and ``A001``–``A005`` cover t = 0 and
+four intervals of 2**-10 ms at a fixed step of 2**-20 ms. The container's host
+name is replaced in the listings; nothing else is edited.
 """
 
 from __future__ import annotations
