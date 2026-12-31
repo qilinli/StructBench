@@ -62,3 +62,13 @@ here. ADR bodies that spell the old path are left as written.
 
 *(Drafted by the agent on the maintainer's instruction; the maintainer
 finalises.)*
+
+## Amendment (2026-12-31): solver-side package code also lives under `structbench.solver.<solver>/`
+
+The 2026-10-01 amendment placed the pipeline's solver-side code under
+`structbench.datagen.<solver>/`. That path still holds the Abaqus deck
+writers and the ODB exporter. Solver-side package code also lives under
+`structbench.solver.<solver>/`, including the bound LS-DYNA and Abaqus
+capability types. The parser functions remain in `core/io`. Dispatch is
+`solver_for` and `bound_solvers`. The package depends on no solver.
+`import structbench` still needs no solver installed.

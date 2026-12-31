@@ -192,8 +192,9 @@ installed:
 
 - the reader pair, `src/structbench/core/io/<solver>.py` and
   `<solver>_run.py`, producing the neutral records (`Case`, `InputFacts`,
-  `RunEvidence`) and registered in the input-reader lookup. The three reader
-  rules are in `docs/datagen/solver-requirements.md`;
+  `RunEvidence`) and bound in `structbench.solver`. Lookup is `solver_for`
+  and `bound_solvers`. Callers use `solver.input_reader.read_input_facts`.
+  The three reader rules are in `docs/datagen/solver-requirements.md`;
 - tests on files the solver wrote, with licence text removed (below);
 - a draft conformance page, `docs/datagen/<solver>-conformance.md`, on the
   template at the end of `solver-requirements.md`, with what is not

@@ -192,3 +192,16 @@ no-abstraction answer are confirmed; the intermediate stays off Hugging Face
 and goes out on request (clause 6, ADR-0040). Clauses 1 and 5 were corrected
 in place on acceptance to the paths ADR-0071 gave the code; clause 8 stands
 except for the one row ADR-0073 D11 lifted it for.
+
+---
+
+**Amendment (2026-12-31).** Clause 2 answered the deferred abstraction
+question with no abstraction, plain reader functions, and one extractor per
+solver selected by a lookup. The current interface is a bound solver of
+type `ReadOnlySolver`, `DirectReadSolver`, or `ExportingSolver`. Dispatch is
+`solver_for` and `bound_solvers`, on a folded solver name, and still fails
+closed. The reader functions in `core/io/` remain. The ports wrap them.
+`input_facts_for` still selects on `Provenance.solver_name` through
+`solver_for`. Clause 1's writers and exporter stay in
+`structbench.datagen.abaqus`. Solver-side package code also lives under
+`structbench.solver.abaqus/`. The package depends on no solver install.
