@@ -17,43 +17,21 @@ it to ``python -m structbench.cli.datacheck measure --run-evidence``.
 from __future__ import annotations
 
 import argparse
-import dataclasses
 import json
 import sys
 from pathlib import Path
 
 from structbench.core import RunEvidence
 from structbench.core.io import dump_run_evidence
-from structbench.core.io.abaqus import abaqus_ledger
-from structbench.core.io.abaqus_run import read_abaqus_run_evidence
-
-
-def _text(path: Path) -> str | None:
-    return (
-        path.read_text(encoding="utf-8", errors="replace") if path.is_file() else None
-    )
+from structbench.solver import solver_for
 
 
 def collect_case(case_dir: Path, source_units: str) -> RunEvidence:
     """One case folder's evidence, with its ledger when the export exists."""
-    stem = case_dir / case_dir.name
-    evidence = read_abaqus_run_evidence(
-        status_text=_text(stem.with_suffix(".sta")),
-        messages_text=_text(stem.with_suffix(".msg")),
-        printed_text=_text(stem.with_suffix(".dat")),
-        source_units=source_units,
-    )
-    export = stem.with_suffix(".npz")
-    if not export.is_file():
-        return evidence
-    try:
-        ledger = abaqus_ledger(export, source_units=source_units)
-    except (ValueError, NotImplementedError):
-        # An export the adapter refuses has no ledger to offer, and saying so
-        # is the record's job; its reason is convert.py's to report.
-        unparsable = evidence.unparsable | {"energy_ledger"}
-        return dataclasses.replace(evidence, unparsable=unparsable)
-    return dataclasses.replace(evidence, ledger=ledger)
+    solver = solver_for("abaqus")
+    if solver is None:
+        raise RuntimeError("Abaqus is not bound")
+    return solver.evidence_reader.read_run_evidence(case_dir, source_units=source_units)
 
 
 def collect_sweep(

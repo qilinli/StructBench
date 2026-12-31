@@ -29,8 +29,8 @@ import numpy as np
 from structbench import __version__
 from structbench.core import DeclaredFacts, RunEvidence
 from structbench.core.io import dump_run_evidence
-from structbench.core.io.abaqus_run import read_abaqus_input_facts
 from structbench.datagen.collect import collect_sweep
+from structbench.solver import solver_for
 from structbench.verification import CaseMeasurements, Verdict
 from structbench.verification.criteria import DatasetReport, judge
 from structbench.verification.dataset import declared_from_toml, measure_cases
@@ -47,8 +47,11 @@ def _without_case(
     folder = sweep / case_id
     prov = json.loads((folder / "provenance.json").read_text(encoding="utf-8"))
     deck = folder / f"{case_id}.inp"
+    solver = solver_for("abaqus")
+    if solver is None:
+        raise RuntimeError("Abaqus is not bound")
     facts = (
-        read_abaqus_input_facts(
+        solver.input_reader.read_input_facts(
             deck.read_text(encoding="utf-8"), source_units=prov["units"]
         )
         if deck.is_file()

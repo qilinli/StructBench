@@ -11,7 +11,7 @@ import pathlib
 from test_verification_import_boundary import _first_party_targets
 
 _SRC = pathlib.Path("src")
-_ALLOWED = {"core", "datasets", "verification", "validation", "datagen"}
+_ALLOWED = {"core", "datasets", "verification", "validation", "datagen", "solver"}
 
 
 def test_datagen_imports_only_its_lower_layers() -> None:

@@ -19,6 +19,7 @@ from .ports import (
     ScaffoldTemplate,
     SolverIdentity,
 )
+from .registry import bound_solvers, solver_for
 from .types import (
     BoundSolver,
     DirectReadSolver,
@@ -46,6 +47,8 @@ __all__ = [
     "RunOutcome",
     "ScaffoldTemplate",
     "SolverIdentity",
+    "bound_solvers",
     "document_facts",
     "require_exporter",
+    "solver_for",
 ]
