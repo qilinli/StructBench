@@ -15,14 +15,25 @@ def bound_solvers() -> tuple[BoundSolver, ...]:
     return (lsdyna_solver(), abaqus_solver())
 
 
+def _fold_solver_name(name: str) -> str:
+    """``"LS-DYNA"``, ``"ls dyna"``, ``"LSDYNA"`` -> ``"lsdyna"``."""
+    return "".join(ch for ch in name.lower() if ch.isalnum())
+
+
 def solver_for(name: str | None) -> BoundSolver | None:
     """The bound solver ``name`` identifies, or ``None`` when none does.
 
-    An unknown or empty name is not guessed.
+    Matching folds punctuation and case, and accepts ``name``,
+    ``display_name``, and declared aliases. An unknown or empty name is not
+    guessed.
     """
     if not name:
         return None
+    folded = _fold_solver_name(name)
+    if not folded:
+        return None
     for solver in bound_solvers():
-        if name in {solver.name, solver.display_name}:
+        identifiers = (solver.name, solver.display_name, *solver.aliases)
+        if folded in {_fold_solver_name(ident) for ident in identifiers}:
             return solver
     return None
