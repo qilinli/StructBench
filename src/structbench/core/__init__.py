@@ -15,6 +15,7 @@ from .evidence import (
     DeclaredFacts,
     EnergyLedger,
     EvidenceItem,
+    EvidenceRequestAudit,
     InputFacts,
     MaterialInput,
     PartTraits,
@@ -45,6 +46,13 @@ from .schema import (
     Provenance,
     Response,
 )
+from .solver import (
+    ArchivePlan,
+    ConformanceProbeResult,
+    LaunchSpec,
+    SolverStatus,
+    is_canonical_solver_id,
+)
 from .validation import validate
 
 __all__ = [
@@ -58,6 +66,7 @@ __all__ = [
     "AbsenceReason",
     "DeclaredFacts",
     "EvidenceItem",
+    "EvidenceRequestAudit",
     "InputFacts",
     "MaterialInput",
     "PartTraits",
@@ -72,6 +81,11 @@ __all__ = [
     "Nodes",
     "Provenance",
     "Response",
+    "ArchivePlan",
+    "ConformanceProbeResult",
+    "LaunchSpec",
+    "SolverStatus",
+    "is_canonical_solver_id",
     "SchemaError",
     "StructBenchError",
     "read_case",

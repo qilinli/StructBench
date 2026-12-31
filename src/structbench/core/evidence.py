@@ -15,7 +15,7 @@ from __future__ import annotations
 
 import math
 import re
-from collections.abc import Mapping
+from collections.abc import Iterable, Mapping
 from dataclasses import dataclass
 from enum import StrEnum
 from types import MappingProxyType
@@ -31,6 +31,7 @@ __all__ = [
     "CardDiscretisation",
     "Discretisation",
     "EvidenceItem",
+    "EvidenceRequestAudit",
     "InputFacts",
     "MaterialInput",
     "PartTraits",
@@ -45,6 +46,7 @@ __all__ = [
 #: followed by ``:``-separated identifiers (a keyword name, a material id).
 _TOKEN = re.compile(r"^[a-z][a-z0-9_]*(:[A-Za-z0-9_.+-]+)*$")
 _UNIT_SYSTEM = re.compile(r"^[a-z]+-[a-z]+-[a-z]+$")
+_DETAIL_TOKEN = re.compile(r"^[a-z0-9_:.+-]{1,64}$")
 
 
 class EvidenceItem(StrEnum):
@@ -192,6 +194,56 @@ class RigidPlane:
     def __post_init__(self) -> None:
         if not math.isclose(math.hypot(*self.normal), 1.0, abs_tol=1e-9):
             raise ValueError(f"normal must be a unit vector, got {self.normal}")
+
+
+@dataclass(frozen=True)
+class EvidenceRequestAudit:
+    """Whether the input asks for the output the run evidence needs (E1)."""
+
+    status: Literal["checked", "unassessed_input", "unsupported"]
+    missing: frozenset[str] = frozenset()
+    n_required: int = 0
+    n_unconfirmed: int = 0
+
+    def __post_init__(self) -> None:
+        if self.status != "checked":
+            if self.missing or self.n_required != 0 or self.n_unconfirmed != 0:
+                raise ValueError(
+                    f"status={self.status!r} must not carry missing tokens or counts"
+                )
+            return
+        if self.n_required < 0 or self.n_unconfirmed < 0:
+            raise ValueError("n_required and n_unconfirmed must be >= 0")
+        if len(self.missing) + self.n_unconfirmed > self.n_required:
+            raise ValueError("len(missing) + n_unconfirmed cannot exceed n_required")
+        for token in self.missing:
+            if not _DETAIL_TOKEN.fullmatch(token):
+                raise ValueError(
+                    f"missing request token must be a detail token, got {token!r}"
+                )
+
+    @classmethod
+    def unsupported(cls) -> EvidenceRequestAudit:
+        return cls(status="unsupported")
+
+    @classmethod
+    def unassessed_input(cls) -> EvidenceRequestAudit:
+        return cls(status="unassessed_input")
+
+    @classmethod
+    def checked(
+        cls,
+        *,
+        missing: Iterable[str] = (),
+        n_required: int,
+        n_unconfirmed: int = 0,
+    ) -> EvidenceRequestAudit:
+        return cls(
+            status="checked",
+            missing=frozenset(missing),
+            n_required=n_required,
+            n_unconfirmed=n_unconfirmed,
+        )
 
 
 @dataclass(frozen=True)

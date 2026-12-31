@@ -7,6 +7,7 @@ import inspect
 from collections.abc import Mapping, Sequence
 from dataclasses import fields
 from pathlib import Path
+from typing import get_type_hints
 
 import pytest
 
@@ -28,6 +29,12 @@ from structbench.solver import (
     require_exporter,
 )
 from structbench.solver import ports as solver_ports
+from structbench.solver.types import (
+    IDENTITY_FIELDS,
+    IDENTITY_PORT,
+    PORT_BY_FIELD,
+    PORTS_BY_TYPE,
+)
 
 _PORTS = (
     "SolverIdentity",
@@ -302,6 +309,36 @@ def test_identity_refuses_an_illegal_case_id_or_path() -> None:
     assert solver.validate_work_dir(Path("runs/rod")) is None
     assert solver.validate_work_dir(Path("runs/../etc")) is not None
     assert solver.deck_filename("rod_01") == "rod_01.inp"
+
+
+def test_each_capability_type_maps_to_the_ports_it_carries() -> None:
+    expected_types = {ReadOnlySolver, DirectReadSolver, ExportingSolver}
+    assert set(PORTS_BY_TYPE) == expected_types
+    assert IDENTITY_PORT is solver_ports.SolverIdentity
+    for solver_type, carried in PORTS_BY_TYPE.items():
+        declared = {field.name for field in fields(solver_type)} - IDENTITY_FIELDS
+        hints = get_type_hints(solver_type)
+        assert set(carried) == declared
+        for field_name, port in carried.items():
+            assert PORT_BY_FIELD[field_name] is port
+            assert hints[field_name] is port
+        if solver_type is ExportingSolver:
+            assert "exporter" in carried
+        else:
+            assert "exporter" not in carried
+        assert IDENTITY_FIELDS <= {field.name for field in fields(solver_type)}
+
+
+def test_the_connection_table_is_by_type_not_by_solver_name() -> None:
+    assert set(PORTS_BY_TYPE) == {
+        ReadOnlySolver,
+        DirectReadSolver,
+        ExportingSolver,
+    }
+    mapped_fields = {
+        field_name for carried in PORTS_BY_TYPE.values() for field_name in carried
+    }
+    assert set(PORT_BY_FIELD) == mapped_fields
 
 
 def test_the_new_package_imports_only_core() -> None:
