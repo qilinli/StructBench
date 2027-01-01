@@ -18,6 +18,7 @@ from structbench.core import (
     Response,
 )
 from structbench.solver import (
+    DirectReadSolver,
     ExportingSolver,
     ReadOnlySolver,
     bound_solvers,
@@ -64,9 +65,20 @@ def test_abaqus_is_bound_as_an_exporting_solver() -> None:
     assert exporting.exporter is not None
 
 
+def test_opencourant_is_bound_as_a_direct_read_solver() -> None:
+    solver = solver_for("opencourant")
+    assert isinstance(solver, DirectReadSolver)
+    assert solver is not None
+    assert not hasattr(solver, "exporter")
+
+
 def test_calculix_is_not_bound() -> None:
     assert solver_for("calculix") is None
-    assert {solver.name for solver in bound_solvers()} == {"lsdyna", "abaqus"}
+    assert {solver.name for solver in bound_solvers()} == {
+        "lsdyna",
+        "abaqus",
+        "opencourant",
+    }
 
 
 def test_input_readers_stamp_the_solver_they_read() -> None:

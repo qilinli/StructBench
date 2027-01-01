@@ -172,6 +172,29 @@ def _input_requests_required_evidence(
     """
     name = "input_requests_required_evidence"
     assert facts is not None
+    if facts.solver == "opencourant":
+        if case is None or not case.metadata.source_deck:
+            return input_gap(name, facts)
+        from structbench.solver import solver_for
+
+        solver = solver_for("opencourant")
+        assert solver is not None
+        audit = solver.input_reader.audit_evidence_requests(
+            case.metadata.source_deck,
+            source_units=case.metadata.source_units,
+        )
+        if audit.status == "unsupported":
+            return absent(name, AbsenceReason.UNSUPPORTED)
+        if audit.status == "unassessed_input":
+            return input_gap(name, facts)
+        if audit.n_unconfirmed and not audit.missing:
+            return absent(name, AbsenceReason.UNSUPPORTED)
+        detail: dict[str, float | int | str] = {}
+        if audit.missing:
+            detail["first_missing"] = min(audit.missing)
+        if audit.n_unconfirmed:
+            detail["unconfirmed"] = audit.n_unconfirmed
+        return value(name, len(audit.missing), INPUT, n=audit.n_required, detail=detail)
     if facts.solver not in ("lsdyna", "abaqus"):
         # The requirement is written in each solver's own output names, so
         # it cannot be checked for a solver whose vocabulary is not defined
@@ -281,7 +304,7 @@ def _abaqus_requests(
 
 
 #: Readers that parse the input's initial conditions into ``InputFacts``.
-_READS_INITIAL_STATE = frozenset({"abaqus"})
+_READS_INITIAL_STATE = frozenset({"abaqus", "opencourant"})
 
 
 def _initial_state_matches_input(

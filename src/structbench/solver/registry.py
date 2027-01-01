@@ -1,4 +1,4 @@
-"""Bound LS-DYNA and Abaqus solvers, looked up by name."""
+"""Bound solvers (LS-DYNA, Abaqus, OpenCourant), looked up by name."""
 
 from __future__ import annotations
 
@@ -6,13 +6,14 @@ from functools import cache
 
 from .abaqus import abaqus_solver
 from .lsdyna import lsdyna_solver
+from .opencourant import opencourant_solver
 from .types import BoundSolver
 
 
 @cache
 def bound_solvers() -> tuple[BoundSolver, ...]:
     """The solvers this package binds."""
-    return (lsdyna_solver(), abaqus_solver())
+    return (lsdyna_solver(), abaqus_solver(), opencourant_solver())
 
 
 def _fold_solver_name(name: str) -> str:

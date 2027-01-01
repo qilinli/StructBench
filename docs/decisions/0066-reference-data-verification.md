@@ -1071,3 +1071,12 @@ The explicit-only scope came out of the same pass.
 - **D11.** `input_requests_required_evidence` stays a requirement for LS-DYNA
   inputs although the conformance document is a draft, and the Abaqus rows note
   above is finalised: ADR-0068 clause 8 is lifted for that row on observation.
+
+## Amendment (2026-12-31): clause 3's lookup becomes `solver_for`
+
+The 2026-09-24 amendment selected one extractor per solver by a normalised
+lookup, with no protocol, seam or class hierarchy. Current dispatch is
+`solver_for` and `bound_solvers`. Each bound solver is a `ReadOnlySolver`,
+`DirectReadSolver`, or `ExportingSolver`. The extractors in `core/io/`
+remain the functions those ports wrap. The solver-neutral record types
+remain the data. The package depends on no solver install.

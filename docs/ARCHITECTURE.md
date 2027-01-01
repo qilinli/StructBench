@@ -16,13 +16,14 @@ For coding conventions (style, testing, documentation expectations), see PRINCIP
 
 ```
 src/structbench/
-├── core/          # case schema, validation, HDF5 I/O + LS-DYNA adapter
+├── core/          # case schema, validation, HDF5 I/O, solver parsers
+├── solver/        # ports, types, registry; bound LS-DYNA and Abaqus
 ├── benchmarks/    # benchmark problem definitions (split + protocol + card)
 ├── models/        # reference ML models (cgn/, mgn/, transolver/, geoflare/) + shared base (common/)
 ├── datasets/      # canonical loaders, windowing, normalization
 ├── verification/  # reference-data verification: measure, judge, report (ADR-0066)
 ├── validation/    # validation against experiments: reference sets, measures, deviation record (ADR-0072)
-├── datagen/       # data-generation pipeline, structbench-datagen; per-solver subpackages (ADR-0071)
+├── datagen/       # data-generation pipeline, structbench-datagen; solver lookup (ADR-0071)
 ├── eval/          # metrics and evaluation protocols
 ├── viz/           # FEM-style visualization of physics fields
 ├── cli/           # command-line interfaces (structbench-train, datacheck)
@@ -39,11 +40,15 @@ No namespace is reserved ahead of its implementation: a package is added when it
 
 ### `core/`
 
-Holds the foundational data structures and primitives that other modules depend on. The case schema lives here, along with schema validation, file I/O for the canonical HDF5 format (including the LS-DYNA adapter in `core/io/`), custom exceptions, and any logic that is genuinely cross-cutting. (Graph construction is *not* here — the native `radius_graph` lives with the model that uses it, `models/cgn/graph_ops.py`, ADR-0020.)
+Holds the foundational data structures and primitives that other modules depend on. The case schema lives here, along with schema validation, file I/O for the canonical HDF5 format, the solver parser functions in `core/io/` that `structbench.solver` ports wrap, custom exceptions, and any logic that is genuinely cross-cutting. Graph construction is not here. The native `radius_graph` lives with the model that uses it, `models/cgn/graph_ops.py` (ADR-0020).
 
 This module has no upstream dependencies within the package. Every other module may depend on `core/`; `core/` may not depend on any of them.
 
 `core/` also stays free of the ML stack: it imports neither `torch` nor `torch_geometric`. Those are hard runtime dependencies of the package (ADR-0018) but are used only in the ML-facing layers (`datasets/`, `models/`, `eval/`). Keeping the substrate a pure `numpy`/`h5py` layer preserves the option to re-split the ML stack out later without touching `core/`.
+
+### `solver/`
+
+Holds `structbench.solver`: ports (`ports.py`), capability-typed solver objects (`types/`), and the registry (`registry.py`). Callers look up a bound solver with `solver_for` and list the bound solvers with `bound_solvers`. The bound solvers are LS-DYNA (`lsdyna/`) and Abaqus (`abaqus/`). Ports wrap the parser functions that remain in `core/io/`. A further solver binds a capability-typed object in `structbench.solver`. `solver/` depends on `core/`.
 
 ### `benchmarks/`
 
@@ -77,13 +82,13 @@ The schema for what's *inside* the data files lives in `core/`. The mechanics of
 
 ### `verification/`
 
-Reference-data verification (ADR-0066): whether a simulation run can be trusted as reference data. Two verbs are kept strictly apart. **measure** turns a canonical case, the facts its solver input establishes (`core.InputFacts`, read fail-closed by `core/io/lsdyna_run.py`), and the benchmark's declarations and — where a dataset's glue under `tools/ingest/` has written one — the whitelisted run-evidence record (`core.RunEvidence`: solver identity, termination, diagnostics, time step, energy ledger; read from *text*, never a run directory, and holding no free text) into threshold-free `Measurement` records — a value, a typed absence, or not-applicable — one per row of the quantity catalogue (`quantities.py`, rows as data). **judge** turns those records and the platform criteria (`criteria.py`) into one of five verdicts and never touches data, so the committed record is the measurements JSON (`report.py`) and the reader-facing Markdown report is regenerated from it (`markdown.py`): a bottom line, findings in plain words, results by category, the numbers nobody has judged kept apart from the checks nobody could make.
+Reference-data verification (ADR-0066): whether a simulation run can be trusted as reference data. Two verbs are kept strictly apart. **measure** turns a canonical case, the facts its solver input establishes (`core.InputFacts`, read fail-closed through `solver_for` and the bound solver's input reader; the LS-DYNA parser remains `core/io/lsdyna_run.py`), and the benchmark's declarations and, where a dataset's glue under `tools/ingest/` has written one, the whitelisted run-evidence record (`core.RunEvidence`: solver identity, termination, diagnostics, time step, energy ledger; read from text, never a run directory, and holding no free text) into threshold-free `Measurement` records (a value, a typed absence, or not-applicable), one per row of the quantity catalogue (`quantities.py`, rows as data). **judge** turns those records and the platform criteria (`criteria.py`) into one of five verdicts and never touches data, so the committed record is the measurements JSON (`report.py`) and the reader-facing Markdown report is regenerated from it (`markdown.py`): a bottom line, findings in plain words, results by category, the numbers nobody has judged kept apart from the checks nobody could make.
 
-What varies has one home each: solver vocabulary stays in `core/io/`; material-class semantics (what the state variable means, which yield law is assessable) in `materials.py`; run traits that scope reference levels in `traits.py`; array-level kernels, written on plain arrays so the model-side checks of ADR-0065 can reuse them, in `kernels.py`. Benchmarks declare facts; they cannot loosen a criterion.
+What varies has one home each: solver lookup stays in `structbench.solver`, and the parser functions it wraps stay in `core/io/`; material-class semantics (what the state variable means, which yield law is assessable) in `materials.py`; run traits that scope reference levels in `traits.py`; array-level kernels, written on plain arrays so the model-side checks of ADR-0065 can reuse them, in `kernels.py`. Benchmarks declare facts; they cannot loosen a criterion.
 
 Solution verification has two modules of its own, both threshold-free and on `Case` objects. `convergence.py` works across nested mesh levels (ADR-0071 clause 4): Richardson extrapolation with the observed order and its statuses (`monotone`, `oscillatory`, `diverging`, `flat`), nested-node matching, restriction of element fields onto the coarser mesh with axisymmetric or planar volume weights, and the pooled relative L2 of each stored field of a coarser solution against the finest. `temporal.py` works in time: when a response settles, when contact ends, how fast a global rises, and whether the stored frame interval resolves the response. The pipeline's `converge` and `preflight` stages do the pairing and the reading and apply the dataset's tolerances. The headline metric `relative_l2_pooled` (ADR-0055) lives in `kernels.py` and `eval.metrics` re-exports it, so `verification` never imports `eval`. `dataset.py` holds `declared_from_toml`, `measure_cases` and `input_facts_for`, the dataset-level entry that the `datacheck` CLI and `structbench-datagen verify` share.
 
-`verification/` depends on `core/` and `datasets/` only, and sits below `eval/` and `benchmarks/` so both can import its result types and kernels without a cycle. It is distinct from `core/validation.py`, which checks that a case is a *valid schema instance*; this module asks whether the run behind it is *trustworthy*. The entry point is `python -m structbench.cli.datacheck measure|judge`.
+`verification/` depends on `core/`, `datasets/`, and `solver/` only, and sits below `eval/` and `benchmarks/` so both can import its result types and kernels without a cycle. It is distinct from `core/validation.py`, which checks that a case is a *valid schema instance*; this module asks whether the run behind it is *trustworthy*. The entry point is `python -m structbench.cli.datacheck measure|judge`.
 
 ### `validation/`
 
@@ -105,7 +110,7 @@ The `viz/` plotting core (`fringe.py`) depends on `core/` (reading canonical cas
 
 ### `datagen/`
 
-The data-generation pipeline, `structbench-datagen` (ADR-0071). Solver-agnostic stages (`sampling`, `preflight`, `generate`, `run`, `follow`, `export`, `convert`, `verify`, `converge`, `archive`, `card`, `definition`, `template`, `cli`) and per-solver subpackages (`abaqus`: `deck`, `odb_export`). `verify` runs the ADR-0066 instrument over a sweep. `preflight` is the preparation stage: it plans a case set from the pilot points, drives the other stages over it in a sub-sweep of its own, turns their records into verdicts with pure functions, and writes a stamp bound to both definition files' hashes; `generate` opens splits that are not probes only against a passing stamp, and `run` reads the same stamp for its free-space margin and its estimate. No stage imports `datagen/cli.py`; `export.py` holds the exporter command so that `preflight` and `follow` can call it. `odb_export.py` is package data as much as code: Python 3.10, no imports from `structbench`, handed to `abaqus python` by the CLI. Its allowed dependencies are in the dependency graph below.
+The data-generation pipeline, `structbench-datagen` (ADR-0071). Solver-agnostic stages (`sampling`, `preflight`, `generate`, `run`, `follow`, `export`, `convert`, `verify`, `converge`, `archive`, `card`, `definition`, `template`, `cli`). Callers that read solver input, convert a case, or collect run evidence look up the bound solver with `solver_for` and call its ports. `datagen/abaqus/` still holds `deck` and `odb_export`; a dataset's `problem.py` writes the deck. `verify` runs the ADR-0066 instrument over a sweep. `preflight` is the preparation stage: it plans a case set from the pilot points, drives the other stages over it in a sub-sweep of its own, turns their records into verdicts with pure functions, and writes a stamp bound to both definition files' hashes; `generate` opens splits that are not probes only against a passing stamp, and `run` reads the same stamp for its free-space margin and its estimate. No stage imports `datagen/cli.py`; `export.py` holds the exporter command so that `preflight` and `follow` can call it. `odb_export.py` is package data as much as code: Python 3.10, no imports from `structbench`, handed to `abaqus python` by the CLI. Its allowed dependencies are in the dependency graph below.
 
 ### `cli/`
 
@@ -151,22 +156,24 @@ Allowed import directions between modules:
               ▼                    │             │        │              │
         verification/ ◄────────────┼─────────────┼────────┘              │
               │                    │             │                       │
-              └─────────────┬──────┴─────────────┘                       │
-                            ▼                                            │
-                        datasets/                                        │
-                            │                                            │
-                            ▼                                            │
-                         core/ ◄─────────────────────────────────────────┘
+              ├──────────────┬─────┴─────────────┘                       │
+              ▼              ▼                                           │
+          solver/        datasets/                                       │
+              │              │                                           │
+              └──────────────┴───────────────────────────────────────────┘
+                             ▼
+                          core/ ◄────────────────────────────────────────┘
 ```
 
 Rules:
 
 - `core/` has no upstream dependencies within the package.
+- `solver/` depends on `core/`. Ports wrap the parser functions in `core/io/`.
 - `datasets/` depends only on `core/`.
 - `models/` and `viz/`'s plotting core may depend on `core/` and `datasets/` only — a model is not coupled to a specific benchmark, and visualization plots arrays rather than models.
-- `verification/` depends only on `core/` and `datasets/` (ADR-0066); `benchmarks/` and `eval/` may depend on it (they also reach `datasets/` directly), `models/` and `viz/` do not. An import-boundary test enforces its side.
+- `verification/` depends only on `core/`, `datasets/`, and `solver/` (ADR-0066); `benchmarks/` and `eval/` may depend on it (they also reach `datasets/` directly), `models/` and `viz/` do not. An import-boundary test enforces its side.
 - `validation/` depends only on `core/` (ADR-0072), so a predicted case and a reference case go through the same comparison. An import-boundary test enforces it.
-- `datagen/` may depend on `core/`, `datasets/`, `verification/` and `validation/` (ADR-0071), and nothing depends on it. An import-boundary test enforces it.
+- `datagen/` may depend on `core/`, `datasets/`, `verification/`, `validation/`, and `solver/` (ADR-0071). An import-boundary test enforces it. `solver/abaqus/` loads the existing `datagen/abaqus/odb_export.py` script as package data.
 - `eval/` may depend on `core/` and `datasets/`; it does not depend on `models/` (evaluation is a property of the benchmark, not the model).
 - `benchmarks/` may depend on `eval/` (ADR-0032, note of 2026-12-28): a benchmark declares its quantities of interest, its coverage, its gradient family and its restart kinds with the types and functions `eval/` implements. `eval/` does not import `benchmarks/`, so the two form no cycle; it takes what a benchmark declares as arguments. An import-boundary test enforces that side.
 - `config.py` (top-level module) may depend on `benchmarks/` and `datasets/`, which do not depend on it, and sits below `cli/` and `viz/`.
@@ -178,15 +185,16 @@ Cycles are not permitted. If a proposed dependency would create a cycle, the des
 
 ## Position of the FEM solver
 
-StructBench treats the FEM solver as an external data source rather than as a package component. The package consumes data in a canonical format (the case schema, persisted as HDF5); how that data was originally produced — by which solver, with what input deck, on what compute resource — is upstream of the package's concerns.
+The FEM solver process stays outside the package. `structbench.solver` holds the ports and the bound LS-DYNA and Abaqus objects. Callers look them up with `solver_for` and `bound_solvers`. The package consumes data in a canonical format (the case schema, persisted as HDF5). How that data was originally produced, by which solver, with what input deck, and on what compute resource, is upstream of the case schema.
 
-Solver-related code is split across three locations:
+Solver-related code lives in these locations:
 
-- **`datagen/`** inside the package holds the data-generation pipeline (ADR-0069, ADR-0071): sampling, deck generation with provenance, the job runner, conversion, verification, archive, the dataset-definition contract with its scaffold and check, and per-solver subpackages (`datagen/abaqus/`: the deck writers and the ODB exporter, which runs under the solver's own Python). A dataset is a definition (`dataset.toml`, `problem.py`) that the pipeline consumes; definitions may live outside the repository. The package still depends on no solver: `datagen` shells out to one.
+- **`solver/`** inside the package holds `structbench.solver`: ports, types, the registry (`solver_for`, `bound_solvers`), and the bound solvers LS-DYNA (`lsdyna/`) and Abaqus (`abaqus/`). A further solver binds a capability-typed object in `structbench.solver`.
+- **`datagen/`** inside the package holds the data-generation pipeline (ADR-0069, ADR-0071): sampling, deck generation with provenance, the job runner, conversion, verification, archive, and the dataset-definition contract with its scaffold and check. Callers that read solver input, convert a case, or collect run evidence look up the bound solver with `solver_for` and call its ports. `datagen/abaqus/` still holds the deck writers and the ODB exporter, which runs under the solver's own Python. A dataset's `problem.py` writes the deck. A dataset is a definition (`dataset.toml`, `problem.py`) that the pipeline consumes; definitions may live outside the repository. The package still depends on no solver: `datagen` shells out to one.
 - **`tools/ingest/`** keeps only glue that is not importable: the per-dataset converters and collectors of the datasets that predate `datagen` (the three LS-DYNA sweeps and MeshGraphNets `deforming_plate`). It ingests existing solver output; a dataset `datagen` produces never gains a folder there. The solvers' standard input blocks are `docs/datagen/{lsdyna,abaqus}-conformance.md`.
-- **`core/io/`** inside the package holds the readers and writers for the canonical HDF5 format, and (when needed) adapters that convert raw solver outputs into the canonical format. These adapters are the bridge: they let data produced by any solver be consumed by the rest of the package uniformly.
+- **`core/io/`** inside the package holds the readers and writers for the canonical HDF5 format, and the parser functions that convert raw solver outputs into the canonical format. `structbench.solver` ports wrap those functions. Callers look up a bound solver with `solver_for`. The parsers remain the bridge that lets data produced by a bound solver be consumed by the rest of the package uniformly.
 
-This separation enforces the solver-agnostic posture committed to in ADR-0004. The package depends on no solver. Contributions from other solvers integrate via output adapters in `core/io/`, not via package modifications.
+This separation enforces the solver-agnostic posture committed to in ADR-0004. The package depends on no solver. A further solver binds a capability-typed object in `structbench.solver`. Parser functions may remain in `core/io/`.
 
 Cluster job scripts for training runs live under **`tools/hpc/`** (job scripts and environment setup, one subfolder per cluster), beside the other scripts that are run but not shipped; they are launched by path from the repo root and record the commit they ran. None is tracked at present: the one cluster's scripts (`tools/hpc/dug/`) were removed on 2026-12-27 with its account and remain in git history. Nothing is named `deploy/`: deploying a surrogate into an engineering workflow (README Roadmap, *Later*) is a different concern from launching training jobs, and the name stays free for it.
 
@@ -258,11 +266,11 @@ A case file contains the following kinds of data. The specimen / scenario / resp
 
 **Cross-cutting conventions**
 
-- *Units*: strict SI canonical; adapters convert on write.
+- *Units*: strict SI canonical; the solver parser functions convert on write.
 - *Identity*: 0-indexed sequential connectivity; original solver IDs preserved in `*_id` columns.
 - *Time*: single `response/time/t` array; one global axis.
 - *t=0 state*: frame 0 of `response/`, not duplicated in a separate group.
-- *Tensors*: Voigt-symmetric. Solver-native ingestion keeps the full 6-component layout `(xx, yy, zz, xy, yz, zx)` verbatim regardless of case dimension (extract-everything, ADR-0016 §4), so all shipped 2D data stores 6 components. The abstract schema permits a 4-component 2D form, but the LS-DYNA adapter does not use it and no consumer should assume it (see the corresponding note in ADR-0012).
+- *Tensors*: Voigt-symmetric. Solver-native ingestion keeps the full 6-component layout `(xx, yy, zz, xy, yz, zx)` verbatim regardless of case dimension (extract-everything, ADR-0016 §4), so all shipped 2D data stores 6 components. The abstract schema permits a 4-component 2D form, but the LS-DYNA parser does not use it and no consumer should assume it (see the corresponding note in ADR-0012).
 
 **Validity tiers**
 

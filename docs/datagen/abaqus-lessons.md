@@ -30,14 +30,14 @@ frame*; that stored fields are float32 even with `double=both`; that CAX4R has
 one integration point; that a rigid body's reference node carries no field
 output; that 2D coordinates come with three columns; and that `odbAccess`
 returns `None` for a missing label. *Now:* the conformance document records
-each fact with its source, and the adapter (`core/io/abaqus.py`) is built to
+each fact with its source, and the parser (`core/io/abaqus.py`) is built to
 them. `check` cannot see solver output, which is why the preflight's first step
 is one run.
 
 **A "same data" claim is checked on every stored series, across all runs.**
 "The duplicate end frame is identical" had been checked on displacement only;
 at conversion the acceleration differed in every run, and a handful of runs
-differed by float32 last-bit amounts in other series. *Now:* the adapter drops
+differed by float32 last-bit amounts in other series. *Now:* the parser drops
 the duplicate frame only after checking every series but the acceleration to a
 stated tolerance, and says so in the case.
 
@@ -121,7 +121,7 @@ counts on-grid frames only. Only the new rows may change.
 
 **`total_energy` means different things to different solvers.** Abaqus's
 ETOTAL subtracts external work; the canonical `total_energy` for Abaqus is
-ETOTAL plus ALLWK, so that it is the energy the model holds. The adapter states
+ETOTAL plus ALLWK, so that it is the energy the model holds. The parser states
 the convention.
 
 **Some evidence a solver never writes.** Abaqus prints no solver revision or

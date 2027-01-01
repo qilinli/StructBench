@@ -38,6 +38,13 @@ _LSDYNA_DECK = "\n".join(
     ]
 )
 _ABAQUS_DECK = "\n".join(["*Heading", "** Job name: Cantilever", "*Static", "1., 1."])
+_OPENCOURANT_DECK = "\n".join(["#RADIOSS STARTER", "/BEGIN", "STRUCTBENCH", "/END"])
+
+_DECKS = {
+    "lsdyna": _LSDYNA_DECK,
+    "abaqus": _ABAQUS_DECK,
+    "opencourant": _OPENCOURANT_DECK,
+}
 
 
 def _case(deck: str | None, solver: str | None) -> Case:
@@ -149,6 +156,6 @@ def test_each_reader_stamps_the_solver_name_it_is_dispatched_on() -> None:
     from structbench.solver import bound_solvers
 
     for solver in bound_solvers():
-        deck = _LSDYNA_DECK if solver.name == "lsdyna" else _ABAQUS_DECK
+        deck = _DECKS[solver.name]
         facts = solver.input_reader.read_input_facts(deck, source_units="g-mm-ms")
         assert facts.solver == solver.name, solver.name

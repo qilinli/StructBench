@@ -46,3 +46,11 @@ ADR-0068 admitted Abaqus as the second solver by name and answered the abstracti
 - To build on acceptance: the experimental tuple, the notice in `check` and the card, the refusal in the stages that read a definition. No solver is added by this record.
 - The maintainer holds private conformance files for each admitted solver, as the raw archives are held (ADR-0040).
 - LS-DYNA has readers and a conformance page but no deck writer; it is not a data-generation solver and this record does not make it one.
+
+## Amendment (2026-12-31): a further solver is bound through `structbench.solver`
+
+Your call 3 and clauses 2, 5 and 6 named an input-reader lookup, no abstraction, and code only in `core/io/` and `structbench.datagen.<solver>`. A further solver is now bound through `structbench.solver`.
+
+A bound solver is one of `ReadOnlySolver`, `DirectReadSolver`, or `ExportingSolver`. Dispatch is `solver_for` and `bound_solvers`. The reader pair still lives in `core/io/<solver>.py` and `core/io/<solver>_run.py`. It produces `Case`, `InputFacts` and `RunEvidence`. It obeys the three reader rules of `solver-requirements.md`. The ports wrap those functions. Experimental entry also binds the solver's capability type under `structbench.solver.<solver>/` so `solver_for` finds it.
+
+Solver-side package code lives under `structbench.solver.<solver>/`. The deck writer and any exporter stay in `structbench.datagen.<solver>`. `SOLVERS` and `EXPERIMENTAL_SOLVERS` remain the admission tuples. They are separate from the bound read-path solvers. LS-DYNA is bound and read-only. Abaqus is the datagen stage solver. The package depends on no solver install. A further solver is one more bound solver. Admission remains the maintainer's ratification of the conformance page, with no decision record per solver.
