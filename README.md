@@ -162,7 +162,8 @@ DeformingPlate benchmark (ADR-0041; operator adaptations ADR-0044/0045).
 
 ```
 src/structbench/
-  core/            # case schema, schema validation, HDF5 I/O, solver adapters
+  core/            # case schema, schema validation, HDF5 I/O
+  solver/          # bound solvers: LS-DYNA ReadOnlySolver, Abaqus ExportingSolver
   datasets/        # canonical readers, windowing, normalization
   verification/    # reference-data verification: quantity catalogue, measures,
                    #   criteria, generated report (ADR-0066)

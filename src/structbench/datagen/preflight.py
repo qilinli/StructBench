@@ -53,7 +53,6 @@ from structbench.core.io.abaqus import (
     assembly_history,
     read_abaqus_export,
 )
-from structbench.core.io.abaqus_run import read_abaqus_input_facts
 from structbench.datagen import converge as convergence_stage
 from structbench.datagen import sampling
 from structbench.datagen.abaqus.deck import with_all_energy
@@ -82,7 +81,7 @@ from structbench.datagen.template import (
     deck_sha256_in_fresh_interpreter,
 )
 from structbench.datagen.verify import judge_sweep
-from structbench.verification.measures import measure_case
+from structbench.solver import solver_for
 from structbench.verification.results import Verdict
 from structbench.verification.temporal import (
     common_instant_errors,
@@ -430,24 +429,29 @@ def deck_request_findings(
     """The decks that do not ask the solver for the evidence the instrument
     requires (``input_requests_required_evidence``), and those of which the
     platform cannot tell; one sentence each."""
+    solver = solver_for("abaqus")
+    if solver is None:
+        raise RuntimeError("Abaqus is not bound")
     misses, unassessed = [], []
     for case_id, text in sorted(decks.items()):
-        facts = read_abaqus_input_facts(text, source_units=units)
-        (row,) = [
-            m
-            for m in measure_case(None, facts, None, case_id=case_id).measurements
-            if m.quantity == "input_requests_required_evidence"
-        ]
-        if row.absence is not None:
+        facts = solver.input_reader.read_input_facts(text, source_units=units)
+        audit = solver.input_reader.audit_evidence_requests(text, source_units=units)
+        if audit.status != "checked" or (not audit.missing and audit.n_unconfirmed):
+            if facts.unparsable:
+                reason = "unparsable"
+            elif audit.status == "unsupported" or audit.n_unconfirmed:
+                reason = "unsupported"
+            else:
+                reason = "source_missing"
             unassessed.append(
                 f"{case_id}: cannot tell whether it asks for the required "
-                f"evidence ({row.absence.reason.value})"
+                f"evidence ({reason})"
             )
-        elif row.value:
-            more = int(row.value) - 1
+        elif audit.missing:
+            first = min(audit.missing)
+            more = len(audit.missing) - 1
             misses.append(
-                f"{case_id}: misses {row.detail['first_missing']}"
-                + (f" and {more} more" if more else "")
+                f"{case_id}: misses {first}" + (f" and {more} more" if more else "")
             )
     return misses, unassessed
 

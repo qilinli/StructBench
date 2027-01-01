@@ -26,10 +26,9 @@ from structbench.core import (
     InputFacts,
     RunEvidence,
     read_case,
-    read_input_facts,
 )
 from structbench.core.evidence import CardDiscretisation
-from structbench.core.io.abaqus_run import read_abaqus_input_facts
+from structbench.solver import solver_for
 from structbench.verification.measures import measure_case
 from structbench.verification.quantities import CATALOGUE
 from structbench.verification.results import (
@@ -90,17 +89,6 @@ def declared_from_toml(path: Path) -> tuple[str, DeclaredFacts]:
     )
 
 
-#: Solver input readers by normalised solver name (``Provenance.solver_name``).
-#: A deck whose solver is absent or unlisted is NOT parsed: guessing is how a
-#: foreign deck gets reported as a defective one (ADR-0068).
-INPUT_READERS = {"lsdyna": read_input_facts, "abaqus": read_abaqus_input_facts}
-
-
-def _normalise_solver(name: str | None) -> str:
-    """``"LS-DYNA"``, ``"ls dyna"``, ``"LSDYNA"`` -> ``"lsdyna"``."""
-    return "".join(ch for ch in (name or "").lower() if ch.isalnum())
-
-
 def input_facts_for(case: Case) -> tuple[InputFacts | None, AbsenceReason | None]:
     """Read the stored solver input with the reader for ITS solver.
 
@@ -120,12 +108,10 @@ def input_facts_for(case: Case) -> tuple[InputFacts | None, AbsenceReason | None
     if not deck or not units:
         return None, None
     provenance = case.metadata.provenance
-    reader = INPUT_READERS.get(
-        _normalise_solver(provenance.solver_name if provenance else None)
-    )
-    if reader is None:
+    solver = solver_for(provenance.solver_name if provenance else None)
+    if solver is None:
         return None, AbsenceReason.UNSUPPORTED
-    return reader(deck, source_units=units), None
+    return solver.input_reader.read_input_facts(deck, source_units=units), None
 
 
 def _sha256(path: Path) -> str:
